@@ -203,19 +203,6 @@ export function filtroPertinenza({ oggi, regione = null }) {
     (!doc.valido_fino || doc.valido_fino >= oggi) && (!doc.ambito || doc.ambito === 'nazionale' || doc.ambito === regione);
 }
 
-/** Fonti per la UI: una per pagina, nell'ordine di pertinenza, senza testo. */
-export function fontiPerUi(docs) {
-  const viste = new Set();
-  return docs
-    .filter((d) => {
-      const chiave = d.url ?? d.id;
-      if (viste.has(chiave)) return false;
-      viste.add(chiave);
-      return true;
-    })
-    .map(({ id, title, url }) => ({ id, title, url }));
-}
-
 /** Compatibilità con lo starter: indice costruito al volo su pochi documenti. */
 export function retrieve(question, documents, limit = 3) {
   return cerca(costruisciIndice(documents), question, { limite: limit, minimo: 0 });

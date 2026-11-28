@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { tokenize, radice, terminiDomanda, costruisciIndice, cerca, filtroPertinenza, fontiPerUi, retrieve } from '../api/_lib/retrieval.js';
+import { tokenize, radice, terminiDomanda, costruisciIndice, cerca, filtroPertinenza, retrieve } from '../api/_lib/retrieval.js';
 import { costruisciIstruzioni } from '../api/_lib/prompt.js';
 import { knowledge } from '../api/_data/knowledge.js';
 import corpus from '../api/_data/corpus.js';
@@ -103,14 +103,6 @@ describe('cerca', () => {
   });
   it('compatibilità con lo starter: retrieve rispetta il limite', () => {
     assert.ok(retrieve('servizi caregiver assistenza', knowledge, 1).length <= 1);
-  });
-});
-
-describe('fonti mostrate nella UI', () => {
-  it('una per pagina, nell\'ordine di pertinenza, senza il testo dei chunk', () => {
-    const fonti = fontiPerUi([doc('1', 't', { url: 'https://a' }), doc('2', 't', { url: 'https://b' }), doc('3', 't', { url: 'https://a' }), doc('4', 't', { url: null })]);
-    assert.deepEqual(fonti.map((f) => f.id), ['1', '2', '4']);
-    assert.ok(fonti.every((f) => !('text' in f)));
   });
 });
 

@@ -6,6 +6,33 @@ import { supabase } from '../lib/supabase.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
 import './CarmelinaPage.css';
+import { blocchiRisposta } from '../lib/formattaRisposta.js';
+
+// TEAM 3 — Testo della risposta reso come elementi React (mai come HTML): grassetti,
+// elenchi, titoli e citazioni [n], che diventano badge collegati alla fonte n.
+function Segmenti({ segmenti, fonti }) {
+  return segmenti.map((s, i) => {
+    if (s.tipo === 'grassetto') return <strong key={i}>{s.testo}</strong>;
+    if (s.tipo === 'corsivo') return <em key={i}>{s.testo}</em>;
+    if (s.tipo !== 'citazione') return <span key={i}>{s.testo}</span>;
+    const fonte = fonti?.find((f) => f.n === s.n);
+    if (!fonte) return null; // citazione di una fonte non mostrata: meglio niente che un link rotto
+    return fonte.url
+      ? <a key={i} className="cita-fonte" href={fonte.url} target="_blank" rel="noopener noreferrer" title={fonte.title}>{s.n}</a>
+      : <span key={i} className="cita-fonte" title={fonte.title}>{s.n}</span>;
+  });
+}
+function TestoRisposta({ testo, fonti }) {
+  return <div className="message-text risposta-formattata">{blocchiRisposta(testo).map((b, i) => {
+    if (b.tipo === 'titolo') return <p key={i} className="risposta-titolo"><Segmenti segmenti={b.segmenti} fonti={fonti}/></p>;
+    if (b.tipo === 'elenco') return <ul key={i}>{b.voci.map((v, j) => <li key={j}><Segmenti segmenti={v} fonti={fonti}/></li>)}</ul>;
+    return <p key={i}><Segmenti segmenti={b.segmenti} fonti={fonti}/></p>;
+  })}</div>;
+}
+function ElencoFonti({ fonti }) {
+  return <details className="fonti-risposta"><summary><BookOpen size={14}/> Fonti ({fonti.length})</summary><ol>{fonti.map((f, i) =>
+    <li key={f.id ?? i} value={f.n ?? i + 1}>{f.url ? <a href={f.url} target="_blank" rel="noopener noreferrer">{f.title}</a> : <span>{f.title}</span>}</li>)}</ol></details>;
+}
 
 // TEAM 3 owns /api/chat and retrieval. TEAM 1 owns only the view.
 // Local demo replies must NEVER be presented as live AI or real RAG.
@@ -59,7 +86,7 @@ export default function CarmelinaPage() {
         {messages.length===0 && <div className="assistant-intro"><span className="assistant-large-icon"><Sparkles size={29}/></span><h2>Da dove cominciamo?</h2><p>Puoi chiedermi informazioni sui servizi, sulle agevolazioni e sull'organizzazione delle attività.</p></div>}
         <div className="assistant-messages">{messages.map(m=><div key={m.id} className={`assistant-message ${m.role==='user'?'message-user':'message-ai'}`}>
           {m.role==='assistant' && <span className="message-icon"><Heart size={15} fill="currentColor"/></span>}
-          <div className="message-stack"><div className="message-text">{m.text}</div>{m.perNome && <small className="message-for">Per {m.perNome}</small>}{m.sources?.length>0 && <div className="source-list"><BookOpen size={14}/><span>Fonti:</span>{m.sources.map((s,i)=>s.url?<a href={s.url} key={i} target="_blank" rel="noopener noreferrer">{s.title}</a>:<span key={i}>{s.title}</span>)}</div>}{m.demo && <span className="simulated-label">Risposta simulata · non è RAG</span>}</div>
+          <div className="message-stack">{m.role==='assistant' ? <TestoRisposta testo={m.text} fonti={m.sources}/> : <div className="message-text">{m.text}</div>}{m.perNome && <small className="message-for">Per {m.perNome}</small>}{m.sources?.length>0 && <ElencoFonti fonti={m.sources}/>}{m.demo && <span className="simulated-label">Risposta simulata · non è RAG</span>}</div>
         </div>)}{busy && <div className="assistant-message message-ai"><span className="message-icon"><Sparkles size={16}/></span><div className="message-text thinking">Sto cercando le informazioni…</div></div>}<div ref={endRef}/></div>
       </div>
       <div className="assistant-compose-area">{messages.length===0 && <div className="suggestion-row">{suggested.map(s=><button type="button" className="suggestion" key={s} onClick={()=>send(s)} disabled={busy}>{s}</button>)}</div>}

@@ -1,6 +1,6 @@
 import { authenticateRequest } from './_lib/auth.js';
 import { onlyPost, parseBody, send } from './_lib/http.js';
-import { cerca, cercaIbrida, costruisciIndice, filtroPertinenza, fontiPerUi, SOGLIA_DENSA } from './_lib/retrieval.js';
+import { cerca, cercaIbrida, costruisciIndice, filtroPertinenza, SOGLIA_DENSA } from './_lib/retrieval.js';
 import { knowledge } from './_data/knowledge.js';
 import corpus from './_data/corpus.js';
 import vettori from './_data/vettori.js';
@@ -10,6 +10,8 @@ import { parseRecipientId, loadRecipientContext } from './_lib/recipient.js';
 import { costruisciIstruzioni } from './_lib/prompt.js';
 import { configLLM, chiediLLM } from './_lib/llm.js';
 import { rispondiVerificato } from './_lib/verifica.js';
+import { conRisposta, estraiFontiUsate, fontiNumerate, fontiPerRisposta } from './_lib/citazioni.js';
+import { errore } from './_lib/provider.js';
 
 // TEAM 3 — Real source-grounded chatbot endpoint; never call the LLM from the browser.
 // TODO: verified document ingestion, per-user rate limit, moderation, retrieval quality tests.
@@ -74,13 +76,18 @@ export default async function handler(req, res) {
 
     const instruction = costruisciIstruzioni(docs, contesto);
     // Le cifre della risposta devono venire dalle fonti: altrimenti un nuovo tentativo, poi un avviso.
+    const fonti = fontiNumerate(docs);
     const { testo, verifica } = await rispondiVerificato(
-      (utente) => chiediLLM(llm, { sistema: instruction, utente }),
+      conRisposta((utente) => chiediLLM(llm, { sistema: instruction, utente }), fonti.length),
       { domanda: question.trim(), fonti: docs },
     );
-    if (trace) trace.verifica = verifica;
+    // Solo le fonti che la risposta dichiara di aver usato (nessuna se i documenti
+    // non rispondono); se il modello non lo dice, tutte, come prima.
+    const { testo: reply, usate } = estraiFontiUsate(testo, fonti.length);
+    if (!reply) throw errore(502, 'Il modello non ha prodotto una risposta.');
+    if (trace) Object.assign(trace, { verifica, fontiUsate: usate });
     if (DEBUG && verifica.tentativi > 1) console.log('[carmelina] verifica cifre', JSON.stringify(verifica));
-    return send(res, 200, { reply: testo, sources: fontiPerUi(docs), ...(trace ? { trace } : {}) });
+    return send(res, 200, { reply, sources: fontiPerRisposta(fonti, usate), ...(trace ? { trace } : {}) });
   } catch (error) {
     // Avoid returning raw upstream errors or secrets to the frontend.
     return send(res, error.status || 500, { error: error.status ? error.message : 'Errore temporaneo del servizio. Riprova.' });

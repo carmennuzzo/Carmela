@@ -7,10 +7,12 @@
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-// Campi dell'assistito che possono arrivare all'LLM. Il nickname resta fuori di
-// proposito: al modello non serve sapere come si chiama la persona.
-// Quando lo schema avrà regione o anno di nascita (Persona 2), si aggiungono qui.
-export const CAMPI_PER_LLM = ['relationship'];
+// Campi letti dal database. Il nickname resta fuori di proposito: al modello non
+// serve sapere come si chiama la persona. L'anno di nascita si legge ma non esce:
+// all'LLM arriva solo l'età approssimativa.
+export const CAMPI_PER_LLM = ['relationship', 'regione', 'anno_nascita'];
+
+import { REGIONI } from './regioni.js';
 
 const errore = (status, message) => Object.assign(new Error(message), { status });
 
@@ -25,7 +27,7 @@ export function parseRecipientId(value) {
  * Legge l'assistito con il client autenticato e restituisce solo i campi ammessi,
  * ripuliti. `null` se la domanda non riguarda un assistito.
  */
-export async function loadRecipientContext(client, recipientId) {
+export async function loadRecipientContext(client, recipientId, { annoCorrente = new Date().getFullYear() } = {}) {
   if (!recipientId) return null;
   const { data, error } = await client
     .from('care_recipients')
@@ -38,10 +40,13 @@ export async function loadRecipientContext(client, recipientId) {
   // diciamo quale dei due.
   if (!data) throw errore(404, 'Assistito non trovato.');
   const contesto = {};
-  for (const campo of CAMPI_PER_LLM) {
-    const valore = pulisciCampo(data[campo]);
-    if (valore) contesto[campo] = valore;
-  }
+  const relazione = pulisciCampo(data.relationship);
+  if (relazione) contesto.relationship = relazione;
+  // Solo una regione vera: serve anche a filtrare le fonti per ambito.
+  if (REGIONI.includes(data.regione)) contesto.regione = data.regione;
+  // Età approssimativa al posto dell'anno: abbastanza per orientare la risposta.
+  const eta = Number.isInteger(data.anno_nascita) ? annoCorrente - data.anno_nascita : null;
+  if (eta !== null && eta >= 0 && eta <= 120) contesto.eta = eta;
   return contesto;
 }
 

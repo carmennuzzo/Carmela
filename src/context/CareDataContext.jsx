@@ -2,6 +2,20 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useAuth } from './AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
 import { demoRecipients, demoTasks } from '../lib/demoData.js';
+import { REGIONI } from '../../api/_lib/regioni.js';
+
+// Colonne lette per gli assistiti. regione e anno_nascita: migrazione 202611280100.
+const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,created_at';
+
+/** Regione e anno di nascita sono facoltativi: vuoto → null; valori impossibili → errore chiaro. */
+function datiFacoltativi({ regione, anno_nascita }) {
+  const r = regione?.trim() || null;
+  if (r && !REGIONI.includes(r)) throw new Error('Regione non valida');
+  const testoAnno = String(anno_nascita ?? '').trim();
+  const a = testoAnno ? Number(testoAnno) : null;
+  if (a !== null && (!Number.isInteger(a) || a < 1900 || a > new Date().getFullYear())) throw new Error('Anno di nascita non valido');
+  return { regione: r, anno_nascita: a };
+}
 
 const CareContext = createContext(null);
 
@@ -24,7 +38,7 @@ export function CareDataProvider({ children }) {
     setLoading(true);
     setError('');
     const [recipientResult, taskResult] = await Promise.all([
-      supabase.from('care_recipients').select('id,nickname,relationship,created_at').order('created_at', { ascending: false }),
+      supabase.from('care_recipients').select(COLONNE_ASSISTITO).order('created_at', { ascending: false }),
       supabase.from('care_tasks').select('id,recipient_id,title,due_at,done').order('due_at', { ascending: true }),
     ]);
     if (recipientResult.error || taskResult.error) {
@@ -38,17 +52,18 @@ export function CareDataProvider({ children }) {
 
   useEffect(() => { reload(); }, [reload]);
 
-  async function addRecipient({ nickname, relationship }) {
+  async function addRecipient({ nickname, relationship, regione, anno_nascita }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!nickname?.trim()) throw new Error('Inserisci un nome o soprannome');
+    const facoltativi = datiFacoltativi({ regione, anno_nascita });
     if (!isLiveMode) {
-      const record = { id: crypto.randomUUID(), nickname: nickname.trim(), relationship: relationship.trim(), created_at: new Date().toISOString() };
+      const record = { id: crypto.randomUUID(), nickname: nickname.trim(), relationship: relationship.trim(), ...facoltativi, created_at: new Date().toISOString() };
       setRecipients((items) => [record, ...items]);
       return record;
     }
     const { data, error: dbError } = await supabase.from('care_recipients')
-      .insert({ caregiver_id: user.id, nickname: nickname.trim(), relationship: relationship.trim() })
-      .select('id,nickname,relationship,created_at').single();
+      .insert({ caregiver_id: user.id, nickname: nickname.trim(), relationship: relationship.trim(), ...facoltativi })
+      .select(COLONNE_ASSISTITO).single();
     if (dbError) throw dbError;
     setRecipients((items) => [data, ...items]);
     return data;

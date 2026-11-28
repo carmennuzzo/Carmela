@@ -10,6 +10,8 @@
 // Solo domini istituzionali (DOMINI_UFFICIALI). Aggiorna `verificato_il` ogni
 // volta che ricontrolli una fonte.
 
+import { REGIONI } from '../../api/_lib/regioni.js';
+
 const INPS = 'https://www.inps.it/it/it';
 
 // Le fonti ufficiali attive: Agenzia delle Entrate, Normattiva, INPS (28/11/2026).
@@ -139,11 +141,7 @@ export const fontiInAttesa = [];
 // Solo questi domini (e i loro sottodomini) possono comparire tra le fonti.
 export const DOMINI_UFFICIALI = ['normattiva.it', 'inps.it', 'agenziaentrate.gov.it', 'regione.campania.it', 'salute.gov.it', 'lavoro.gov.it', 'gazzettaufficiale.it'];
 
-export const REGIONI = [
-  'Abruzzo', 'Basilicata', 'Calabria', 'Campania', 'Emilia-Romagna', 'Friuli-Venezia Giulia',
-  'Lazio', 'Liguria', 'Lombardia', 'Marche', 'Molise', 'Piemonte', 'Puglia', 'Sardegna',
-  'Sicilia', 'Toscana', 'Trentino-Alto Adige', 'Umbria', "Valle d'Aosta", 'Veneto',
-];
+export { REGIONI };
 const SORGENTI = ['normattiva', 'inps', 'pdf', 'ade'];
 const TIPI = ['norma', 'circolare', 'guida', 'faq'];
 const URN = /^urn:nir:[a-z.]+:[a-z.]+:\d{4}-\d{2}-\d{2};[\w.-]+$/;

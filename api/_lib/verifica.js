@@ -13,10 +13,12 @@ const valore = (testo) => Number(testo.replace(/\./g, '').replace(',', '.'));
 
 /**
  * Valori numerici citati in un testo. Non contano i numeri degli elenchi ("1." o
- * "2)" a inizio riga) né i riferimenti alle fonti ("[1]", "Fonte 2", "fonti 1 e 3").
+ * "2)" a inizio riga) né i riferimenti alle fonti ("[1]", "Fonte 2", "fonti 1 e 3",
+ * la riga finale "FONTI USATE: 1, 3").
  */
 export function estraiCifre(testo) {
   const pulito = String(testo || '')
+    .replace(/^\s*\**\s*fonti\s+usate\s*\**\s*:.*$/gim, ' ')
     .replace(/\[\s*(fonte\s*)?\d+\s*\]/gi, ' ')
     .replace(/\bfont[ei]\s+\d+(?:\s*(?:,|e|ed)\s*(?:fonte\s+)?\d+)*/gi, ' ')
     .replace(/^\s*(?:[-*]\s*)?\d+[.)]\s/gm, ' ');

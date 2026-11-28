@@ -1,7 +1,7 @@
 // ONLY fictional, synthetic data. Never copy real patients into demo mode.
 export const demoRecipients = [
-  { id: 'demo-recipient-1', nickname: 'Antonio', relationship: 'Papà', created_at: '2026-11-28T08:00:00Z' },
-  { id: 'demo-recipient-2', nickname: 'Lucia', relationship: 'Zia', created_at: '2026-11-28T08:00:00Z' },
+  { id: 'demo-recipient-1', nickname: 'Antonio', relationship: 'Papà', regione: 'Campania', anno_nascita: 1948, created_at: '2026-11-28T08:00:00Z' },
+  { id: 'demo-recipient-2', nickname: 'Lucia', relationship: 'Zia', regione: 'Lazio', anno_nascita: null, created_at: '2026-11-28T08:00:00Z' },
 ];
 
 export const demoTasks = [
