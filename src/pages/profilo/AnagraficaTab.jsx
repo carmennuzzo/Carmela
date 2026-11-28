@@ -44,7 +44,7 @@ export default function AnagraficaTab({ recipient }) {
     <dl className="facts-grid">
       {fatti.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v ? '' : 'is-empty'}>{v || 'Da compilare'}</dd></div>)}
     </dl>
-    {profilo.capacita === 'non_autonomo' && <div className="inline-banner warn-banner"><ShieldAlert size={18}/><span>Rappresenti {recipient.nickname}: carica la nomina o la delega e la tessera sanitaria nella scheda <strong>Documenti</strong>.</span></div>}
+    {profilo.capacita === 'non_autonomo' && <div className="inline-banner warn-banner"><ShieldAlert size={18}/><span>Rappresenti {recipient.nickname}: carica la nomina o la delega nella scheda <strong>Documenti</strong>.</span></div>}
     {open && <AnagraficaModal recipient={recipient} profilo={profilo} onClose={() => setOpen(false)}
       onSave={async (base, extra) => { normalizzaProfilo(extra); await updateRecipient(recipient.id, base); await salvaProfilo(recipient.id, extra); setOpen(false); }} />}
   </div>;

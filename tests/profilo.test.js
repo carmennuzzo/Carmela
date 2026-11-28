@@ -111,6 +111,7 @@ describe('documenti (RF-14, RF-21, RF-38)', () => {
   it('la checklist segna i presenti e chiede la delega solo se la persona non è autonoma', () => {
     const autonoma = checklistDocumenti({ capacita: 'capace' }, [{ tipo: 'isee' }]);
     assert.ok(!autonoma.some((v) => v.tipo === 'delega'));
+    assert.ok(!autonoma.some((v) => v.tipo === 'tessera_sanitaria'), 'il codice fiscale sta nell’anagrafica');
     assert.equal(autonoma.find((v) => v.tipo === 'isee').presente, true);
     assert.equal(autonoma.find((v) => v.tipo === 'verbale_104').presente, false);
     const rappresentata = checklistDocumenti({ capacita: 'non_autonomo' }, []);

@@ -20,7 +20,7 @@ export const CONVIVENZA = [
 
 export const CAPACITA = [
   { id: 'capace', label: 'Sì, decide da sola/o', hint: 'Riceverà un link per dare il consenso (RF-05).' },
-  { id: 'non_autonomo', label: 'No, la rappresento io', hint: 'Servono la nomina o la delega e la tessera sanitaria (RF-38).' },
+  { id: 'non_autonomo', label: 'No, la rappresento io', hint: 'Serve la nomina o la delega (RF-38); il codice fiscale va nell’anagrafica.' },
 ];
 
 export const PROFILO_VUOTO = {
@@ -136,7 +136,6 @@ export const TIPI_DOCUMENTO = [
   { id: 'verbale_invalidita', label: 'Verbale di invalidità civile', hint: 'Indica la percentuale riconosciuta.' },
   { id: 'isee', label: 'Attestazione ISEE', hint: 'Si chiede gratis al CAF o sul portale INPS.' },
   { id: 'referto', label: 'Referto o certificato medico', hint: 'Referti di visite, esami, certificati del medico.' },
-  { id: 'tessera_sanitaria', label: 'Tessera sanitaria / codice fiscale', hint: 'Fronte e retro.' },
   { id: 'delega', label: 'Nomina o delega', hint: 'Decreto di amministratore di sostegno, tutore o delega firmata.' },
   { id: 'altro', label: 'Altro documento', hint: '' },
 ];
@@ -165,7 +164,6 @@ export function checklistDocumenti(profilo, documenti) {
   const presenti = new Set(documenti.map((d) => d.tipo));
   const voci = [
     { tipo: 'isee', motivo: 'Serve per quasi tutti i bonus.' },
-    { tipo: 'tessera_sanitaria', motivo: 'Identifica la persona nelle pratiche.' },
     { tipo: 'verbale_104', motivo: profilo?.legge104 && profilo.legge104 !== 'no' ? 'Dà diritto a permessi e agevolazioni.' : 'Se non c’è ancora, Carmelina ti spiega come chiederlo.' },
     { tipo: 'verbale_invalidita', motivo: 'Serve per indennità e accompagnamento.' },
     { tipo: 'referto', motivo: 'Aiuta a valutare i diritti.' },
