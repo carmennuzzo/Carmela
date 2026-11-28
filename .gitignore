@@ -1,2 +1,7 @@
 # Impostazioni locali di Claude Code: non vanno nel repo.
 .claude/
+
+# Variabili d'ambiente con le chiavi: mai nel repo (resta solo il modello).
+.env
+.env.*
+!.env.example
