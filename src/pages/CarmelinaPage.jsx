@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, BookOpen, Heart, LockKeyhole, MessageCircle, ShieldAlert, Sparkles, User } from 'lucide-react';
+import { ArrowUp, BookOpen, Heart, LockKeyhole, MessageCircle, ShieldAlert, Sparkles, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { demoAiResponse } from '../lib/demoData.js';
 import { supabase } from '../lib/supabase.js';
@@ -42,7 +42,8 @@ const suggested = [
   'Dove cercare servizi di assistenza?',
 ];
 
-export default function CarmelinaPage() {
+// inPanel: Carmelina dentro il riquadro in basso a destra, disponibile da ogni pagina (RF-09).
+export default function CarmelinaPage({ inPanel = false, onClose }) {
   const { user, isLiveMode } = useAuth();
   const [messages,setMessages] = useState([]);
   const [draft,setDraft] = useState('');
@@ -78,10 +79,10 @@ export default function CarmelinaPage() {
       setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'assistant',text:`Non riesco a risponderti ora: ${e.message}`,sources:[]}]);
     } finally {setBusy(false);}
   }
-  return <div className="screen-enter ai-screen">
-    <PageHeader eyebrow="UN AIUTO A PORTATA DI DOMANDA" title="Parla con Carmelina" description="Informazioni e risorse, spiegate con parole semplici." aside={<span className="ai-mode"><span className="session-indicator"/>{user.isDemo?'Risposte demo':'RAG · beta'}</span>}/>
+  return <div className={inPanel ? 'ai-panel-content' : 'screen-enter ai-screen'}>
+    {!inPanel && <PageHeader eyebrow="UN AIUTO A PORTATA DI DOMANDA" title="Parla con Carmelina" description="Informazioni e risorse, spiegate con parole semplici." aside={<span className="ai-mode"><span className="session-indicator"/>{user.isDemo?'Risposte demo':'RAG · beta'}</span>}/>}
     <div className="assistant-shell">
-      <div className="assistant-topline"><div className="assistant-identity"><span className="assistant-icon"><Heart size={20} fill="currentColor"/></span><div><strong>Carmelina</strong><small>La tua guida informativa</small></div></div><span className="assistant-hint"><LockKeyhole size={15}/> Non inserire dati personali</span></div>
+      <div className="assistant-topline"><div className="assistant-identity"><span className="assistant-icon"><Heart size={20} fill="currentColor"/></span><div><strong>Carmelina</strong><small>{inPanel ? `Assistente AI · ${user.isDemo ? 'risposte demo' : 'beta'}` : 'La tua guida informativa'}</small></div></div>{inPanel ? <button type="button" className="icon-btn" onClick={onClose} aria-label="Chiudi Carmelina"><X size={20}/></button> : <span className="assistant-hint"><LockKeyhole size={15}/> Non inserire dati personali</span>}</div>
       <div className="assistant-history" role="log" aria-label="Conversazione con Carmelina" aria-live="polite">
         {messages.length===0 && <div className="assistant-intro"><span className="assistant-large-icon"><Sparkles size={29}/></span><h2>Da dove cominciamo?</h2><p>Puoi chiedermi informazioni sui servizi, sulle agevolazioni e sull'organizzazione delle attività.</p></div>}
         <div className="assistant-messages">{messages.map(m=><div key={m.id} className={`assistant-message ${m.role==='user'?'message-user':'message-ai'}`}>

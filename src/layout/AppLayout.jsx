@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ArrowUpRight, CalendarDays, ChevronRight, House, Link2, LogOut, Menu, MessageCircle, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronRight, House, Link2, LogOut, Menu, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
+import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
 
 // TEAM 1 owns only the shell and navigation. TEAM 2 owns AuthContext.
 // Purposefully few destinations: care first, discovery second.
@@ -9,13 +10,13 @@ const primary = [
   { id: 'dashboard', title: 'Home', icon: House },
   { id: 'recipients', title: 'Assistiti', icon: UserRound },
   { id: 'tasks', title: 'Attività', icon: CalendarDays },
-  { id: 'ai', title: 'Carmelina', icon: MessageCircle },
 ];
 const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];
 const connections = { id: 'connections', title: 'Collegamenti', icon: Link2 };
 const all = [connections, ...primary, ...secondary, { id: 'billing', title: 'Carmela Pro' }, { id: 'benvenuto', title: 'Benvenuto' }, { id: 'percorso', title: 'Percorso guidato' }];
 
-export default function AppLayout({ currentPage, navigate, children }) {
+// Carmelina non è più una voce del menu: è il pulsante in basso a destra (CarmelinaWidget).
+export default function AppLayout({ currentPage, navigate, children, chatOpen = false, onChatOpenChange }) {
   const { user, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const go = (page) => {
@@ -57,5 +58,6 @@ export default function AppLayout({ currentPage, navigate, children }) {
       <main className="workspace-main" id="main-content">{children}</main>
       <footer className="workspace-footer">Carmela · Prototipo Startup Weekend Caserta <span>Non è un servizio medico.</span></footer>
     </div>
+    <CarmelinaWidget open={chatOpen} onOpenChange={onChatOpenChange} />
   </div>;
 }

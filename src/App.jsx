@@ -7,7 +7,6 @@ import AppLayout from './layout/AppLayout.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import RecipientsPage from './pages/RecipientsPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
-import CarmelinaPage from './pages/CarmelinaPage.jsx';
 import ProfessionalsPage from './pages/ProfessionalsPage.jsx';
 import ConnectionsPage from './pages/ConnectionsPage.jsx';
 import BillingPage from './pages/BillingPage.jsx';
@@ -18,7 +17,6 @@ const screens = {
   dashboard: DashboardPage,
   recipients: RecipientsPage,
   tasks: TasksPage,
-  ai: CarmelinaPage,
   professionals: ProfessionalsPage,
   billing: BillingPage,
   connections: ConnectionsPage,
@@ -32,6 +30,7 @@ export default function App() {
   const { attivo: percorsoAttivo, percorso } = usePercorso();
   const [publicPage, setPublicPage] = useState('landing');
   const [page, setPage] = useState('dashboard');
+  const [chatOpen, setChatOpen] = useState(false);
   if (loading) return <div className="fullscreen-loader" role="status">Caricamento Carmela…</div>;
   if (!user) {
     return publicPage === 'landing'
@@ -45,7 +44,9 @@ export default function App() {
   // RF-08: al primo accesso il caregiver vede il benvenuto, finché non sceglie se iniziare.
   const currentPage = percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;
   const Screen = screens[currentPage] || DashboardPage;
-  return <AppLayout currentPage={currentPage} navigate={setPage}>
-    <Screen key={user.id} navigate={setPage} />
+  // RF-09: "ai" non è più una pagina, apre Carmelina in basso a destra.
+  const navigate = (destinazione) => (destinazione === 'ai' ? setChatOpen(true) : setPage(destinazione));
+  return <AppLayout currentPage={currentPage} navigate={navigate} chatOpen={chatOpen} onChatOpenChange={setChatOpen}>
+    <Screen key={user.id} navigate={navigate} />
   </AppLayout>;
 }
