@@ -24,6 +24,7 @@ button.next-step:hover { background: #e7f2ea; }
 .facts-grid dt { font-size: 11px; color: #8f9e96; }
 .facts-grid dd { margin: 0; font-size: 14px; font-weight: 680; color: var(--ink); overflow-wrap: anywhere; }
 .facts-grid dd.is-empty { color: #a9b5ae; font-weight: 500; font-style: italic; }
+.required-banner { margin: 0 0 16px; }
 .warn-banner { margin: 22px 0 0; background: #fbf6ea; border-color: #efe2c4; color: #7d6635; }
 
 .item-list { list-style: none; margin: 0; padding: 0; }

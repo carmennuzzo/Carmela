@@ -16,7 +16,7 @@ const chiave = (userId) => `carmela:percorso:${userId}`;
 export function PercorsoProvider({ children }) {
   const { user } = useAuth();
   const { recipients } = useCareData();
-  const { profiloDi, patologie, terapie, documenti, cerchio } = useProfileData();
+  const { profiloDi, patologie, documenti, cerchio } = useProfileData();
   const [percorso, setPercorso] = useState(PERCORSO_INIZIALE);
   const persistente = Boolean(user && !user.isDemo);
 
@@ -40,8 +40,8 @@ export function PercorsoProvider({ children }) {
   const recipient = recipients.reduce((primo, r) => (!primo || r.created_at < primo.created_at ? r : primo), null);
   const stato = useMemo(() => statoPercorso(passiCompletati({
     recipient, profilo: recipient ? profiloDi(recipient.id) : null,
-    patologie, terapie, documenti, cerchio, bonusVisto: percorso.bonusVisto,
-  }), percorso.saltati), [recipient, profiloDi, patologie, terapie, documenti, cerchio, percorso.bonusVisto, percorso.saltati]);
+    patologie, documenti, cerchio, bonusVisto: percorso.bonusVisto,
+  }), percorso.saltati), [recipient, profiloDi, patologie, documenti, cerchio, percorso.bonusVisto, percorso.saltati]);
 
   const value = {
     percorso, stato, recipient,

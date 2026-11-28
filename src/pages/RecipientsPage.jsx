@@ -30,7 +30,7 @@ function prossimoPasso({ recipient, profilo, patologie, terapie, documenti, cerc
   const { compilati, totale } = completezzaAnagrafica(recipient, profilo);
   const mancanti = checklistDocumenti(profilo, documenti).filter((c) => !c.presente);
   if (compilati < 3) return { scheda: 'anagrafica', testo: `Completa l’anagrafica di ${recipient.nickname}`, dettaglio: `${compilati} informazioni su ${totale}: dove vive, età, medico di base, ISEE.` };
-  if (!patologie.length) return { scheda: 'patologie', testo: 'Aggiungi le patologie', dettaglio: 'Servono a Carmelina per capire a quali aiuti avete diritto.' };
+  if (!patologie.length) return { scheda: 'patologie', testo: 'Aggiungi almeno una patologia', dettaglio: 'È obbligatoria: serve a Carmelina per capire a quali aiuti avete diritto.' };
   if (!terapie.length) return { scheda: 'terapie', testo: 'Aggiungi i farmaci', dettaglio: 'Li ritroverai ogni giorno nei promemoria.' };
   if (mancanti.length) return { scheda: 'documenti', testo: `Carica: ${mancanti[0].label}`, dettaglio: mancanti[0].motivo };
   if (!cerchio.length) return { scheda: 'cerchio', testo: 'Invita un familiare', dettaglio: 'Dividere i compiti aiuta: non sei solo/a.' };

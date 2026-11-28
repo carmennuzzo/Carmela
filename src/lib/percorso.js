@@ -5,7 +5,7 @@ import { completezzaAnagrafica } from './profilo.js';
 
 export const PASSI = [
   { id: 'profilo', titolo: 'Profilo', domanda: 'Chi assisti?', spiegazione: 'Dove vive, quanti anni ha, il medico di base: le informazioni di base sulla persona di cui ti prendi cura.' },
-  { id: 'salute', titolo: 'Patologie e farmaci', domanda: 'Di cosa ha bisogno?', spiegazione: 'Le malattie e i farmaci che prende. I farmaci diventano promemoria ogni giorno.' },
+  { id: 'salute', titolo: 'Patologie e farmaci', domanda: 'Di cosa ha bisogno?', spiegazione: 'Almeno una patologia è obbligatoria; poi i farmaci che prende, che diventano promemoria ogni giorno.' },
   { id: 'documenti', titolo: 'Documenti', domanda: 'Quali documenti hai già?', spiegazione: 'Verbali, ISEE, referti: con i documenti Carmelina capisce a quali aiuti avete diritto.' },
   { id: 'famiglia', titolo: 'Familiari', domanda: 'Chi ti aiuta?', spiegazione: 'Invita figli, nipoti o fratelli: ognuno con il suo account e i permessi che scegli tu.' },
   { id: 'bonus', titolo: 'Bonus', domanda: 'A cosa avete diritto?', spiegazione: 'Carmelina legge quello che hai inserito e ti indica gli aiuti da chiedere.' },
@@ -14,12 +14,13 @@ export const PASSI = [
 export const PERCORSO_INIZIALE = { benvenutoVisto: false, saltati: [], bonusVisto: false, passoCorrente: 0 };
 
 /** Quando un passo è completato, a partire dai dati dell'assistito principale. */
-export function passiCompletati({ recipient, profilo, patologie = [], terapie = [], documenti = [], cerchio = [], bonusVisto = false }) {
+export function passiCompletati({ recipient, profilo, patologie = [], documenti = [], cerchio = [], bonusVisto = false }) {
   const di = (items) => (recipient ? items.filter((i) => i.recipient_id === recipient.id) : []);
   const { compilati } = completezzaAnagrafica(recipient, profilo);
   return {
     profilo: Boolean(recipient) && compilati >= 3,
-    salute: di(terapie).length > 0 || di(patologie).length > 0,
+    // Almeno una patologia è obbligatoria; i farmaci sono facoltativi.
+    salute: di(patologie).length > 0,
     documenti: di(documenti).length > 0,
     famiglia: di(cerchio).length > 0,
     bonus: Boolean(bonusVisto),

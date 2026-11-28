@@ -16,10 +16,15 @@ describe('percorso guidato (RF-08, UC-02)', () => {
   it('ricava i passi fatti dai dati, ignorando quelli di altri assistiti', () => {
     const c = passiCompletati({
       recipient: R, profilo: { comune: 'Caserta' },
-      terapie: [del()], documenti: [{ recipient_id: 'altro' }], cerchio: [del()],
+      patologie: [del()], documenti: [{ recipient_id: 'altro' }], cerchio: [del()],
     });
     assert.deepEqual(c, { profilo: true, salute: true, documenti: false, famiglia: true, bonus: false });
     assert.equal(statoPercorso(c).prossimo.id, 'documenti');
+  });
+
+  it('patologie e farmaci: serve almeno una patologia, i farmaci da soli non bastano', () => {
+    assert.equal(passiCompletati({ recipient: R, profilo: {}, terapie: [del()] }).salute, false);
+    assert.equal(passiCompletati({ recipient: R, profilo: {}, patologie: [del()] }).salute, true);
   });
 
   it('il profilo richiede almeno 3 informazioni chiave', () => {
