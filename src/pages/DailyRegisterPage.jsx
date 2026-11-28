@@ -25,6 +25,7 @@ import { useCareData } from '../context/CareDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import Modal from '../components/Modal.jsx';
+import CalendarSection from '../components/CalendarSection.jsx';
 import {
   LOG_STATUSES,
   REGISTER_CATEGORIES,
@@ -106,12 +107,13 @@ function printHtmlReport(html) {
   frame.srcdoc = html;
 }
 
-export default function DailyRegisterPage({ navigate }) {
+export default function DailyRegisterPage({ navigate, initialTab = 'today' }) {
   const { user } = useAuth();
   const {
     recipients,
     routines,
     dailyLogs,
+    calendarEvents,
     circlePeople,
     registerNotice,
     addRoutine,
@@ -122,7 +124,7 @@ export default function DailyRegisterPage({ navigate }) {
 
   const today = todayIsoDate();
   const [selectedRecipientId, setSelectedRecipientId] = useState('');
-  const [tab, setTab] = useState('today');
+  const [tab, setTab] = useState(initialTab);
   const [selectedDate, setSelectedDate] = useState(today);
   const [categoryFilter, setCategoryFilter] = useState('all');
 
@@ -435,6 +437,15 @@ export default function DailyRegisterPage({ navigate }) {
               <button
                 type="button"
                 role="tab"
+                aria-selected={tab === 'calendar'}
+                className={tab === 'calendar' ? 'selected' : ''}
+                onClick={() => setTab('calendar')}
+              >
+                Calendario <span>{calendarEvents.filter((ev) => ev.recipient_id === activeRecipient?.id).length}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={tab === 'history'}
                 className={tab === 'history' ? 'selected' : ''}
                 onClick={() => setTab('history')}
@@ -669,6 +680,8 @@ export default function DailyRegisterPage({ navigate }) {
               )}
             </section>
           )}
+
+          {tab === 'calendar' && <CalendarSection activeRecipient={activeRecipient} />}
 
           {tab === 'history' && (
             <div className="history-stack">

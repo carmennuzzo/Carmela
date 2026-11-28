@@ -19,6 +19,7 @@ const screens = {
   recipients: RecipientsPage,
   tasks: TasksPage,
   daily: DailyRegisterPage,
+  calendar: (props) => <DailyRegisterPage {...props} initialTab="calendar" />,
   professionals: ProfessionalsPage,
   billing: BillingPage,
   connections: ConnectionsPage,
@@ -49,6 +50,6 @@ export default function App() {
   // RF-09: "ai" non è più una pagina, apre Carmelina in basso a destra.
   const navigate = (destinazione) => (destinazione === 'ai' ? setChatOpen(true) : setPage(destinazione));
   return <AppLayout currentPage={currentPage} navigate={navigate} chatOpen={chatOpen} onChatOpenChange={setChatOpen}>
-    <Screen key={user.id} navigate={navigate} />
+    <Screen key={`${user.id}-${currentPage}`} navigate={navigate} />
   </AppLayout>;
 }

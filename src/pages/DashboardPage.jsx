@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarCheck2, Check, CheckCircle2, ClipboardCheck, Clock3, Heart, MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Heart, MessageCircle, Plus, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
@@ -17,7 +17,7 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Buong
 
 export default function DashboardPage({ navigate }) {
   const { user } = useAuth();
-  const { recipients, tasks, routines, dailyLogs, toggleTask, loading, error } = useCareData();
+  const { recipients, tasks, routines, dailyLogs, calendarEvents, toggleTask, loading, error } = useCareData();
   const [toggleError, setToggleError] = useState('');
   const today = new Date();
   const pending = tasks.filter(task => !task.done).sort((a,b) => new Date(a.due_at) - new Date(b.due_at));
@@ -28,6 +28,9 @@ export default function DashboardPage({ navigate }) {
     ? buildDayEntries({ routines, logs: dailyLogs, recipientId: featuredPerson.id, date: todayIsoDate(today) })
     : [];
   const registerPendingCount = todayRegisterEntries.filter(entry => entry.status === 'pending').length;
+  const upcomingVisitsCount = featuredPerson
+    ? calendarEvents.filter(ev => ev.recipient_id === featuredPerson.id && !ev.done).length
+    : 0;
   const firstName = user.name?.trim().split(' ')[0] || 'amica';
   return <div className="screen-enter dashboard-screen">
     <PageHeader eyebrow={dayLabel(today).toUpperCase()} title={<>{greeting()}, {firstName}<span className="hello-dot">.</span></>} description="Le cose importanti di oggi, tutte in un posto." />
@@ -42,11 +45,21 @@ export default function DashboardPage({ navigate }) {
           {!todays.length && pending.length > 0 && <p className="upcoming-label">Nessun impegno oggi. Ecco i prossimi:</p>}
           {loading ? <p className="quiet">Caricamento delle attività…</p> : featuredTasks.length ? featuredTasks.map(task => <div key={task.id} className="today-task"><button type="button" className="task-toggle" aria-label={`Completa ${task.title}`} onClick={async()=>{setToggleError('');try{await toggleTask(task);}catch(e){setToggleError(e.message);}}}><Check size={14}/></button><div className="today-task-text"><strong>{task.title}</strong><span>{recipients.find(r => r.id === task.recipient_id)?.nickname || 'Assistito'}</span></div><time>{sameDay(task.due_at,today) ? taskTime(task.due_at) : shortDate(task.due_at)}</time></div>) : <div className="today-empty"><CheckCircle2 size={23}/><span>Non hai attività in sospeso. Goditi questo momento.</span></div>}
         </div>
-        <div className="panel-footer"><button className="text-link" type="button" onClick={() => navigate('tasks')}>Tutte le attività <ArrowRight size={17}/></button><button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('daily')}><ClipboardCheck size={16}/> Registro ({registerPendingCount} da fare)</button></div>
+        <div className="panel-footer"><button className="text-link" type="button" onClick={() => navigate('tasks')}>Tutte le attività <ArrowRight size={17}/></button><button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('tasks')}><Plus size={16}/> Aggiungi attività</button></div>
       </div>
       <div className="person-main panel">
         <span className="eyebrow">LA PERSONA CHE ACCOMPAGNI</span>
         {featuredPerson ? <><div className="person-identity"><span className="person-avatar"><Heart size={30} strokeWidth={1.4}/></span><div><h2>{featuredPerson.nickname}</h2><p>{featuredPerson.relationship || 'Assistito'}</p></div></div><p className="person-copy">Un posto semplice per tenere insieme ciò che serve alla sua quotidianità.</p><div className="person-meta"><span className="status-mini-dot"/><span>Profilo organizzativo</span></div><button className="btn btn-outline btn-block" type="button" onClick={() => navigate('recipients')}>Apri profilo <ArrowRight size={17}/></button></> : <EmptyState icon={Heart} title="Da chi iniziamo?" description="Aggiungi il tuo primo assistito per organizzare le attività." action={<button className="btn btn-outline" type="button" onClick={() => navigate('recipients')}>Aggiungi assistito <ArrowRight size={16}/></button>} />}
+      </div>
+    </section>
+    <section className="panel dashboard-care-strip" aria-label="Registro quotidiano e calendario">
+      <div>
+        <span className="eyebrow">CURA QUOTIDIANA E VISITE</span>
+        <strong>{featuredPerson ? `Per ${featuredPerson.nickname}: ${registerPendingCount} voci da registrare oggi · ${upcomingVisitsCount} appuntamenti in calendario` : 'Tieni traccia di farmaci, pasti, visite e storico per il medico.'}</strong>
+      </div>
+      <div className="dashboard-care-actions">
+        <button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('daily')}><ClipboardCheck size={16}/> Registro quotidiano</button>
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('calendar')}><CalendarDays size={16}/> Calendario</button>
       </div>
     </section>
     <section className="assistant-callout"><div className="assistant-callout-copy"><span className="assistant-small-mark"><Sparkles size={18}/></span><span className="eyebrow">CARMELINA È QUI PER TE</span><h2>Non sai da dove iniziare?</h2><p>Chiedi informazioni su diritti, procedure e servizi. Una risposta chiara può fare la differenza.</p><button className="btn btn-dark" type="button" onClick={() => navigate('ai')}>Fai una domanda <ArrowRight size={17}/></button></div><div className="callout-art" aria-hidden="true"><div className="callout-orb"><MessageCircle size={90} strokeWidth={1.1}/></div><span className="callout-spark one">✦</span><span className="callout-spark two">✧</span></div></section>

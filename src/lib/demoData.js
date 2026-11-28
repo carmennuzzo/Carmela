@@ -68,6 +68,47 @@ export const demoDailyRoutines = [
 
 const today = todayIsoDate();
 const yesterday = shiftIsoDate(today, -1);
+const inTwoDays = shiftIsoDate(today, 2);
+const inFiveDays = shiftIsoDate(today, 5);
+
+export const demoCalendarEvents = [
+  {
+    id: 'demo-cal-1',
+    recipient_id: 'demo-recipient-1',
+    event_type: 'visita',
+    title: 'Visita geriatrica di controllo',
+    event_date: inTwoDays,
+    event_time: '10:30',
+    location: 'Distretto Sanitario (esempio)',
+    responsible_name: 'Maria (Caregiver)',
+    notes: 'Portare il PDF esportato del registro farmaci e alimentazione.',
+    done: false,
+  },
+  {
+    id: 'demo-cal-2',
+    recipient_id: 'demo-recipient-1',
+    event_type: 'scadenza',
+    title: 'Scadenza rinnovo piano terapeutico / pratica 104',
+    event_date: inFiveDays,
+    event_time: '09:00',
+    location: 'Patronato / Portale INPS',
+    responsible_name: 'Marco (Figlio)',
+    notes: 'Verificare documenti nell’archivio prima della scadenza.',
+    done: false,
+  },
+  {
+    id: 'demo-cal-3',
+    recipient_id: 'demo-recipient-2',
+    event_type: 'visita',
+    title: 'Prelievo ematico di controllo',
+    event_date: today,
+    event_time: '08:15',
+    location: 'Laboratorio analisi',
+    responsible_name: 'Elena (Nipote)',
+    notes: 'A digiuno prima della colazione.',
+    done: true,
+  },
+];
 
 export const demoDailyLogs = [
   {

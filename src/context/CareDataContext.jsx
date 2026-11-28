@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
-import { demoDailyLogs, demoDailyRoutines, demoFamilyCircle, demoRecipients, demoTasks } from '../lib/demoData.js';
+import { demoCalendarEvents, demoDailyLogs, demoDailyRoutines, demoFamilyCircle, demoRecipients, demoTasks } from '../lib/demoData.js';
 import { REGIONI } from '../../shared/regioni.js';
 
 // Colonne lette per gli assistiti (schema: supabase/schema.sql).
 const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,created_at';
 const COLONNE_ROUTINE = 'id,recipient_id,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,is_active,created_at';
 const COLONNE_LOG = 'id,recipient_id,routine_id,log_date,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,status,completed_by_name,completed_at,notes,created_at';
+const COLONNE_CALENDARIO = 'id,recipient_id,event_type,title,event_date,event_time,location,responsible_name,notes,done,created_at';
 
 /** Regione e anno di nascita sono facoltativi: vuoto → null; valori impossibili → errore chiaro. */
 function datiFacoltativi({ regione, anno_nascita }) {
@@ -29,6 +30,7 @@ export function CareDataProvider({ children }) {
   const [tasks, setTasks] = useState([]);
   const [routines, setRoutines] = useState([]);
   const [dailyLogs, setDailyLogs] = useState([]);
+  const [calendarEvents, setCalendarEvents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [registerNotice, setRegisterNotice] = useState('');
@@ -39,6 +41,7 @@ export function CareDataProvider({ children }) {
       setTasks([]);
       setRoutines([]);
       setDailyLogs([]);
+      setCalendarEvents([]);
       setRegisterNotice('');
       return;
     }
@@ -47,17 +50,19 @@ export function CareDataProvider({ children }) {
       setTasks(demoTasks);
       setRoutines(demoDailyRoutines);
       setDailyLogs(demoDailyLogs);
+      setCalendarEvents(demoCalendarEvents);
       setRegisterNotice('');
       return;
     }
     setLoading(true);
     setError('');
     setRegisterNotice('');
-    const [recipientResult, taskResult, routineResult, logResult] = await Promise.all([
+    const [recipientResult, taskResult, routineResult, logResult, calendarResult] = await Promise.all([
       supabase.from('care_recipients').select(COLONNE_ASSISTITO).order('created_at', { ascending: false }),
       supabase.from('care_tasks').select('id,recipient_id,title,due_at,done').order('due_at', { ascending: true }),
       supabase.from('daily_routines').select(COLONNE_ROUTINE).order('scheduled_time', { ascending: true }),
       supabase.from('daily_activity_logs').select(COLONNE_LOG).order('log_date', { ascending: false }),
+      supabase.from('care_calendar_events').select(COLONNE_CALENDARIO).order('event_date', { ascending: true }),
     ]);
     if (recipientResult.error || taskResult.error) {
       setError(recipientResult.error?.message || taskResult.error?.message || 'Impossibile caricare i dati.');
@@ -65,13 +70,15 @@ export function CareDataProvider({ children }) {
       setRecipients(recipientResult.data || []);
       setTasks(taskResult.data || []);
     }
-    if (routineResult.error || logResult.error) {
-      setRegisterNotice('Applica la migrazione 202611280200_daily_register.sql su Supabase per salvare il registro quotidiano nel database.');
-      setRoutines([]);
-      setDailyLogs([]);
+    if (routineResult.error || logResult.error || calendarResult.error) {
+      setRegisterNotice('Applica le migrazioni 202611280200_daily_register.sql e 202611280300_calendar_events.sql su Supabase per salvare registro e calendario nel database.');
+      setRoutines(routineResult.data || []);
+      setDailyLogs(logResult.data || []);
+      setCalendarEvents(calendarResult.data || []);
     } else {
       setRoutines(routineResult.data || []);
       setDailyLogs(logResult.data || []);
+      setCalendarEvents(calendarResult.data || []);
     }
     setLoading(false);
   }, [user?.id, isLiveMode]);
@@ -289,6 +296,44 @@ export function CareDataProvider({ children }) {
     return data;
   }
 
+  async function addCalendarEvent({ recipient_id, event_type, title, event_date, event_time, location, responsible_name, notes }) {
+    if (!user) throw new Error('Accesso richiesto');
+    if (!recipient_id || !title?.trim() || !event_date) throw new Error('Compila assistito, titolo e data.');
+    const payload = {
+      recipient_id,
+      event_type: event_type || 'visita',
+      title: title.trim(),
+      event_date,
+      event_time: event_time || '',
+      location: (location || '').trim(),
+      responsible_name: (responsible_name || '').trim(),
+      notes: (notes || '').trim(),
+      done: false,
+    };
+    if (!isLiveMode) {
+      const created = { id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString() };
+      setCalendarEvents((items) => [...items, created]);
+      return created;
+    }
+    const { data, error: dbError } = await supabase.from('care_calendar_events')
+      .insert({ caregiver_id: user.id, ...payload })
+      .select(COLONNE_CALENDARIO).single();
+    if (dbError) throw dbError;
+    setCalendarEvents((items) => [...items, data]);
+    return data;
+  }
+
+  async function toggleCalendarEventDone(eventItem) {
+    const nextDone = !eventItem.done;
+    if (!isLiveMode) {
+      setCalendarEvents((items) => items.map((item) => item.id === eventItem.id ? { ...item, done: nextDone } : item));
+      return;
+    }
+    const { error: dbError } = await supabase.from('care_calendar_events').update({ done: nextDone }).eq('id', eventItem.id);
+    if (dbError) throw dbError;
+    setCalendarEvents((items) => items.map((item) => item.id === eventItem.id ? { ...item, done: nextDone } : item));
+  }
+
   const circlePeople = useMemo(() => {
     const names = new Set();
     if (user?.name) names.add(user.name);
@@ -300,14 +345,18 @@ export function CareDataProvider({ children }) {
     dailyLogs.forEach((l) => {
       if (l.completed_by_name) names.add(l.completed_by_name);
     });
+    calendarEvents.forEach((ev) => {
+      if (ev.responsible_name) names.add(ev.responsible_name);
+    });
     return Array.from(names);
-  }, [user?.name, isLiveMode, routines, dailyLogs]);
+  }, [user?.name, isLiveMode, routines, dailyLogs, calendarEvents]);
 
   const value = useMemo(() => ({
     recipients,
     tasks,
     routines,
     dailyLogs,
+    calendarEvents,
     circlePeople,
     loading,
     error,
@@ -321,7 +370,9 @@ export function CareDataProvider({ children }) {
     toggleRoutineActive,
     recordDailyEntry,
     addAdHocLog,
-  }), [recipients, tasks, routines, dailyLogs, circlePeople, loading, error, registerNotice, reload]);
+    addCalendarEvent,
+    toggleCalendarEventDone,
+  }), [recipients, tasks, routines, dailyLogs, calendarEvents, circlePeople, loading, error, registerNotice, reload]);
 
   return <CareContext.Provider value={value}>{children}</CareContext.Provider>;
 }

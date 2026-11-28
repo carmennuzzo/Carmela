@@ -14,7 +14,7 @@ const primary = [
 ];
 const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];
 const connections = { id: 'connections', title: 'Collegamenti', icon: Link2 };
-const all = [connections, ...primary, ...secondary, { id: 'billing', title: 'Carmela Pro' }, { id: 'benvenuto', title: 'Benvenuto' }, { id: 'percorso', title: 'Percorso guidato' }];
+const all = [connections, ...primary, ...secondary, { id: 'calendar', title: 'Calendario' }, { id: 'billing', title: 'Carmela Pro' }, { id: 'benvenuto', title: 'Benvenuto' }, { id: 'percorso', title: 'Percorso guidato' }];
 
 // Carmelina non è più una voce del menu: è il pulsante in basso a destra (CarmelinaWidget).
 export default function AppLayout({ currentPage, navigate, children, chatOpen = false, onChatOpenChange }) {
