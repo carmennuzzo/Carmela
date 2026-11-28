@@ -8,7 +8,7 @@
 
 ## Persona 2 — Supabase
 
-> Lavora SOLO su `supabase/migrations/*`, `src/context/AuthContext.jsx`, `src/context/CareDataContext.jsx`, `src/lib/supabase.js`, `api/_lib/auth.js`. Realizza e verifica autenticazione Supabase, CRUD e RLS multiutente. Gli utenti pubblici possono essere SOLO caregiver; il ruolo `professional`/`admin` non può essere assegnato dal browser, né modificato da un account normale. Due utenti non possono leggere o modificare dati reciproci. Il repository NON deve memorizzare dati sanitari reali. Proponi test concreti per tutte le policy e non toccare altri file senza accordo.
+> Lavora SOLO su `supabase/schema.sql`, `src/context/AuthContext.jsx`, `src/context/CareDataContext.jsx`, `src/lib/supabase.js`, `api/_lib/auth.js`. Realizza e verifica autenticazione Supabase, CRUD e RLS multiutente. Gli utenti pubblici possono essere SOLO caregiver; il ruolo `professional`/`admin` non può essere assegnato dal browser, né modificato da un account normale. Due utenti non possono leggere o modificare dati reciproci. Il repository NON deve memorizzare dati sanitari reali. Proponi test concreti per tutte le policy e non toccare altri file senza accordo.
 
 ## Persona 3 — AI
 

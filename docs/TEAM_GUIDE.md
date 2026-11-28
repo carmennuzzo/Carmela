@@ -28,7 +28,7 @@
 
 **Branch:** `feat/02-auth-db`
 
-**File assegnati:** `supabase/migrations/*`, `src/context/AuthContext.jsx`, `src/context/CareDataContext.jsx`, `src/lib/supabase.js`, `api/_lib/auth.js` (in accordo con Team 3).
+**File assegnati:** `supabase/schema.sql`, `src/context/AuthContext.jsx`, `src/context/CareDataContext.jsx`, `src/lib/supabase.js`, `api/_lib/auth.js` (in accordo con Team 3).
 
 **Tasks**
 1. Crea Supabase, esegui migration e fornisci al team **solo** URL + publishable key (condivisione delle chiavi server tramite Vercel env, non chat pubbliche).

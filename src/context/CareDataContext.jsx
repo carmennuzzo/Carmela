@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { demoRecipients, demoTasks } from '../lib/demoData.js';
 import { REGIONI } from '../../shared/regioni.js';
 
-// Colonne lette per gli assistiti. regione e anno_nascita: migrazione 202611280100.
+// Colonne lette per gli assistiti (schema: supabase/schema.sql).
 const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,created_at';
 
 /** Regione e anno di nascita sono facoltativi: vuoto → null; valori impossibili → errore chiaro. */

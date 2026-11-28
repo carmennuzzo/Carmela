@@ -10,7 +10,7 @@ import { demoCerchio, demoPatologie, demoProfili, demoTerapie } from '../lib/dem
 
 // Profilo esteso dell'assistito: anagrafica, patologie, terapie, documenti, cerchio familiare.
 // DEMO: stato React in memoria, nulla esce dal browser.
-// LIVE: tabelle della migrazione 202611281200_profilo_assistito.sql, protette da RLS.
+// LIVE: tabelle del profilo esteso in supabase/schema.sql, protette da RLS.
 // L'archivio documenti è cifrato nel browser e resta SOLO in demo finché non esiste
 // la cifratura lato server prevista da docs/SECURITY.md.
 

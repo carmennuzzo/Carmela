@@ -86,7 +86,7 @@ Per il design v2, vedi [docs/UI_DESIGN.md](docs/UI_DESIGN.md).
 ## 4. Attivare il backend con Supabase (persona 2)
 
 1. Crea un progetto Supabase e apri **SQL Editor**.
-2. In un progetto nuovo esegui le migrazioni in `supabase/migrations` in ordine. In un progetto già inizializzato applica solo `202611280001_care_connections.sql`.
+2. Esegui `supabase/schema.sql` (tutto lo schema in un file): incollalo nel SQL Editor e premi Run. È rieseguibile: su un database già configurato non cambia nulla. In fondo imposta nome e ruolo degli utenti di prova, se esistono.
 3. Vai in **Connect** e recupera Project URL e **publishable key** (non secret/service-role key).
 4. Scrivi in `.env.local`:
 

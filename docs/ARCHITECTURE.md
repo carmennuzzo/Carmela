@@ -35,7 +35,7 @@ api/
   checkout.js              Stripe TEST (TEAM 4)
   stripe-webhook.js        501 TODO esplicito (TEAM 4)
   health.js                Smoke test Vercel (TEAM 4)
-supabase/migrations/       DB e policy (TEAM 2)
+supabase/schema.sql        DB e policy, schema completo (TEAM 2)
 ```
 
 ## Contratti database
