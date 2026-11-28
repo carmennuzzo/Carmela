@@ -69,6 +69,20 @@ export function CareDataProvider({ children }) {
     return data;
   }
 
+  async function updateRecipient(id, { nickname, relationship, regione, anno_nascita }) {
+    if (!user) throw new Error('Accesso richiesto');
+    if (!nickname?.trim()) throw new Error('Inserisci un nome o soprannome');
+    const dati = { nickname: nickname.trim(), relationship: (relationship || '').trim(), ...datiFacoltativi({ regione, anno_nascita }) };
+    if (isLiveMode) {
+      const { data, error: dbError } = await supabase.from('care_recipients').update(dati).eq('id', id).select(COLONNE_ASSISTITO).single();
+      if (dbError) throw dbError;
+      setRecipients((items) => items.map((item) => item.id === id ? data : item));
+      return data;
+    }
+    setRecipients((items) => items.map((item) => item.id === id ? { ...item, ...dati } : item));
+    return dati;
+  }
+
   async function addTask({ title, recipient_id, due_at }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!title?.trim() || !recipient_id || !due_at) throw new Error('Compila i campi obbligatori');
@@ -95,7 +109,7 @@ export function CareDataProvider({ children }) {
     setTasks((items) => items.map((item) => item.id === task.id ? { ...item, done: !item.done } : item));
   }
 
-  const value = useMemo(() => ({ recipients, tasks, loading, error, reload, addRecipient, addTask, toggleTask }), [recipients, tasks, loading, error, reload]);
+  const value = useMemo(() => ({ recipients, tasks, loading, error, reload, addRecipient, updateRecipient, addTask, toggleTask }), [recipients, tasks, loading, error, reload]);
   return <CareContext.Provider value={value}>{children}</CareContext.Provider>;
 }
 

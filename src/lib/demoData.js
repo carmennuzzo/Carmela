@@ -10,6 +10,29 @@ export const demoTasks = [
   { id: 'demo-task-3', recipient_id: 'demo-recipient-2', title: 'Organizzare il trasporto', due_at: '2026-11-30T09:00:00', done: true },
 ];
 
+// Profilo esteso (anagrafica, patologie, terapie, cerchio): tutto INVENTATO.
+export const demoProfili = {
+  'demo-recipient-1': {
+    recipient_id: 'demo-recipient-1', codice_fiscale: '', comune: 'Caserta', medico_base: 'Dott.ssa Esempio',
+    convivenza: 'caregiver', capacita: 'capace', isee_valore: 14200, isee_anno: 2026,
+    legge104: 'in_corso', invalidita_percentuale: null, accompagnamento: false,
+  },
+};
+
+export const demoPatologie = [
+  { id: 'demo-pat-1', recipient_id: 'demo-recipient-1', nome: 'Ipertensione', data_diagnosi: '2015-03-01', note: '', created_at: '2026-11-28T08:00:00Z' },
+  { id: 'demo-pat-2', recipient_id: 'demo-recipient-1', nome: 'Diabete di tipo 2', data_diagnosi: '2019-06-01', note: 'Controllo glicemia al mattino', created_at: '2026-11-28T08:00:00Z' },
+];
+
+export const demoTerapie = [
+  { id: 'demo-ter-1', recipient_id: 'demo-recipient-1', farmaco: 'Ramipril 5 mg compresse', principio_attivo: 'Ramipril', aic: '026089025', dose: '1 compressa', orari: ['08:00'], indicazione: 'Pressione', note: '', created_at: '2026-11-28T08:00:00Z' },
+  { id: 'demo-ter-2', recipient_id: 'demo-recipient-1', farmaco: 'Metformina 500 mg compresse', principio_attivo: 'Metformina cloridrato', aic: '029112016', dose: '1 compressa', orari: ['08:00', '20:00'], indicazione: 'Diabete', note: 'Durante i pasti', created_at: '2026-11-28T08:00:00Z' },
+];
+
+export const demoCerchio = [
+  { id: 'demo-cer-1', recipient_id: 'demo-recipient-1', nome: 'Luca', contatto: 'luca@esempio.example', rapporto: 'Figlio/a', permesso: 'terapie', stato: 'attivo', created_at: '2026-11-20T08:00:00Z' },
+];
+
 export const demoProfessionals = [
   { id: 'demo-pro-1', name: 'Giulia R.', category: 'Fisioterapia', location: 'Caserta', tag: 'Disponibilità da verificare', initials: 'GR' },
   { id: 'demo-pro-2', name: 'Andrea M.', category: 'Supporto psicologico', location: 'Napoli', tag: 'Profilo esempio', initials: 'AM' },
