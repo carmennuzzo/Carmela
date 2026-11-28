@@ -33,7 +33,8 @@ export default function App() {
   const { attivo: percorsoAttivo, percorso } = usePercorso();
   const [publicPage, setPublicPage] = useState('landing');
   const [page, setPage] = useState('dashboard');
-  const [chatOpen, setChatOpen] = useState(false);
+  // Carmelina: null = chiusa, 'piccola' = riquadro in basso a destra, 'grande' = a tutto schermo.
+  const [chatMode, setChatMode] = useState(null);
   if (loading) return <div className="fullscreen-loader" role="status">Caricamento Carmela…</div>;
   if (!user) {
     return publicPage === 'landing'
@@ -48,8 +49,8 @@ export default function App() {
   const currentPage = percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;
   const Screen = screens[currentPage] || DashboardPage;
   // RF-09: "ai" non è più una pagina, apre Carmelina in basso a destra.
-  const navigate = (destinazione) => (destinazione === 'ai' ? setChatOpen(true) : setPage(destinazione));
-  return <AppLayout currentPage={currentPage} navigate={navigate} chatOpen={chatOpen} onChatOpenChange={setChatOpen}>
+  const navigate = (destinazione) => (destinazione === 'ai' ? setChatMode('piccola') : setPage(destinazione));
+  return <AppLayout currentPage={currentPage} navigate={navigate} chatMode={chatMode} onChatModeChange={setChatMode}>
     <Screen key={`${user.id}-${currentPage}`} navigate={navigate} />
   </AppLayout>;
 }
