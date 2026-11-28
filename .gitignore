@@ -5,3 +5,12 @@
 .env
 .env.*
 !.env.example
+
+# Dipendenze e file generati: si ricreano con `npm ci` e `npm run build`.
+node_modules/
+dist/
+.vercel/
+coverage/
+*.log
+# File di sistema di macOS.
+.DS_Store
