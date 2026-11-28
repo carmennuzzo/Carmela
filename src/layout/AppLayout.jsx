@@ -1,33 +1,35 @@
 import { useState } from 'react';
-import { ArrowUpRight, CalendarDays, ChevronRight, ClipboardCheck, House, Link2, LogOut, Menu, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronRight, ClipboardCheck, House, Link2, LogOut, Menu, MessageCircle, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
 import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
 
 // TEAM 1 owns only the shell and navigation. TEAM 2 owns AuthContext.
 // Purposefully few destinations: care first, discovery second.
+// Carmelina non è una pagina: la voce del menu apre lo stesso riquadro del pulsante in basso a destra.
+const carmelina = { id: 'ai', title: 'Carmelina', icon: MessageCircle };
 const primary = [
   { id: 'dashboard', title: 'Home', icon: House },
   { id: 'recipients', title: 'Assistiti', icon: UserRound },
   { id: 'daily', title: 'Registro', icon: ClipboardCheck },
   { id: 'tasks', title: 'Attività', icon: CalendarDays },
+  carmelina,
 ];
 const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];
 const connections = { id: 'connections', title: 'Collegamenti', icon: Link2 };
 const all = [connections, ...primary, ...secondary, { id: 'calendar', title: 'Calendario' }, { id: 'billing', title: 'Carmela Pro' }, { id: 'benvenuto', title: 'Benvenuto' }, { id: 'percorso', title: 'Percorso guidato' }];
 
-// Carmelina non è più una voce del menu: è il pulsante in basso a destra (CarmelinaWidget).
 export default function AppLayout({ currentPage, navigate, children, chatOpen = false, onChatOpenChange }) {
   const { user, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const go = (page) => {
     navigate(page);
     setSidebarOpen(false);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (page !== 'ai') window.scrollTo({ top: 0, behavior: 'auto' });
   };
   const patient = user.role === 'patient';
   // Il caregiver gestisce i collegamenti dalla pagina Assistiti: nel menu restano solo per il paziente.
-  const availablePrimary = patient ? [connections] : primary;
+  const availablePrimary = patient ? [connections, carmelina] : primary;
   const initials = (user.name || 'C').trim().slice(0, 1).toUpperCase();
   const currentLabel = all.find((item) => item.id === currentPage)?.title || 'Home';
   return <div className="app-shell">
@@ -39,7 +41,8 @@ export default function AppLayout({ currentPage, navigate, children, chatOpen = 
       </div>
       <div className="sidebar-group-label">IL TUO SPAZIO</div>
       <nav className="side-nav" aria-label="Navigazione principale">
-        {availablePrimary.map(({ id, title, icon: Icon }) => <button key={id} type="button" className={`side-link ${currentPage === id ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`} onClick={() => go(id)} aria-current={currentPage === id ? 'page' : undefined}>
+        {availablePrimary.map(({ id, title, icon: Icon }) => <button key={id} type="button" className={`side-link ${currentPage === id || (id === 'ai' && chatOpen) ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`} onClick={() => (id === 'ai' && chatOpen ? onChatOpenChange(false) : go(id))}
+          aria-current={currentPage === id ? 'page' : undefined} aria-expanded={id === 'ai' ? chatOpen : undefined} aria-controls={id === 'ai' ? 'carmelina-panel' : undefined}>
           <Icon size={19} strokeWidth={1.85}/><span>{title}</span>{id === 'ai' && <span className="new-label">AI</span>}
         </button>)}
       </nav>
