@@ -1,10 +1,11 @@
-import { ArrowRight, CalendarCheck2, Check, CheckCircle2, Clock3, Heart, MessageCircle, Plus, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, Check, CheckCircle2, ClipboardCheck, Clock3, Heart, MessageCircle, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import ProssimoPasso from '../components/ProssimoPasso.jsx';
+import { buildDayEntries, todayIsoDate } from '../lib/dailyRegister.js';
 
 // TEAM 1: the only question this screen should answer is "Cosa serve oggi?".
 // TEAM 2: data contracts stay inside useCareData; no direct Supabase queries here.
@@ -16,13 +17,17 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Buong
 
 export default function DashboardPage({ navigate }) {
   const { user } = useAuth();
-  const { recipients, tasks, toggleTask, loading, error } = useCareData();
+  const { recipients, tasks, routines, dailyLogs, toggleTask, loading, error } = useCareData();
   const [toggleError, setToggleError] = useState('');
   const today = new Date();
   const pending = tasks.filter(task => !task.done).sort((a,b) => new Date(a.due_at) - new Date(b.due_at));
   const todays = pending.filter(task => sameDay(task.due_at, today));
   const featuredTasks = (todays.length ? todays : pending).slice(0, 3);
   const featuredPerson = recipients[0];
+  const todayRegisterEntries = featuredPerson
+    ? buildDayEntries({ routines, logs: dailyLogs, recipientId: featuredPerson.id, date: todayIsoDate(today) })
+    : [];
+  const registerPendingCount = todayRegisterEntries.filter(entry => entry.status === 'pending').length;
   const firstName = user.name?.trim().split(' ')[0] || 'amica';
   return <div className="screen-enter dashboard-screen">
     <PageHeader eyebrow={dayLabel(today).toUpperCase()} title={<>{greeting()}, {firstName}<span className="hello-dot">.</span></>} description="Le cose importanti di oggi, tutte in un posto." />
@@ -37,7 +42,7 @@ export default function DashboardPage({ navigate }) {
           {!todays.length && pending.length > 0 && <p className="upcoming-label">Nessun impegno oggi. Ecco i prossimi:</p>}
           {loading ? <p className="quiet">Caricamento delle attività…</p> : featuredTasks.length ? featuredTasks.map(task => <div key={task.id} className="today-task"><button type="button" className="task-toggle" aria-label={`Completa ${task.title}`} onClick={async()=>{setToggleError('');try{await toggleTask(task);}catch(e){setToggleError(e.message);}}}><Check size={14}/></button><div className="today-task-text"><strong>{task.title}</strong><span>{recipients.find(r => r.id === task.recipient_id)?.nickname || 'Assistito'}</span></div><time>{sameDay(task.due_at,today) ? taskTime(task.due_at) : shortDate(task.due_at)}</time></div>) : <div className="today-empty"><CheckCircle2 size={23}/><span>Non hai attività in sospeso. Goditi questo momento.</span></div>}
         </div>
-        <div className="panel-footer"><button className="text-link" type="button" onClick={() => navigate('tasks')}>Tutte le attività <ArrowRight size={17}/></button><button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('tasks')}><Plus size={16}/> Aggiungi attività</button></div>
+        <div className="panel-footer"><button className="text-link" type="button" onClick={() => navigate('tasks')}>Tutte le attività <ArrowRight size={17}/></button><button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('daily')}><ClipboardCheck size={16}/> Registro ({registerPendingCount} da fare)</button></div>
       </div>
       <div className="person-main panel">
         <span className="eyebrow">LA PERSONA CHE ACCOMPAGNI</span>

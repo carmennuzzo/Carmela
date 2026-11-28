@@ -567,3 +567,63 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .connection-row { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
 .connection-row small { display: block; margin-top: 4px; }
 .connection-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* REGISTRO QUOTIDIANO + STORICO + EXPORT MEDICO */
+.register-header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.register-toolbar { padding: 18px 22px; margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.register-recipient-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.recipient-pill { border: 1px solid var(--line-strong); background: #fff; border-radius: 12px; padding: 9px 14px; min-height: 44px; display: inline-flex; align-items: baseline; gap: 8px; color: var(--ink); font-size: 13px; }
+.recipient-pill span { font-size: 11px; color: var(--muted); }
+.recipient-pill.active { background: #ebf3ee; border-color: #9fc0ad; color: #264c44; }
+.register-panel { display: grid; gap: 18px; }
+.register-day-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.date-navigator { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.date-picker-label { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 40px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--ink); font-size: 13px; }
+.date-picker-label input { border: 0; outline: 0; background: transparent; color: var(--ink); font-weight: 600; }
+.day-progress-pills, .export-summary-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.category-filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-chip { border: 1px solid var(--line-strong); background: #fafcfb; color: var(--text); border-radius: 999px; padding: 8px 13px; min-height: 38px; font-size: 12px; font-weight: 620; }
+.filter-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.register-list { display: grid; }
+.register-row { display: grid; grid-template-columns: 155px minmax(0, 1fr) auto; gap: 18px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.register-row:last-child { border-bottom: 0; }
+.register-row.routine-paused { opacity: .68; }
+.register-time-col { display: grid; gap: 7px; }
+.register-time { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 730; color: var(--ink-deep); }
+.category-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #5b786d; font-weight: 620; }
+.register-main-col { display: grid; gap: 7px; min-width: 0; }
+.register-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.register-title-line strong { font-size: 15px; color: var(--ink-deep); }
+.register-details { margin: 0; font-size: 13px; color: var(--text); line-height: 1.5; }
+.register-people-meta { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 12px; color: var(--text); }
+.completed-by-badge { display: inline-flex; align-items: center; gap: 5px; color: #2b5a44; background: #edf7f0; padding: 3px 9px; border-radius: 8px; }
+.register-note-box { background: #f7f9f7; border: 1px solid #e7eee8; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; color: var(--ink); line-height: 1.5; }
+.register-actions-col { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.btn-danger { color: #8c2f27; background: #fdeeee; border-color: #f2c9c5; }
+.btn-danger:not(:disabled):hover { background: #f9dedc; }
+.status-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.status-chip.status-done { background: #e8f5ec; color: #245c3c; }
+.status-chip.status-missed { background: #fdeeee; color: #942c24; }
+.status-chip.status-pending { background: #f1f4f2; color: #5b6963; }
+.history-stack { display: grid; gap: 18px; }
+.export-doctor-card { padding: 26px 28px; background: #f2f7f4; border-color: #dce8e0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.export-doctor-copy { max-width: 600px; display: grid; gap: 8px; }
+.export-doctor-copy h2 { margin: 0; font-size: 21px; letter-spacing: -.04em; }
+.export-doctor-copy p { margin: 0; font-size: 13px; color: var(--text); line-height: 1.6; }
+.export-summary-pills span { background: #fff; border: 1px solid #dce8e0; border-radius: 10px; padding: 6px 11px; font-size: 12px; color: var(--text); }
+.export-doctor-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.history-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.history-filters label { display: grid; gap: 6px; font-size: 12px; font-weight: 650; color: var(--text); }
+.history-filters input, .history-filters select { min-height: 42px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--ink); font-size: 13px; }
+.history-quick-ranges { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.history-table-wrap { overflow-x: auto; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.history-table th, .history-table td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.history-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #677971; }
+.table-note { font-size: 12px; color: var(--text); margin-top: 4px; }
+.modal-status-switch { display: grid; grid-template-columns: 1fr 1fr; }
+@media (max-width: 920px) {
+  .register-row { grid-template-columns: 1fr; gap: 12px; }
+  .register-actions-col { justify-content: flex-start; }
+  .history-quick-ranges { margin-left: 0; }
+}

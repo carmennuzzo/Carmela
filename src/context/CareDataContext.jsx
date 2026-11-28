@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
-import { demoRecipients, demoTasks } from '../lib/demoData.js';
+import { demoDailyLogs, demoDailyRoutines, demoFamilyCircle, demoRecipients, demoTasks } from '../lib/demoData.js';
 import { REGIONI } from '../../shared/regioni.js';
 
 // Colonne lette per gli assistiti (schema: supabase/schema.sql).
 const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,created_at';
+const COLONNE_ROUTINE = 'id,recipient_id,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,is_active,created_at';
+const COLONNE_LOG = 'id,recipient_id,routine_id,log_date,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,status,completed_by_name,completed_at,notes,created_at';
 
 /** Regione e anno di nascita sono facoltativi: vuoto → null; valori impossibili → errore chiaro. */
 function datiFacoltativi({ regione, anno_nascita }) {
@@ -19,33 +21,57 @@ function datiFacoltativi({ regione, anno_nascita }) {
 
 const CareContext = createContext(null);
 
-// TEAM 2 — repository for care recipients and tasks.
+// TEAM 2 — repository for care recipients, tasks, and daily register.
 // DEMO: ephemeral React state. LIVE: Supabase with RLS; no localStorage for patient data.
 export function CareDataProvider({ children }) {
   const { user, isLiveMode } = useAuth();
   const [recipients, setRecipients] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [routines, setRoutines] = useState([]);
+  const [dailyLogs, setDailyLogs] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [registerNotice, setRegisterNotice] = useState('');
 
   const reload = useCallback(async () => {
-    if (!user) { setRecipients([]); setTasks([]); return; }
+    if (!user) {
+      setRecipients([]);
+      setTasks([]);
+      setRoutines([]);
+      setDailyLogs([]);
+      setRegisterNotice('');
+      return;
+    }
     if (!isLiveMode) {
       setRecipients(demoRecipients);
       setTasks(demoTasks);
+      setRoutines(demoDailyRoutines);
+      setDailyLogs(demoDailyLogs);
+      setRegisterNotice('');
       return;
     }
     setLoading(true);
     setError('');
-    const [recipientResult, taskResult] = await Promise.all([
+    setRegisterNotice('');
+    const [recipientResult, taskResult, routineResult, logResult] = await Promise.all([
       supabase.from('care_recipients').select(COLONNE_ASSISTITO).order('created_at', { ascending: false }),
       supabase.from('care_tasks').select('id,recipient_id,title,due_at,done').order('due_at', { ascending: true }),
+      supabase.from('daily_routines').select(COLONNE_ROUTINE).order('scheduled_time', { ascending: true }),
+      supabase.from('daily_activity_logs').select(COLONNE_LOG).order('log_date', { ascending: false }),
     ]);
     if (recipientResult.error || taskResult.error) {
       setError(recipientResult.error?.message || taskResult.error?.message || 'Impossibile caricare i dati.');
     } else {
       setRecipients(recipientResult.data || []);
       setTasks(taskResult.data || []);
+    }
+    if (routineResult.error || logResult.error) {
+      setRegisterNotice('Applica la migrazione 202611280200_daily_register.sql su Supabase per salvare il registro quotidiano nel database.');
+      setRoutines([]);
+      setDailyLogs([]);
+    } else {
+      setRoutines(routineResult.data || []);
+      setDailyLogs(logResult.data || []);
     }
     setLoading(false);
   }, [user?.id, isLiveMode]);
@@ -109,7 +135,194 @@ export function CareDataProvider({ children }) {
     setTasks((items) => items.map((item) => item.id === task.id ? { ...item, done: !item.done } : item));
   }
 
-  const value = useMemo(() => ({ recipients, tasks, loading, error, reload, addRecipient, updateRecipient, addTask, toggleTask }), [recipients, tasks, loading, error, reload]);
+  async function addRoutine({ recipient_id, category, title, dosage_or_details, scheduled_time, responsible_name, assigned_to_name }) {
+    if (!user) throw new Error('Accesso richiesto');
+    if (!recipient_id || !title?.trim() || !scheduled_time || !responsible_name?.trim() || !assigned_to_name?.trim()) {
+      throw new Error('Compila assistito, titolo, orario, responsabile e assegnatario.');
+    }
+    const payload = {
+      recipient_id,
+      category: category || 'task',
+      title: title.trim(),
+      dosage_or_details: (dosage_or_details || '').trim(),
+      scheduled_time,
+      responsible_name: responsible_name.trim(),
+      assigned_to_name: assigned_to_name.trim(),
+      is_active: true,
+    };
+    if (!isLiveMode) {
+      const record = { id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString() };
+      setRoutines((items) => [...items, record]);
+      return record;
+    }
+    const { data, error: dbError } = await supabase.from('daily_routines')
+      .insert({ caregiver_id: user.id, ...payload })
+      .select(COLONNE_ROUTINE).single();
+    if (dbError) throw dbError;
+    setRoutines((items) => [...items, data]);
+    return data;
+  }
+
+  async function toggleRoutineActive(routine) {
+    const nextActive = routine.is_active === false;
+    if (!isLiveMode) {
+      setRoutines((items) => items.map((r) => r.id === routine.id ? { ...r, is_active: nextActive } : r));
+      return;
+    }
+    const { error: dbError } = await supabase.from('daily_routines').update({ is_active: nextActive }).eq('id', routine.id);
+    if (dbError) throw dbError;
+    setRoutines((items) => items.map((r) => r.id === routine.id ? { ...r, is_active: nextActive } : r));
+  }
+
+  async function recordDailyEntry({ entry, status, completed_by_name, notes }) {
+    if (!user) throw new Error('Accesso richiesto');
+    const finalStatus = status || 'done';
+    const actor = (completed_by_name || '').trim();
+    if (finalStatus !== 'pending' && !actor) {
+      throw new Error('Indica chi ha gestito o svolto l’attività.');
+    }
+    const nowIso = finalStatus === 'pending' ? null : new Date().toISOString();
+    const cleanNotes = (notes ?? entry.notes ?? '').trim();
+
+    if (!isLiveMode) {
+      if (entry.id) {
+        setDailyLogs((items) => items.map((item) => item.id === entry.id ? {
+          ...item,
+          status: finalStatus,
+          completed_by_name: finalStatus === 'pending' ? '' : actor,
+          completed_at: nowIso,
+          notes: cleanNotes,
+        } : item));
+        return;
+      }
+      const created = {
+        id: crypto.randomUUID(),
+        recipient_id: entry.recipient_id,
+        routine_id: entry.routine_id || null,
+        log_date: entry.log_date,
+        category: entry.category,
+        title: entry.title,
+        dosage_or_details: entry.dosage_or_details || '',
+        scheduled_time: entry.scheduled_time || '',
+        responsible_name: entry.responsible_name || '',
+        assigned_to_name: entry.assigned_to_name || '',
+        status: finalStatus,
+        completed_by_name: finalStatus === 'pending' ? '' : actor,
+        completed_at: nowIso,
+        notes: cleanNotes,
+        created_at: new Date().toISOString(),
+      };
+      setDailyLogs((items) => [created, ...items]);
+      return created;
+    }
+
+    if (entry.id) {
+      const { data, error: dbError } = await supabase.from('daily_activity_logs')
+        .update({
+          status: finalStatus,
+          completed_by_name: finalStatus === 'pending' ? '' : actor,
+          completed_at: nowIso,
+          notes: cleanNotes,
+        })
+        .eq('id', entry.id)
+        .select(COLONNE_LOG).single();
+      if (dbError) throw dbError;
+      setDailyLogs((items) => items.map((item) => item.id === entry.id ? data : item));
+      return data;
+    }
+
+    const { data, error: dbError } = await supabase.from('daily_activity_logs')
+      .insert({
+        caregiver_id: user.id,
+        recipient_id: entry.recipient_id,
+        routine_id: entry.routine_id || null,
+        log_date: entry.log_date,
+        category: entry.category,
+        title: entry.title,
+        dosage_or_details: entry.dosage_or_details || '',
+        scheduled_time: entry.scheduled_time || '',
+        responsible_name: entry.responsible_name || '',
+        assigned_to_name: entry.assigned_to_name || '',
+        status: finalStatus,
+        completed_by_name: finalStatus === 'pending' ? '' : actor,
+        completed_at: nowIso,
+        notes: cleanNotes,
+      })
+      .select(COLONNE_LOG).single();
+    if (dbError) throw dbError;
+    setDailyLogs((items) => [data, ...items]);
+    return data;
+  }
+
+  async function addAdHocLog({ recipient_id, log_date, category, title, scheduled_time, responsible_name, assigned_to_name, status, completed_by_name, notes }) {
+    if (!user) throw new Error('Accesso richiesto');
+    if (!recipient_id || !log_date || !title?.trim()) throw new Error('Compila assistito, data e descrizione.');
+    const finalStatus = status || 'done';
+    const actor = (completed_by_name || assigned_to_name || user.name || '').trim();
+    if (finalStatus !== 'pending' && !actor) throw new Error('Indica chi ha registrato o svolto l’attività.');
+    const payload = {
+      recipient_id,
+      routine_id: null,
+      log_date,
+      category: category || 'alimentazione',
+      title: title.trim(),
+      dosage_or_details: '',
+      scheduled_time: scheduled_time || '',
+      responsible_name: (responsible_name || user.name || '').trim(),
+      assigned_to_name: (assigned_to_name || actor).trim(),
+      status: finalStatus,
+      completed_by_name: finalStatus === 'pending' ? '' : actor,
+      completed_at: finalStatus === 'pending' ? null : new Date().toISOString(),
+      notes: (notes || '').trim(),
+    };
+
+    if (!isLiveMode) {
+      const created = { id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString() };
+      setDailyLogs((items) => [created, ...items]);
+      return created;
+    }
+    const { data, error: dbError } = await supabase.from('daily_activity_logs')
+      .insert({ caregiver_id: user.id, ...payload })
+      .select(COLONNE_LOG).single();
+    if (dbError) throw dbError;
+    setDailyLogs((items) => [data, ...items]);
+    return data;
+  }
+
+  const circlePeople = useMemo(() => {
+    const names = new Set();
+    if (user?.name) names.add(user.name);
+    if (!isLiveMode) demoFamilyCircle.forEach((n) => names.add(n));
+    routines.forEach((r) => {
+      if (r.responsible_name) names.add(r.responsible_name);
+      if (r.assigned_to_name) names.add(r.assigned_to_name);
+    });
+    dailyLogs.forEach((l) => {
+      if (l.completed_by_name) names.add(l.completed_by_name);
+    });
+    return Array.from(names);
+  }, [user?.name, isLiveMode, routines, dailyLogs]);
+
+  const value = useMemo(() => ({
+    recipients,
+    tasks,
+    routines,
+    dailyLogs,
+    circlePeople,
+    loading,
+    error,
+    registerNotice,
+    reload,
+    addRecipient,
+    updateRecipient,
+    addTask,
+    toggleTask,
+    addRoutine,
+    toggleRoutineActive,
+    recordDailyEntry,
+    addAdHocLog,
+  }), [recipients, tasks, routines, dailyLogs, circlePeople, loading, error, registerNotice, reload]);
+
   return <CareContext.Provider value={value}>{children}</CareContext.Provider>;
 }
 

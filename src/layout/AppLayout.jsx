@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, CalendarDays, ChevronRight, House, Link2, LogOut, Menu, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronRight, ClipboardCheck, House, Link2, LogOut, Menu, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
 import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
@@ -9,6 +9,7 @@ import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
 const primary = [
   { id: 'dashboard', title: 'Home', icon: House },
   { id: 'recipients', title: 'Assistiti', icon: UserRound },
+  { id: 'daily', title: 'Registro', icon: ClipboardCheck },
   { id: 'tasks', title: 'Attività', icon: CalendarDays },
 ];
 const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];

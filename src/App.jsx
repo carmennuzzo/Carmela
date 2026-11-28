@@ -7,6 +7,7 @@ import AppLayout from './layout/AppLayout.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import RecipientsPage from './pages/RecipientsPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
+import DailyRegisterPage from './pages/DailyRegisterPage.jsx';
 import ProfessionalsPage from './pages/ProfessionalsPage.jsx';
 import ConnectionsPage from './pages/ConnectionsPage.jsx';
 import BillingPage from './pages/BillingPage.jsx';
@@ -17,6 +18,7 @@ const screens = {
   dashboard: DashboardPage,
   recipients: RecipientsPage,
   tasks: TasksPage,
+  daily: DailyRegisterPage,
   professionals: ProfessionalsPage,
   billing: BillingPage,
   connections: ConnectionsPage,
