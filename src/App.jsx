@@ -37,9 +37,9 @@ export default function App() {
       ? <LandingPage onStart={() => setPublicPage('login')} />
       : <LoginPage onBack={() => setPublicPage('landing')} />;
   }
-  const canManageConnections = user.role === 'caregiver' && !user.isDemo;
+  // I collegamenti sono l'area del paziente; per il caregiver stanno dentro Assistiti.
   const pagina = user.role === 'patient' ? 'connections'
-    : page === 'connections' && !canManageConnections ? 'dashboard'
+    : page === 'connections' ? 'recipients'
     : ['benvenuto', 'percorso'].includes(page) && !percorsoAttivo ? 'dashboard' : page;
   // RF-08: al primo accesso il caregiver vede il benvenuto, finché non sceglie se iniziare.
   const currentPage = percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;

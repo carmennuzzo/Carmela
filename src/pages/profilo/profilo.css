@@ -103,3 +103,9 @@ button.next-step:hover { background: #e7f2ea; }
   .item-row { align-items: flex-start; }
   .row-actions { flex-direction: column; align-items: flex-end; }
 }
+
+/* Collegamenti caregiver ↔ paziente, in fondo alla pagina Assistiti */
+.recipient-connections { margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--line); }
+.recipient-connections-intro { margin-bottom: 18px; max-width: 680px; }
+.recipient-connections-intro h2 { display: flex; align-items: center; gap: 9px; font-size: 20px; letter-spacing: -.04em; margin: 9px 0 8px; }
+.recipient-connections-intro p { font-size: 13.5px; line-height: 1.6; color: #6f7f77; margin: 0; }

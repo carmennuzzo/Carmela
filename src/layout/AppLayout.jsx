@@ -25,8 +25,8 @@ export default function AppLayout({ currentPage, navigate, children, chatOpen = 
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
   const patient = user.role === 'patient';
-  const availablePrimary = patient ? [connections]
-    : user.role === 'caregiver' && !user.isDemo ? [...primary, connections] : primary;
+  // Il caregiver gestisce i collegamenti dalla pagina Assistiti: nel menu restano solo per il paziente.
+  const availablePrimary = patient ? [connections] : primary;
   const initials = (user.name || 'C').trim().slice(0, 1).toUpperCase();
   const currentLabel = all.find((item) => item.id === currentPage)?.title || 'Home';
   return <div className="app-shell">

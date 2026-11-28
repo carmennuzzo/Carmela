@@ -13,7 +13,22 @@ const statuses = {
   expired: 'Invito scaduto',
 };
 
+// Pagina dell'account paziente: è la sua area. Il caregiver vede la stessa sezione
+// dentro Assistiti (CollegamentiSezione).
 export default function ConnectionsPage() {
+  const { user } = useAuth();
+  const patient = user.role === 'patient';
+  return <div className="screen-enter">
+    <PageHeader title={patient ? 'I tuoi caregiver' : 'Collegamenti con i pazienti'}
+      description={patient
+        ? 'Apri un invito e scegli con chi collegare il tuo profilo.'
+        : 'Invita la persona che assisti. Il collegamento si attiva quando approva la richiesta.'} />
+    <CollegamentiSezione />
+  </div>;
+}
+
+/** Inviti e collegamenti caregiver ↔ paziente (funzioni del database, solo con account reale). */
+export function CollegamentiSezione() {
   const { user } = useAuth();
   const patient = user.role === 'patient';
   const [connections, setConnections] = useState([]);
@@ -70,11 +85,7 @@ export default function ConnectionsPage() {
     run('update_care_connection', { connection_id: id, action });
   }
 
-  return <div className="screen-enter">
-    <PageHeader title={patient ? 'I tuoi caregiver' : 'Collegamenti con i pazienti'}
-      description={patient
-        ? 'Apri un invito e scegli con chi collegare il tuo profilo.'
-        : 'Invita la persona che assisti. Il collegamento si attiva quando approva la richiesta.'} />
+  return <>
     <section className="panel task-panel connection-panel" aria-label={patient ? 'Apri un invito' : 'Crea un invito'}>
       {patient ? <form className="simple-form" onSubmit={claim}>
         <label>Codice ricevuto
@@ -126,5 +137,5 @@ export default function ConnectionsPage() {
         </article>)}
       </div>
     </section>
-  </div>;
+  </>;
 }
