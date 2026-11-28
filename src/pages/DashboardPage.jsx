@@ -1,10 +1,11 @@
-import { ArrowRight, CalendarCheck2, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Heart, MessageCircle, Plus, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, FileText, Heart, MessageCircle, Plus, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import ProssimoPasso from '../components/ProssimoPasso.jsx';
+import DeleteProfileBanner from '../components/DeleteProfileBanner.jsx';
 import { buildDayEntries, todayIsoDate } from '../lib/dailyRegister.js';
 
 // TEAM 1: the only question this screen should answer is "Cosa serve oggi?".
@@ -58,11 +59,13 @@ export default function DashboardPage({ navigate }) {
         <strong>{featuredPerson ? `Per ${featuredPerson.nickname}: ${registerPendingCount} voci da registrare oggi · ${upcomingVisitsCount} appuntamenti in calendario` : 'Tieni traccia di farmaci, pasti, visite e storico per il medico.'}</strong>
       </div>
       <div className="dashboard-care-actions">
-        <button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('daily')}><ClipboardCheck size={16}/> Registro quotidiano</button>
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('calendar')}><CalendarDays size={16}/> Calendario</button>
+        <button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('tasks')}><ClipboardCheck size={16}/> Registro</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('calendar')}><CalendarDays size={16}/> Calendario</button>
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('history')}><FileText size={16}/> Storico & Report</button>
       </div>
     </section>
     <section className="assistant-callout"><div className="assistant-callout-copy"><span className="assistant-small-mark"><Sparkles size={18}/></span><span className="eyebrow">CARMELINA È QUI PER TE</span><h2>Non sai da dove iniziare?</h2><p>Chiedi informazioni su diritti, procedure e servizi. Una risposta chiara può fare la differenza.</p><button className="btn btn-dark" type="button" onClick={() => navigate('ai')}>Fai una domanda <ArrowRight size={17}/></button></div><div className="callout-art" aria-hidden="true"><div className="callout-orb"><MessageCircle size={90} strokeWidth={1.1}/></div><span className="callout-spark one">✦</span><span className="callout-spark two">✧</span></div></section>
+    <DeleteProfileBanner />
     <div className="dashboard-bottom"><span><Clock3 size={16}/> Un passo alla volta, ogni giorno.</span><button className="text-link" type="button" onClick={() => navigate('professionals')}>Scopri dove trovare supporto <ArrowRight size={16}/></button></div>
   </div>;
 }

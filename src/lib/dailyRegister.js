@@ -1,9 +1,15 @@
 export const REGISTER_CATEGORIES = [
-  { id: 'terapia', label: 'Farmaci e terapie' },
-  { id: 'alimentazione', label: 'Alimentazione' },
-  { id: 'igiene', label: 'Igiene e cura' },
-  { id: 'visita', label: 'Visite e controlli' },
-  { id: 'task', label: 'Altra attività' },
+  { id: 'terapia', label: 'Farmaci e terapie', shortLabel: 'Farmaco', emoji: '💊' },
+  { id: 'alimentazione', label: 'Alimentazione', shortLabel: 'Pasto', emoji: '🍽️' },
+  { id: 'igiene', label: 'Igiene e cura', shortLabel: 'Igiene', emoji: '🧼' },
+  { id: 'visita', label: 'Visite e controlli', shortLabel: 'Visita', emoji: '🩺' },
+  { id: 'task', label: 'Altra attività', shortLabel: 'Attività', emoji: '📌' },
+];
+
+export const PRIORITY_LEVELS = [
+  { id: 'normal', label: 'Normale', emoji: '🟢' },
+  { id: 'important', label: 'Importante', emoji: '🟠' },
+  { id: 'urgent', label: 'Urgente', emoji: '🚨' },
 ];
 
 export const LOG_STATUSES = {
@@ -12,8 +18,20 @@ export const LOG_STATUSES = {
   missed: 'Non svolta',
 };
 
+export function categoryMeta(categoryId) {
+  return REGISTER_CATEGORIES.find((item) => item.id === categoryId) || REGISTER_CATEGORIES[4];
+}
+
 export function categoryLabel(categoryId) {
-  return REGISTER_CATEGORIES.find((item) => item.id === categoryId)?.label || 'Attività';
+  return categoryMeta(categoryId).label;
+}
+
+export function categoryEmoji(categoryId) {
+  return categoryMeta(categoryId).emoji;
+}
+
+export function priorityMeta(priorityId) {
+  return PRIORITY_LEVELS.find((item) => item.id === priorityId) || PRIORITY_LEVELS[0];
 }
 
 export function todayIsoDate(date = new Date()) {
@@ -88,6 +106,7 @@ export function buildDayEntries({ routines = [], logs = [], recipientId, date })
         scheduled_time: routine.scheduled_time,
         responsible_name: routine.responsible_name,
         assigned_to_name: routine.assigned_to_name,
+        priority: routine.priority || 'normal',
         status: 'pending',
         completed_by_name: '',
         completed_at: null,

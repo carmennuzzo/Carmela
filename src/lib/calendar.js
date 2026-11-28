@@ -1,10 +1,17 @@
 import { todayIsoDate } from './dailyRegister.js';
 
 export const CALENDAR_EVENT_TYPES = [
-  { id: 'visita', label: 'Visita medica' },
-  { id: 'scadenza', label: 'Scadenza pratica / bonus' },
-  { id: 'task', label: 'Impegno / Commissione' },
+  { id: 'visita', label: 'Visita medica', emoji: '🩺' },
+  { id: 'scadenza', label: 'Scadenza pratica / bonus', emoji: '⏰' },
+  { id: 'task', label: 'Impegno / Commissione', emoji: '📌' },
 ];
+
+export function eventTypeEmoji(typeId) {
+  if (typeId === 'terapia') return '💊';
+  if (typeId === 'alimentazione') return '🍽️';
+  if (typeId === 'igiene') return '🧼';
+  return CALENDAR_EVENT_TYPES.find((item) => item.id === typeId)?.emoji || '📌';
+}
 
 export function eventTypeLabel(typeId) {
   if (typeId === 'terapia') return 'Terapia';
@@ -95,6 +102,7 @@ export function collectCalendarItems({
       time: ev.event_time || '',
       location: ev.location || '',
       responsible_name: ev.responsible_name || '',
+      priority: ev.priority || 'normal',
       notes: ev.notes || '',
       done: Boolean(ev.done),
       raw: ev,

@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMonthGrid, collectCalendarItems } from '../src/lib/calendar.js';
+import { buildMonthGrid, collectCalendarItems, eventTypeEmoji } from '../src/lib/calendar.js';
+import { buildGoogleCalendarUrl, buildIcsContent } from '../src/lib/calendarSync.js';
 
 describe('calendario mensile (RF-15)', () => {
   it('costruisce una griglia che parte da lunedì e contiene tutti i giorni del mese', () => {
@@ -65,5 +66,68 @@ describe('calendario mensile (RF-15)', () => {
       includeAllRoutines: true,
     });
     assert.equal(withAll.get('2026-11-10')?.length, 2);
+  });
+
+  it('mappa correttamente le emoji per tipologia e preserva la priorità dell’evento', () => {
+    assert.equal(eventTypeEmoji('visita'), '🩺');
+    assert.equal(eventTypeEmoji('scadenza'), '⏰');
+    const map = collectCalendarItems({
+      year: 2026,
+      monthIndex: 10,
+      recipientId: 'r1',
+      calendarEvents: [
+        { id: 'e1', recipient_id: 'r1', event_type: 'visita', priority: 'urgent', title: 'Visita urgente', event_date: '2026-11-18', event_time: '10:30', done: false },
+      ],
+    });
+    assert.equal(map.get('2026-11-18')?.[0].priority, 'urgent');
+  });
+
+  it('genera link Google Calendar e file .ics valido per Apple e Android', () => {
+    const url = buildGoogleCalendarUrl({
+      event_type: 'visita',
+      title: 'Visita cardiologica',
+      event_date: '2026-11-30',
+      event_time: '10:30',
+      location: 'Ospedale Caserta',
+      responsible_name: 'Maria',
+      notes: 'Portare PDF',
+    });
+    assert.ok(url.startsWith('https://calendar.google.com/calendar/render?'));
+    assert.ok(url.includes('action=TEMPLATE'));
+    assert.ok(url.includes('20261130T103000'));
+    assert.ok(url.includes('Ospedale+Caserta'));
+
+    const ics = buildIcsContent(
+      [
+        {
+          id: 'ev-1',
+          event_type: 'visita',
+          title: 'Visita cardiologica',
+          event_date: '2026-11-30',
+          event_time: '10:30',
+          location: 'Ospedale, Caserta',
+          responsible_name: 'Maria',
+          notes: 'Portare referti',
+        },
+      ],
+      {
+        calendarName: 'Carmela — Antonio',
+        routines: [
+          {
+            id: 'rt-1',
+            title: 'Farmaco A',
+            scheduled_time: '08:00',
+            responsible_name: 'Maria',
+            assigned_to_name: 'Marco',
+            is_active: true,
+          },
+        ],
+      }
+    );
+    assert.ok(ics.includes('BEGIN:VCALENDAR'));
+    assert.ok(ics.includes('END:VCALENDAR'));
+    assert.ok(ics.includes('SUMMARY:🩺 Visita cardiologica'));
+    assert.ok(ics.includes('LOCATION:Ospedale\\, Caserta'));
+    assert.ok(ics.includes('RRULE:FREQ=DAILY'));
   });
 });

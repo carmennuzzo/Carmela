@@ -6,22 +6,40 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Download,
+  ExternalLink,
   MapPin,
   Plus,
+  Smartphone,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
-import Modal from './Modal.jsx';
 import {
   CALENDAR_EVENT_TYPES,
   buildMonthGrid,
   collectCalendarItems,
+  eventTypeEmoji,
   eventTypeLabel,
   monthTitle,
 } from '../lib/calendar.js';
-import { formatItalianDate, todayIsoDate } from '../lib/dailyRegister.js';
+import { buildGoogleCalendarUrl, buildIcsContent } from '../lib/calendarSync.js';
+import { PRIORITY_LEVELS, formatItalianDate, priorityMeta, todayIsoDate } from '../lib/dailyRegister.js';
+import IosEmoji from './ui/IosEmoji.jsx';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+
+function downloadIcsFile(filename, content) {
+  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export default function CalendarSection({ activeRecipient }) {
   const { user } = useAuth();
@@ -41,14 +59,16 @@ export default function CalendarSection({ activeRecipient }) {
   const [monthIndex, setMonthIndex] = useState(now.getMonth());
   const [selectedDay, setSelectedDay] = useState(today);
 
-  // Filters: default shows visits, deadlines and tasks cleanly without cluttering with daily routines.
+  // Filters: default keeps calendar clean (visits, deadlines & one-off tasks) without cluttering with daily routines.
   const [typeFilter, setTypeFilter] = useState('all');
   const [includeTherapies, setIncludeTherapies] = useState(false);
   const [includeAllRoutines, setIncludeAllRoutines] = useState(false);
 
-  const [modalOpen, setModalOpen] = useState(false);
+  // Inline creation card (never darkens background)
+  const [composerOpen, setComposerOpen] = useState(false);
   const [form, setForm] = useState({
     event_type: 'visita',
+    priority: 'normal',
     title: '',
     event_date: today,
     event_time: '10:00',
@@ -58,6 +78,7 @@ export default function CalendarSection({ activeRecipient }) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
 
   const gridCells = useMemo(() => buildMonthGrid(year, monthIndex), [year, monthIndex]);
 
@@ -79,6 +100,24 @@ export default function CalendarSection({ activeRecipient }) {
 
   const selectedDayItems = itemsByDate.get(selectedDay) || [];
 
+  const recipientEvents = useMemo(
+    () => (activeRecipient ? calendarEvents.filter((ev) => ev.recipient_id === activeRecipient.id) : []),
+    [calendarEvents, activeRecipient]
+  );
+
+  const recipientTherapies = useMemo(
+    () => (activeRecipient ? routines.filter((r) => r.recipient_id === activeRecipient.id && r.category === 'terapia' && r.is_active !== false) : []),
+    [routines, activeRecipient]
+  );
+
+  const upcomingAppointments = useMemo(() => {
+    if (!activeRecipient) return [];
+    return recipientEvents
+      .filter((ev) => !ev.done && ev.event_date >= today)
+      .sort((a, b) => `${a.event_date} ${a.event_time}`.localeCompare(`${b.event_date} ${b.event_time}`))
+      .slice(0, 6);
+  }, [recipientEvents, activeRecipient, today]);
+
   function stepMonth(delta) {
     const next = new Date(year, monthIndex + delta, 1);
     setYear(next.getFullYear());
@@ -92,10 +131,12 @@ export default function CalendarSection({ activeRecipient }) {
     setSelectedDay(todayIsoDate(t));
   }
 
-  function openNewEventModal(dateOverride) {
+  function openNewEventComposer(dateOverride) {
     setError('');
+    setFeedback('');
     setForm({
       event_type: 'visita',
+      priority: 'normal',
       title: '',
       event_date: dateOverride || selectedDay || today,
       event_time: '10:00',
@@ -103,7 +144,7 @@ export default function CalendarSection({ activeRecipient }) {
       responsible_name: user?.name || '',
       notes: '',
     });
-    setModalOpen(true);
+    setComposerOpen(true);
   }
 
   async function submitEvent(event) {
@@ -122,7 +163,8 @@ export default function CalendarSection({ activeRecipient }) {
         setMonthIndex(m - 1);
         setSelectedDay(created.event_date);
       }
-      setModalOpen(false);
+      setComposerOpen(false);
+      setFeedback('Appuntamento aggiunto al calendario!');
     } catch (err) {
       setError(err.message || 'Impossibile salvare l’evento.');
     } finally {
@@ -143,8 +185,273 @@ export default function CalendarSection({ activeRecipient }) {
     }
   }
 
+  function handleSyncPlatform(platform) {
+    const slug = (activeRecipient?.nickname || 'assistito').toLowerCase().replace(/[^a-z0-9]+/gi, '-');
+    const ics = buildIcsContent(recipientEvents, {
+      calendarName: `Carmela — ${activeRecipient?.nickname || 'Assistito'}`,
+      routines: includeTherapies ? recipientTherapies : [],
+    });
+    downloadIcsFile(`carmela-calendario-${slug}.ics`, ics);
+
+    if (platform === 'apple') {
+      setFeedback('📲 File .ics scaricato! Aprilo su iPhone, iPad o Mac per aggiungere tutti gli appuntamenti in Calendario Apple.');
+    } else if (platform === 'android') {
+      setFeedback('🤖 File .ics scaricato! Tocca il file dal telefono Android per importarlo in Google Calendar o Samsung Calendar.');
+    } else {
+      window.open('https://calendar.google.com/calendar/u/0/r/settings/export', '_blank', 'noopener,noreferrer');
+      setFeedback('📅 File .ics scaricato e pagina Importa di Google Calendar aperta: seleziona il file per importare tutto.');
+    }
+  }
+
+  function handleDownloadSingleIcs(item, dateStr) {
+    const ics = buildIcsContent([
+      {
+        id: item.id,
+        event_type: item.event_type,
+        title: item.title,
+        event_date: dateStr,
+        event_time: item.time,
+        location: item.location,
+        responsible_name: item.responsible_name,
+        notes: item.notes,
+      },
+    ]);
+    downloadIcsFile(`carmela-evento-${dateStr}.ics`, ics);
+    setFeedback('Evento .ics scaricato per Apple / Android.');
+  }
+
   return (
     <div className="calendar-section-wrap">
+      {feedback && <div className="form-success" role="status">{feedback}</div>}
+      {error && <div className="form-error" role="alert">{error}</div>}
+
+      {/* RF-18: External Calendar Sync Banner (Google Calendar, Apple, Android) */}
+      <section className="panel sync-calendar-banner" aria-label="Collega al calendario del telefono o Google">
+        <div className="sync-banner-copy">
+          <span className="eyebrow">RF-18 · SINCRONIZZAZIONE ESTERNA</span>
+          <h2><IosEmoji symbol="📲" /> Collega il calendario al telefono o a Google</h2>
+          <p>
+            Esporta visite, scadenze{includeTherapies ? ' e terapie' : ''} con un clic su{' '}
+            <strong>Google Calendar</strong>, <strong>Apple (iPhone/Mac)</strong> o <strong>Android</strong>.
+          </p>
+        </div>
+        <div className="sync-banner-buttons">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSyncPlatform('google')}>
+            <IosEmoji symbol="📅" /> Google Calendar <ExternalLink size={14} />
+          </button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSyncPlatform('apple')}>
+            <IosEmoji symbol="🍎" /> Apple (iPhone / Mac) <Download size={14} />
+          </button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSyncPlatform('android')}>
+            <IosEmoji symbol="🤖" /> Android <Smartphone size={14} />
+          </button>
+        </div>
+      </section>
+
+      {/* Inline bright composer — no dark modal */}
+      {composerOpen && (
+        <section className="panel inline-composer" aria-label="Nuova visita o scadenza">
+          <div className="inline-composer-head">
+            <div>
+              <span className="eyebrow">AGGIUNGI IN CALENDARIO</span>
+              <h2><IosEmoji symbol="📅" /> Nuovo appuntamento per {activeRecipient?.nickname}</h2>
+            </div>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setComposerOpen(false)}>
+              <X size={16} /> Chiudi
+            </button>
+          </div>
+
+          <form className="simple-form" onSubmit={submitEvent}>
+            <div className="choice-block">
+              <span className="choice-label">Che tipo di appuntamento è?</span>
+              <div className="emoji-chip-grid">
+                {CALENDAR_EVENT_TYPES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`emoji-choice-btn ${form.event_type === t.id ? 'active' : ''}`}
+                    onClick={() => setForm({ ...form, event_type: t.id })}
+                  >
+                    <IosEmoji symbol={t.emoji} /> {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="choice-block">
+              <span className="choice-label">Quanto è urgente?</span>
+              <div className="emoji-chip-grid">
+                {PRIORITY_LEVELS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`emoji-choice-btn priority-opt-${p.id} ${form.priority === p.id ? 'active' : ''}`}
+                    onClick={() => setForm({ ...form, priority: p.id })}
+                  >
+                    <IosEmoji symbol={p.emoji} /> {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="three-col-fields">
+              <label>
+                Titolo visita o scadenza
+                <input
+                  autoFocus
+                  required
+                  maxLength={140}
+                  value={form.title}
+                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  placeholder="Es. Visita cardiologica / Rinnovo 104"
+                />
+              </label>
+              <label>
+                Data
+                <input
+                  type="date"
+                  required
+                  value={form.event_date}
+                  onChange={(e) => setForm({ ...form, event_date: e.target.value })}
+                />
+              </label>
+              <label>
+                Orario
+                <input
+                  type="time"
+                  value={form.event_time}
+                  onChange={(e) => setForm({ ...form, event_time: e.target.value })}
+                />
+              </label>
+            </div>
+
+            <div className="three-col-fields">
+              <label>
+                Luogo <small>(facoltativo)</small>
+                <input
+                  maxLength={140}
+                  value={form.location}
+                  onChange={(e) => setForm({ ...form, location: e.target.value })}
+                  placeholder="Es. Ospedale / Patronato"
+                />
+              </label>
+              <label>
+                Responsabile (chi accompagna)
+                <input
+                  list="cal-circle-people"
+                  maxLength={80}
+                  value={form.responsible_name}
+                  onChange={(e) => setForm({ ...form, responsible_name: e.target.value })}
+                />
+              </label>
+              <label>
+                Note <small>(facoltativo)</small>
+                <input
+                  maxLength={400}
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                  placeholder="Es. Portare referti o stampa PDF"
+                />
+              </label>
+            </div>
+
+            <datalist id="cal-circle-people">
+              {circlePeople.map((person) => (
+                <option key={person} value={person} />
+              ))}
+            </datalist>
+
+            <div className="modal-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setComposerOpen(false)}>
+                Annulla
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                {busy ? 'Salvataggio…' : 'Salva in calendario'} <ArrowRight size={16} />
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {/* Easy-to-scan upcoming appointments strip with direct Add to Google Calendar */}
+      <section className="panel upcoming-strip" aria-label="Prossimi appuntamenti">
+        <div className="upcoming-strip-head">
+          <div>
+            <span className="eyebrow">A COLPO D’OCCHIO</span>
+            <h2><IosEmoji symbol="📌" /> Prossimi appuntamenti importanti</h2>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!activeRecipient}
+            onClick={() => openNewEventComposer(selectedDay)}
+          >
+            <Plus size={17} /> Aggiungi evento
+          </button>
+        </div>
+
+        {upcomingAppointments.length ? (
+          <div className="upcoming-cards-row">
+            {upcomingAppointments.map((ev) => {
+              const pInfo = priorityMeta(ev.priority);
+              const googleUrl = buildGoogleCalendarUrl(ev);
+              return (
+                <article
+                  key={ev.id}
+                  className={`upcoming-card priority-row-${ev.priority || 'normal'}`}
+                >
+                  <button
+                    type="button"
+                    className="upcoming-card-body"
+                    onClick={() => setSelectedDay(ev.event_date)}
+                  >
+                    <div className="upcoming-card-top">
+                      <span>
+                        <IosEmoji symbol={eventTypeEmoji(ev.event_type)} /> {eventTypeLabel(ev.event_type)}
+                      </span>
+                      {ev.priority && ev.priority !== 'normal' && (
+                        <span className={`priority-badge priority-${ev.priority}`}>
+                          <IosEmoji symbol={pInfo.emoji} /> {pInfo.label}
+                        </span>
+                      )}
+                    </div>
+                    <strong>{ev.title}</strong>
+                    <small>
+                      <IosEmoji symbol="📅" /> {formatItalianDate(ev.event_date)}
+                      {ev.event_time ? <> · <IosEmoji symbol="🕒" /> {ev.event_time}</> : ''}
+                    </small>
+                  </button>
+                  <div className="upcoming-card-sync">
+                    <a
+                      href={googleUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-subtle btn-sm"
+                    >
+                      <IosEmoji symbol="📅" /> + Google
+                    </a>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() =>
+                        handleDownloadSingleIcs(
+                          { ...ev, time: ev.event_time },
+                          ev.event_date
+                        )
+                      }
+                    >
+                      <IosEmoji symbol="📲" /> .ics
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="quiet">Nessuna visita o scadenza imminente. Premi «Aggiungi evento» per aggiungerla.</p>
+        )}
+      </section>
+
       <section className="panel task-panel register-panel">
         <div className="calendar-topbar">
           <div className="calendar-month-nav">
@@ -170,14 +477,12 @@ export default function CalendarSection({ activeRecipient }) {
             </button>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            disabled={!activeRecipient}
-            onClick={() => openNewEventModal(selectedDay)}
-          >
-            <Plus size={16} /> Nuova visita / scadenza
-          </button>
+          <div className="calendar-legend" aria-label="Legenda colori">
+            <span className="cal-badge cal-type-visita"><IosEmoji symbol="🩺" /> Visite</span>
+            <span className="cal-badge cal-type-scadenza"><IosEmoji symbol="⏰" /> Scadenze</span>
+            <span className="cal-badge cal-type-task"><IosEmoji symbol="📌" /> Impegni</span>
+            {includeTherapies && <span className="cal-badge cal-type-terapia"><IosEmoji symbol="💊" /> Terapie</span>}
+          </div>
         </div>
 
         <div className="calendar-controls">
@@ -187,7 +492,7 @@ export default function CalendarSection({ activeRecipient }) {
               className={`filter-chip ${typeFilter === 'all' ? 'active' : ''}`}
               onClick={() => setTypeFilter('all')}
             >
-              Visite, scadenze e task
+              Tutti gli appuntamenti
             </button>
             {CALENDAR_EVENT_TYPES.map((t) => (
               <button
@@ -196,7 +501,7 @@ export default function CalendarSection({ activeRecipient }) {
                 className={`filter-chip ${typeFilter === t.id ? 'active' : ''}`}
                 onClick={() => setTypeFilter(t.id)}
               >
-                {t.label}
+                <IosEmoji symbol={t.emoji} /> {t.label}
               </button>
             ))}
           </div>
@@ -211,7 +516,7 @@ export default function CalendarSection({ activeRecipient }) {
                   if (!e.target.checked) setIncludeAllRoutines(false);
                 }}
               />
-              <span>Mostra terapie quotidiane</span>
+              <span><IosEmoji symbol="💊" /> Mostra terapie quotidiane</span>
             </label>
             <label className="calendar-toggle-label">
               <input
@@ -222,12 +527,10 @@ export default function CalendarSection({ activeRecipient }) {
                   if (e.target.checked) setIncludeTherapies(true);
                 }}
               />
-              <span>Includi tutte le task del registro</span>
+              <span><IosEmoji symbol="🔁" /> Includi tutte le task del registro</span>
             </label>
           </div>
         </div>
-
-        {error && <div className="form-error" role="alert">{error}</div>}
 
         <div className="calendar-layout">
           <div>
@@ -256,6 +559,7 @@ export default function CalendarSection({ activeRecipient }) {
                       <div className="calendar-cell-events">
                         {items.slice(0, 2).map((item) => (
                           <span key={item.id} className={`cal-pill cal-type-${item.event_type} ${item.done ? 'is-done' : ''}`}>
+                            <IosEmoji symbol={item.priority === 'urgent' ? '🚨' : eventTypeEmoji(item.event_type)} />{' '}
                             {item.time ? `${item.time} ` : ''}
                             {item.title}
                           </span>
@@ -278,7 +582,7 @@ export default function CalendarSection({ activeRecipient }) {
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                onClick={() => openNewEventModal(selectedDay)}
+                onClick={() => openNewEventComposer(selectedDay)}
               >
                 <Plus size={15} /> Aggiungi
               </button>
@@ -286,41 +590,75 @@ export default function CalendarSection({ activeRecipient }) {
 
             {selectedDayItems.length ? (
               <div className="calendar-drawer-list">
-                {selectedDayItems.map((item) => (
-                  <article key={item.id} className={`calendar-drawer-item ${item.done ? 'is-done' : ''}`}>
-                    <div className="calendar-drawer-item-top">
-                      <span className={`cal-badge cal-type-${item.event_type}`}>
-                        {eventTypeLabel(item.event_type)}
-                      </span>
-                      {item.time && (
-                        <span className="calendar-drawer-time">
-                          <Clock3 size={13} /> {item.time}
+                {selectedDayItems.map((item) => {
+                  const pInfo = item.priority && item.priority !== 'normal' ? priorityMeta(item.priority) : null;
+                  const googleUrl = buildGoogleCalendarUrl({
+                    event_type: item.event_type,
+                    title: item.title,
+                    event_date: selectedDay,
+                    event_time: item.time,
+                    location: item.location,
+                    responsible_name: item.responsible_name,
+                    notes: item.notes,
+                  });
+                  return (
+                    <article key={item.id} className={`calendar-drawer-item ${item.done ? 'is-done' : ''}`}>
+                      <div className="calendar-drawer-item-top">
+                        <span className={`cal-badge cal-type-${item.event_type}`}>
+                          <IosEmoji symbol={eventTypeEmoji(item.event_type)} /> {eventTypeLabel(item.event_type)}
                         </span>
+                        {pInfo && (
+                          <span className={`priority-badge priority-${item.priority}`}>
+                            <IosEmoji symbol={pInfo.emoji} /> {pInfo.label}
+                          </span>
+                        )}
+                        {item.time && (
+                          <span className="calendar-drawer-time">
+                            <Clock3 size={13} /> {item.time}
+                          </span>
+                        )}
+                      </div>
+                      <strong>{item.title}</strong>
+                      {item.location && (
+                        <div className="calendar-drawer-meta">
+                          <MapPin size={13} /> {item.location}
+                        </div>
                       )}
-                    </div>
-                    <strong>{item.title}</strong>
-                    {item.location && (
-                      <div className="calendar-drawer-meta">
-                        <MapPin size={13} /> {item.location}
+                      {item.responsible_name && (
+                        <div className="calendar-drawer-meta">
+                          Responsabile: {item.responsible_name}
+                        </div>
+                      )}
+                      {item.notes && <p className="calendar-drawer-note">{item.notes}</p>}
+                      <div className="calendar-drawer-actions">
+                        {(item.source === 'calendar' || item.source === 'task') && (
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${item.done ? 'btn-primary' : 'btn-subtle'}`}
+                            onClick={() => toggleItemDone(item)}
+                          >
+                            <Check size={14} /> {item.done ? 'Completato' : 'Completato?'}
+                          </button>
+                        )}
+                        <a
+                          href={googleUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-outline btn-sm"
+                        >
+                          <IosEmoji symbol="📅" /> Google
+                        </a>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => handleDownloadSingleIcs(item, selectedDay)}
+                        >
+                          <IosEmoji symbol="📲" /> .ics
+                        </button>
                       </div>
-                    )}
-                    {item.responsible_name && (
-                      <div className="calendar-drawer-meta">
-                        Responsabile: {item.responsible_name}
-                      </div>
-                    )}
-                    {item.notes && <p className="calendar-drawer-note">{item.notes}</p>}
-                    {(item.source === 'calendar' || item.source === 'task') && (
-                      <button
-                        type="button"
-                        className={`btn btn-sm ${item.done ? 'btn-primary' : 'btn-subtle'}`}
-                        onClick={() => toggleItemDone(item)}
-                      >
-                        <Check size={14} /> {item.done ? 'Completato' : 'Segna completato'}
-                      </button>
-                    )}
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               <div className="quiet-area">
@@ -331,102 +669,6 @@ export default function CalendarSection({ activeRecipient }) {
           </aside>
         </div>
       </section>
-
-      {modalOpen && (
-        <Modal
-          title="Nuovo evento in calendario"
-          subtitle={`Aggiungi una visita, scadenza o appuntamento per ${activeRecipient?.nickname || 'l’assistito'}.`}
-          onClose={() => setModalOpen(false)}
-        >
-          <form className="simple-form" onSubmit={submitEvent}>
-            <label>
-              Tipo di evento
-              <select
-                value={form.event_type}
-                onChange={(e) => setForm({ ...form, event_type: e.target.value })}
-              >
-                {CALENDAR_EVENT_TYPES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Titolo
-              <input
-                required
-                maxLength={140}
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="Es. Visita cardiologica / Scadenza pratica 104"
-              />
-            </label>
-            <div className="two-col-fields">
-              <label>
-                Data
-                <input
-                  type="date"
-                  required
-                  value={form.event_date}
-                  onChange={(e) => setForm({ ...form, event_date: e.target.value })}
-                />
-              </label>
-              <label>
-                Orario
-                <input
-                  type="time"
-                  value={form.event_time}
-                  onChange={(e) => setForm({ ...form, event_time: e.target.value })}
-                />
-              </label>
-            </div>
-            <label>
-              Luogo <small>(facoltativo)</small>
-              <input
-                maxLength={140}
-                value={form.location}
-                onChange={(e) => setForm({ ...form, location: e.target.value })}
-                placeholder="Es. Ospedale / Patronato"
-              />
-            </label>
-            <label>
-              Responsabile
-              <input
-                list="cal-circle-people"
-                maxLength={80}
-                value={form.responsible_name}
-                onChange={(e) => setForm({ ...form, responsible_name: e.target.value })}
-                placeholder="Chi accompagna o segue l’appuntamento"
-              />
-            </label>
-            <datalist id="cal-circle-people">
-              {circlePeople.map((person) => (
-                <option key={person} value={person} />
-              ))}
-            </datalist>
-            <label>
-              Note <small>(facoltativo)</small>
-              <textarea
-                rows={2}
-                maxLength={400}
-                value={form.notes}
-                onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                placeholder="Es. Portare ultimi referti o stampa del registro"
-              />
-            </label>
-            {error && <div className="form-error" role="alert">{error}</div>}
-            <div className="modal-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setModalOpen(false)}>
-                Annulla
-              </button>
-              <button type="submit" className="btn btn-primary" disabled={busy}>
-                {busy ? 'Salvataggio…' : 'Salva in calendario'} <ArrowRight size={16} />
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
     </div>
   );
 }

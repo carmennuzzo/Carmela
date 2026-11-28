@@ -1,7 +1,20 @@
 import { useState } from 'react';
-import { ArrowRight, HandHeart, MapPin, Search, ShieldAlert, UsersRound, X } from 'lucide-react';
+import {
+  ArrowRight,
+  ExternalLink,
+  Globe,
+  HandHeart,
+  Linkedin,
+  MapPin,
+  Search,
+  Share2,
+  ShieldAlert,
+  UsersRound,
+  X,
+} from 'lucide-react';
 import { demoProfessionals } from '../lib/demoData.js';
 import { COSTI, FILTRI_VUOTI, PROFESSIONI, filtraProfessionisti, filtriAttivi, provinceDisponibili } from '../lib/professionisti.js';
+import { sanitizeAvatarSrc, sanitizeExternalUrl } from '../lib/professionalProfile.js';
 import { REGIONI } from '../../shared/regioni.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
@@ -38,14 +51,32 @@ export default function ProfessionalsPage() {
       </div>
     </section>
 
-    {risultati.length ? <div className="directory-grid">{risultati.map((person, i) => <article className="directory-card" key={person.id}>
-      <div className="pro-card-top"><span className={`directory-avatar avatar-shade-${i % 4}`}>{person.initials}</span>
-        <span className={`pro-cost-badge ${person.volontario ? 'is-volunteer' : ''}`}>{person.volontario ? <><HandHeart size={13}/> Volontario</> : 'A pagamento'}</span></div>
-      <span className="eyebrow">PROFILO DIMOSTRATIVO</span>
-      <h2>{person.name}</h2>
-      <p className="directory-specialty">{person.professione} · {person.specializzazione}</p>
-      <p className="directory-location"><MapPin size={16}/>{person.citta} ({person.provincia}), {person.regione}</p>
-      <div className="directory-card-footer"><button type="button" className="btn btn-outline btn-block" disabled>Contatto non disponibile <ArrowRight size={16}/></button></div>
-    </article>)}</div> : <div className="panel"><EmptyState icon={UsersRound} title="Nessun risultato" description="Prova a togliere un filtro o a scegliere una zona più ampia." action={<button type="button" className="btn btn-outline" onClick={() => setFiltri(FILTRI_VUOTI)}>Azzera filtri</button>}/></div>}
+    {risultati.length ? <div className="directory-grid">{risultati.map((person, i) => {
+      const avatarSrc = sanitizeAvatarSrc(person.avatarUrl);
+      const linkedin = sanitizeExternalUrl(person.linkedinUrl);
+      const website = sanitizeExternalUrl(person.websiteUrl);
+      const social = sanitizeExternalUrl(person.socialUrl);
+
+      return <article className="directory-card" key={person.id}>
+        <div className="pro-card-top">
+          <span className={`directory-avatar avatar-shade-${i % 4}`}>
+            {avatarSrc ? <img src={avatarSrc} alt={`Foto di ${person.name}`} /> : person.initials}
+          </span>
+          <span className={`pro-cost-badge ${person.volontario ? 'is-volunteer' : ''}`}>{person.volontario ? <><HandHeart size={13}/> Volontario</> : 'A pagamento'}</span>
+        </div>
+        <span className="eyebrow">{person.ordine || 'PROFILO DIMOSTRATIVO'}</span>
+        <h2>{person.name}</h2>
+        <p className="directory-specialty">{person.professione} · {person.specializzazione}</p>
+        <p className="directory-location"><MapPin size={16}/>{person.citta} ({person.provincia}), {person.regione}</p>
+        {(linkedin || website || social) && (
+          <div className="pro-social-links" style={{ marginTop: 14 }}>
+            {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" className="pro-link-pill is-linkedin"><Linkedin size={13}/> LinkedIn <ExternalLink size={11}/></a>}
+            {website && <a href={website} target="_blank" rel="noopener noreferrer" className="pro-link-pill"><Globe size={13}/> Sito <ExternalLink size={11}/></a>}
+            {social && <a href={social} target="_blank" rel="noopener noreferrer" className="pro-link-pill"><Share2 size={13}/> {person.socialPlatform || 'Social'} <ExternalLink size={11}/></a>}
+          </div>
+        )}
+        <div className="directory-card-footer"><button type="button" className="btn btn-outline btn-block" disabled>Contatto non disponibile <ArrowRight size={16}/></button></div>
+      </article>;
+    })}</div> : <div className="panel"><EmptyState icon={UsersRound} title="Nessun risultato" description="Prova a togliere un filtro o a scegliere una zona più ampia." action={<button type="button" className="btn btn-outline" onClick={() => setFiltri(FILTRI_VUOTI)}>Azzera filtri</button>}/></div>}
   </div>;
 }

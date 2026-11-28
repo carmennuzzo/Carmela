@@ -3,6 +3,7 @@ import { isLiveMode, supabase } from '../lib/supabase.js';
 
 const AuthContext = createContext(null);
 const demoUser = { id: 'demo-caregiver', email: 'demo@carmela.example', name: 'Maria', role: 'caregiver', isDemo: true };
+const demoProUser = { id: 'demo-professional', email: 'medico@carmela.example', name: 'Dott. Marco D.', role: 'professional', isDemo: true };
 
 // Public registration supports caregiver and patient accounts.
 // A professional/admin role is set by trusted backend/admin operations, never by client form data.
@@ -59,9 +60,9 @@ export function AuthProvider({ children }) {
     return { confirmationRequired: !data.session };
   }
 
-  function demoSignIn() {
+  function demoSignIn(role = 'caregiver') {
     if (isLiveMode) throw new Error('Demo disattivata quando Supabase è configurato.');
-    setUser(demoUser);
+    setUser(role === 'professional' ? demoProUser : demoUser);
   }
 
   async function signOut() {
@@ -70,7 +71,18 @@ export function AuthProvider({ children }) {
     setError('');
   }
 
-  const value = useMemo(() => ({ user, loading, error, isLiveMode, signIn, signUp, signOut, demoSignIn }), [user, loading, error]);
+  async function deleteAccount() {
+    if (!user) return;
+    if (isLiveMode) {
+      const { error: rpcError } = await supabase.rpc('delete_my_account');
+      if (rpcError) throw rpcError;
+      await supabase.auth.signOut();
+    }
+    setUser(null);
+    setError('');
+  }
+
+  const value = useMemo(() => ({ user, loading, error, isLiveMode, signIn, signUp, signOut, deleteAccount, demoSignIn }), [user, loading, error]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

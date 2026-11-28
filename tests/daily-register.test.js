@@ -4,9 +4,11 @@ import {
   buildDayEntries,
   buildMedicalSummary,
   buildPrintableReportHtml,
+  categoryEmoji,
   exportMedicalCsv,
   exportMedicalJson,
   filterHistoryLogs,
+  priorityMeta,
 } from '../src/lib/dailyRegister.js';
 
 const routines = [
@@ -160,5 +162,13 @@ describe('registro quotidiano', () => {
     assert.ok(html.includes('Riepilogo Quotidiano per il Medico'));
     assert.ok(html.includes('Yogurt bianco e mela grattugiata'));
     assert.ok(!html.includes('<script>'));
+  });
+
+  it('espone emoji chiare per categorie e livelli di urgenza', () => {
+    assert.equal(categoryEmoji('terapia'), '💊');
+    assert.equal(categoryEmoji('alimentazione'), '🍽️');
+    assert.equal(priorityMeta('urgent').emoji, '🚨');
+    assert.equal(priorityMeta('important').emoji, '🟠');
+    assert.equal(priorityMeta('normal').emoji, '🟢');
   });
 });

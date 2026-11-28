@@ -18,6 +18,7 @@ export const demoDailyRoutines = [
     scheduled_time: '08:00',
     responsible_name: 'Maria (Caregiver)',
     assigned_to_name: 'Marco (Figlio)',
+    priority: 'urgent',
     is_active: true,
   },
   {
@@ -29,6 +30,7 @@ export const demoDailyRoutines = [
     scheduled_time: '08:30',
     responsible_name: 'Maria (Caregiver)',
     assigned_to_name: 'Marco (Figlio)',
+    priority: 'normal',
     is_active: true,
   },
   {
@@ -40,6 +42,7 @@ export const demoDailyRoutines = [
     scheduled_time: '12:30',
     responsible_name: 'Maria (Caregiver)',
     assigned_to_name: 'Maria (Caregiver)',
+    priority: 'normal',
     is_active: true,
   },
   {
@@ -51,6 +54,7 @@ export const demoDailyRoutines = [
     scheduled_time: '20:00',
     responsible_name: 'Maria (Caregiver)',
     assigned_to_name: 'Elena (Nipote)',
+    priority: 'important',
     is_active: true,
   },
   {
@@ -81,6 +85,7 @@ export const demoCalendarEvents = [
     event_time: '10:30',
     location: 'Distretto Sanitario (esempio)',
     responsible_name: 'Maria (Caregiver)',
+    priority: 'important',
     notes: 'Portare il PDF esportato del registro farmaci e alimentazione.',
     done: false,
   },
@@ -93,6 +98,7 @@ export const demoCalendarEvents = [
     event_time: '09:00',
     location: 'Patronato / Portale INPS',
     responsible_name: 'Marco (Figlio)',
+    priority: 'urgent',
     notes: 'Verificare documenti nell’archivio prima della scadenza.',
     done: false,
   },
@@ -223,21 +229,45 @@ export const demoCerchio = [
 ];
 
 // Professionisti INVENTATI per la demo: nessuno è verificato o contattabile.
-const pro = (id, name, professione, specializzazione, citta, provincia, regione, volontario) =>
+const pro = (id, name, professione, specializzazione, citta, provincia, regione, volontario, extra = {}) =>
   ({ id: `demo-pro-${id}`, name, professione, specializzazione, citta, provincia, regione, volontario,
-    initials: name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase() });
+    initials: name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase(),
+    ...extra });
 
 export const demoProfessionals = [
-  pro(1, 'Giulia R.', 'Fisioterapista', 'Riabilitazione a domicilio', 'Caserta', 'Caserta', 'Campania', false),
-  pro(2, 'Andrea M.', 'Psicologo', 'Supporto ai caregiver', 'Napoli', 'Napoli', 'Campania', false),
+  pro(1, 'Giulia R.', 'Fisioterapista', 'Riabilitazione a domicilio', 'Caserta', 'Caserta', 'Campania', false, {
+    avatarUrl: '/avatars/doctor-female.svg',
+    ordine: 'Albo TSRM e PSTRP · CE-1182',
+    linkedinUrl: 'https://www.linkedin.com/',
+  }),
+  pro(2, 'Andrea M.', 'Psicologo', 'Supporto ai caregiver', 'Napoli', 'Napoli', 'Campania', false, {
+    avatarUrl: '/avatars/doctor-male.svg',
+    ordine: 'Ordine Psicologi Campania · NA-6504',
+  }),
   pro(3, 'Elena P.', 'OSS', 'Assistenza domiciliare', 'Aversa', 'Caserta', 'Campania', false),
-  pro(4, 'Marco D.', 'Medico', 'Geriatria', 'Salerno', 'Salerno', 'Campania', false),
-  pro(5, 'Anna V.', 'Psicologo', 'Gruppi di auto-aiuto', 'Caserta', 'Caserta', 'Campania', true),
+  pro(4, 'Marco D.', 'Medico', 'Geriatria', 'Salerno', 'Salerno', 'Campania', false, {
+    avatarUrl: '/avatars/doctor-male.svg',
+    ordine: 'Ordine Medici FNOMCeO · CE-04821',
+    linkedinUrl: 'https://www.linkedin.com/in/dott-marco-d-geriatria',
+    websiteUrl: 'https://www.studiogeriatricomarcod.example',
+    socialPlatform: 'Instagram',
+    socialUrl: 'https://www.instagram.com/dott.marcod.geriatria',
+  }),
+  pro(5, 'Anna V.', 'Psicologo', 'Gruppi di auto-aiuto', 'Caserta', 'Caserta', 'Campania', true, {
+    avatarUrl: '/avatars/doctor-female.svg',
+    ordine: 'Ordine Psicologi Campania · CE-3920',
+  }),
   pro(6, 'Paolo S.', 'Esperto welfare', 'Pratiche Legge 104 e invalidità', 'Benevento', 'Benevento', 'Campania', true),
-  pro(7, 'Sara L.', 'Infermiere', 'Medicazioni e prelievi a domicilio', 'Avellino', 'Avellino', 'Campania', false),
+  pro(7, 'Sara L.', 'Infermiere', 'Medicazioni e prelievi a domicilio', 'Avellino', 'Avellino', 'Campania', false, {
+    avatarUrl: '/avatars/doctor-female.svg',
+    ordine: 'OPI Avellino · AV-2190',
+  }),
   pro(8, 'Luca F.', 'Avvocato', 'Amministrazione di sostegno', 'Roma', 'Roma', 'Lazio', false),
   pro(9, 'Chiara B.', 'Assistente sociale', 'Servizi del Comune e ASL', 'Latina', 'Latina', 'Lazio', true),
-  pro(10, 'Davide C.', 'Medico', 'Medicina palliativa', 'Roma', 'Roma', 'Lazio', true),
+  pro(10, 'Davide C.', 'Medico', 'Medicina palliativa', 'Roma', 'Roma', 'Lazio', true, {
+    avatarUrl: '/avatars/doctor-male.svg',
+    ordine: 'Ordine Medici Roma · RM-58102',
+  }),
   pro(11, 'Francesca T.', 'Psicologo', 'Demenze e Alzheimer', 'Milano', 'Milano', 'Lombardia', false),
   pro(12, 'Roberto N.', 'Infermiere', 'Assistenza notturna', 'Bari', 'Bari', 'Puglia', false),
   pro(13, 'Marta G.', 'OSS', 'Igiene e mobilizzazione', 'Palermo', 'Palermo', 'Sicilia', true),

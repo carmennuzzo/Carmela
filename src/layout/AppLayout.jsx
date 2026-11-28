@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, CalendarDays, ChevronRight, ClipboardCheck, House, Link2, LogOut, Menu, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronRight, ClipboardCheck, Clock3, House, Link2, LogOut, Menu, ShieldCheck, Stethoscope, UserRound, UsersRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
 import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
@@ -9,12 +9,17 @@ import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
 const primary = [
   { id: 'dashboard', title: 'Home', icon: House },
   { id: 'recipients', title: 'Assistiti', icon: UserRound },
-  { id: 'daily', title: 'Registro', icon: ClipboardCheck },
-  { id: 'tasks', title: 'Attività', icon: CalendarDays },
+  { id: 'tasks', title: 'Registro', icon: ClipboardCheck },
+  { id: 'calendar', title: 'Calendario', icon: CalendarDays },
+  { id: 'history', title: 'Storico & Report', icon: Clock3 },
 ];
 const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];
+const proPrimary = [
+  { id: 'pro-area', title: 'Area professionista', icon: Stethoscope },
+  { id: 'professionals', title: 'Elenco pubblico', icon: UsersRound },
+];
 const connections = { id: 'connections', title: 'Collegamenti', icon: Link2 };
-const all = [connections, ...primary, ...secondary, { id: 'calendar', title: 'Calendario' }, { id: 'billing', title: 'Carmela Pro' }, { id: 'benvenuto', title: 'Benvenuto' }, { id: 'percorso', title: 'Percorso guidato' }];
+const all = [connections, ...primary, ...proPrimary, ...secondary, { id: 'billing', title: 'Carmela Pro' }, { id: 'benvenuto', title: 'Benvenuto' }, { id: 'percorso', title: 'Percorso guidato' }];
 
 // Carmelina non è più una voce del menu: è il pulsante in basso a destra (CarmelinaWidget).
 export default function AppLayout({ currentPage, navigate, children, chatOpen = false, onChatOpenChange }) {
@@ -26,8 +31,9 @@ export default function AppLayout({ currentPage, navigate, children, chatOpen = 
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
   const patient = user.role === 'patient';
+  const professional = user.role === 'professional';
   // Il caregiver gestisce i collegamenti dalla pagina Assistiti: nel menu restano solo per il paziente.
-  const availablePrimary = patient ? [connections] : primary;
+  const availablePrimary = patient ? [connections] : professional ? proPrimary : primary;
   const initials = (user.name || 'C').trim().slice(0, 1).toUpperCase();
   const currentLabel = all.find((item) => item.id === currentPage)?.title || 'Home';
   return <div className="app-shell">
@@ -43,11 +49,16 @@ export default function AppLayout({ currentPage, navigate, children, chatOpen = 
           <Icon size={19} strokeWidth={1.85}/><span>{title}</span>{id === 'ai' && <span className="new-label">AI</span>}
         </button>)}
       </nav>
-      {!patient && <>
+      {!patient && !professional && <>
       <div className="sidebar-group-label sidebar-second-label">ESPLORA</div>
       <nav className="side-nav" aria-label="Altre risorse">
         {secondary.map(({ id, title, icon: Icon }) => <button key={id} type="button" className={`side-link ${currentPage === id ? 'active' : ''}`} onClick={() => go(id)} aria-current={currentPage === id ? 'page' : undefined}><Icon size={19} strokeWidth={1.85}/><span>{title}</span></button>)}
-        {user.role === 'professional' && <button type="button" className={`side-link ${currentPage === 'billing' ? 'active' : ''}`} onClick={() => go('billing')}><ArrowUpRight size={19}/><span>Carmela Pro</span></button>}
+      </nav>
+      </>}
+      {professional && <>
+      <div className="sidebar-group-label sidebar-second-label">PIANO</div>
+      <nav className="side-nav" aria-label="Abbonamento professionista">
+        <button type="button" className={`side-link ${currentPage === 'billing' ? 'active' : ''}`} onClick={() => go('billing')}><ArrowUpRight size={19}/><span>Carmela Pro</span></button>
       </nav>
       </>}
       <div className="sidebar-spacer" />

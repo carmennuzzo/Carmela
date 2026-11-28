@@ -6,9 +6,9 @@ import { REGIONI } from '../../shared/regioni.js';
 
 // Colonne lette per gli assistiti (schema: supabase/schema.sql).
 const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,created_at';
-const COLONNE_ROUTINE = 'id,recipient_id,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,is_active,created_at';
-const COLONNE_LOG = 'id,recipient_id,routine_id,log_date,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,status,completed_by_name,completed_at,notes,created_at';
-const COLONNE_CALENDARIO = 'id,recipient_id,event_type,title,event_date,event_time,location,responsible_name,notes,done,created_at';
+const COLONNE_ROUTINE = 'id,recipient_id,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,priority,is_active,created_at';
+const COLONNE_LOG = 'id,recipient_id,routine_id,log_date,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,priority,status,completed_by_name,completed_at,notes,created_at';
+const COLONNE_CALENDARIO = 'id,recipient_id,event_type,title,event_date,event_time,location,responsible_name,priority,notes,done,created_at';
 
 /** Regione e anno di nascita sono facoltativi: vuoto → null; valori impossibili → errore chiaro. */
 function datiFacoltativi({ regione, anno_nascita }) {
@@ -142,7 +142,7 @@ export function CareDataProvider({ children }) {
     setTasks((items) => items.map((item) => item.id === task.id ? { ...item, done: !item.done } : item));
   }
 
-  async function addRoutine({ recipient_id, category, title, dosage_or_details, scheduled_time, responsible_name, assigned_to_name }) {
+  async function addRoutine({ recipient_id, category, title, dosage_or_details, scheduled_time, responsible_name, assigned_to_name, priority }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!recipient_id || !title?.trim() || !scheduled_time || !responsible_name?.trim() || !assigned_to_name?.trim()) {
       throw new Error('Compila assistito, titolo, orario, responsabile e assegnatario.');
@@ -155,6 +155,7 @@ export function CareDataProvider({ children }) {
       scheduled_time,
       responsible_name: responsible_name.trim(),
       assigned_to_name: assigned_to_name.trim(),
+      priority: priority || 'normal',
       is_active: true,
     };
     if (!isLiveMode) {
@@ -213,6 +214,7 @@ export function CareDataProvider({ children }) {
         scheduled_time: entry.scheduled_time || '',
         responsible_name: entry.responsible_name || '',
         assigned_to_name: entry.assigned_to_name || '',
+        priority: entry.priority || 'normal',
         status: finalStatus,
         completed_by_name: finalStatus === 'pending' ? '' : actor,
         completed_at: nowIso,
@@ -250,6 +252,7 @@ export function CareDataProvider({ children }) {
         scheduled_time: entry.scheduled_time || '',
         responsible_name: entry.responsible_name || '',
         assigned_to_name: entry.assigned_to_name || '',
+        priority: entry.priority || 'normal',
         status: finalStatus,
         completed_by_name: finalStatus === 'pending' ? '' : actor,
         completed_at: nowIso,
@@ -261,7 +264,7 @@ export function CareDataProvider({ children }) {
     return data;
   }
 
-  async function addAdHocLog({ recipient_id, log_date, category, title, scheduled_time, responsible_name, assigned_to_name, status, completed_by_name, notes }) {
+  async function addAdHocLog({ recipient_id, log_date, category, title, scheduled_time, responsible_name, assigned_to_name, priority, status, completed_by_name, notes }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!recipient_id || !log_date || !title?.trim()) throw new Error('Compila assistito, data e descrizione.');
     const finalStatus = status || 'done';
@@ -277,6 +280,7 @@ export function CareDataProvider({ children }) {
       scheduled_time: scheduled_time || '',
       responsible_name: (responsible_name || user.name || '').trim(),
       assigned_to_name: (assigned_to_name || actor).trim(),
+      priority: priority || 'normal',
       status: finalStatus,
       completed_by_name: finalStatus === 'pending' ? '' : actor,
       completed_at: finalStatus === 'pending' ? null : new Date().toISOString(),
@@ -296,7 +300,7 @@ export function CareDataProvider({ children }) {
     return data;
   }
 
-  async function addCalendarEvent({ recipient_id, event_type, title, event_date, event_time, location, responsible_name, notes }) {
+  async function addCalendarEvent({ recipient_id, event_type, title, event_date, event_time, location, responsible_name, priority, notes }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!recipient_id || !title?.trim() || !event_date) throw new Error('Compila assistito, titolo e data.');
     const payload = {
@@ -307,6 +311,7 @@ export function CareDataProvider({ children }) {
       event_time: event_time || '',
       location: (location || '').trim(),
       responsible_name: (responsible_name || '').trim(),
+      priority: priority || 'normal',
       notes: (notes || '').trim(),
       done: false,
     };

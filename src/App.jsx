@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from './context/AuthContext.jsx';
 import { usePercorso } from './context/PercorsoContext.jsx';
 import LandingPage from './pages/LandingPage.jsx';
@@ -7,8 +7,10 @@ import AppLayout from './layout/AppLayout.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import RecipientsPage from './pages/RecipientsPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
-import DailyRegisterPage from './pages/DailyRegisterPage.jsx';
+import CalendarPage from './pages/CalendarPage.jsx';
+import HistoryPage from './pages/HistoryPage.jsx';
 import ProfessionalsPage from './pages/ProfessionalsPage.jsx';
+import ProAreaPage from './pages/ProAreaPage.jsx';
 import ConnectionsPage from './pages/ConnectionsPage.jsx';
 import BillingPage from './pages/BillingPage.jsx';
 import BenvenutoPage from './pages/BenvenutoPage.jsx';
@@ -18,9 +20,11 @@ const screens = {
   dashboard: DashboardPage,
   recipients: RecipientsPage,
   tasks: TasksPage,
-  daily: DailyRegisterPage,
-  calendar: (props) => <DailyRegisterPage {...props} initialTab="calendar" />,
+  daily: TasksPage,
+  calendar: CalendarPage,
+  history: HistoryPage,
   professionals: ProfessionalsPage,
+  'pro-area': ProAreaPage,
   billing: BillingPage,
   connections: ConnectionsPage,
   benvenuto: BenvenutoPage,
@@ -32,20 +36,32 @@ export default function App() {
   const { user, loading } = useAuth();
   const { attivo: percorsoAttivo, percorso } = usePercorso();
   const [publicPage, setPublicPage] = useState('landing');
+  const [loginAudience, setLoginAudience] = useState('family');
   const [page, setPage] = useState('dashboard');
   const [chatOpen, setChatOpen] = useState(false);
+
+  useEffect(() => {
+    if (user?.role === 'professional') {
+      setPage('pro-area');
+    } else if (!user) {
+      setPage('dashboard');
+    }
+  }, [user?.id, user?.role]);
+
   if (loading) return <div className="fullscreen-loader" role="status">Caricamento Carmela…</div>;
   if (!user) {
     return publicPage === 'landing'
-      ? <LandingPage onStart={() => setPublicPage('login')} />
-      : <LoginPage onBack={() => setPublicPage('landing')} />;
+      ? <LandingPage onStart={(audience = 'family') => { setLoginAudience(audience); setPublicPage('login'); }} />
+      : <LoginPage initialAudience={loginAudience} onBack={() => setPublicPage('landing')} />;
   }
+  const professional = user.role === 'professional';
   // I collegamenti sono l'area del paziente; per il caregiver stanno dentro Assistiti.
   const pagina = user.role === 'patient' ? 'connections'
+    : professional ? (['pro-area', 'billing', 'professionals'].includes(page) ? page : 'pro-area')
     : page === 'connections' ? 'recipients'
     : ['benvenuto', 'percorso'].includes(page) && !percorsoAttivo ? 'dashboard' : page;
   // RF-08: al primo accesso il caregiver vede il benvenuto, finché non sceglie se iniziare.
-  const currentPage = percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;
+  const currentPage = !professional && percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;
   const Screen = screens[currentPage] || DashboardPage;
   // RF-09: "ai" non è più una pagina, apre Carmelina in basso a destra.
   const navigate = (destinazione) => (destinazione === 'ai' ? setChatOpen(true) : setPage(destinazione));
