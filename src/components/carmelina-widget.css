@@ -11,6 +11,13 @@
 .ai-panel-content .assistant-history { min-height: 0; max-height: none; padding: 18px 16px 10px; }
 .ai-panel-content .assistant-compose-area { padding: 12px 14px; }
 .ai-panel-content .assistant-message { max-width: 100%; }
+/* Formato grande: a tutto schermo, con la conversazione centrata e leggibile. */
+.carmelina-panel.is-full { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; z-index: 90; background: var(--bg); }
+.carmelina-panel.is-full .ai-panel-content { max-width: 960px; margin: 0 auto; padding: 24px; }
+.carmelina-panel.is-full .assistant-shell { border: 1px solid #e6ece8; border-radius: 20px; box-shadow: var(--shadow); }
+.carmelina-panel.is-full .assistant-history { padding: 26px 28px 13px; }
+.carmelina-panel.is-full .assistant-message { max-width: 85%; }
+.assistant-panel-actions { display: flex; align-items: center; gap: 2px; }
 /* Lascia spazio al pulsante in fondo alle pagine. */
 .workspace-main { padding-bottom: 96px; }
 
@@ -19,6 +26,8 @@
   .carmelina-fab-label { display: none; }
   .carmelina-fab:not(.is-open) { padding: 0; width: 56px; justify-content: center; }
   .carmelina-panel { right: 0; bottom: 0; width: 100vw; height: 100dvh; border-radius: 0; }
+  .carmelina-panel.is-full .ai-panel-content { padding: 0; }
+  .carmelina-panel.is-full .assistant-shell { border: 0; border-radius: 0; }
   .carmelina-panel:not([hidden]) ~ .carmelina-fab { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .carmelina-panel { animation: none; } }
