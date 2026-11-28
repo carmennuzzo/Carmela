@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node --env-file-if-exists=.env.local scripts/api-locale.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
