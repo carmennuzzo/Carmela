@@ -1,11 +1,15 @@
 import { authenticateRequest } from './_lib/auth.js';
 import { onlyPost, parseBody, send } from './_lib/http.js';
-import { cerca, costruisciIndice, filtroPertinenza, fontiPerUi } from './_lib/retrieval.js';
+import { cerca, cercaIbrida, costruisciIndice, filtroPertinenza, fontiPerUi, SOGLIA_DENSA } from './_lib/retrieval.js';
 import { knowledge } from './_data/knowledge.js';
 import corpus from './_data/corpus.js';
+import vettori from './_data/vettori.js';
+import { configEmbedding, embedda } from './_lib/embedding.js';
+import { preparaDenso } from './_lib/vettori.js';
 import { parseRecipientId, loadRecipientContext } from './_lib/recipient.js';
 import { costruisciIstruzioni } from './_lib/prompt.js';
 import { configLLM, chiediLLM } from './_lib/llm.js';
+import { rispondiVerificato } from './_lib/verifica.js';
 
 // TEAM 3 — Real source-grounded chatbot endpoint; never call the LLM from the browser.
 // TODO: verified document ingestion, per-user rate limit, moderation, retrieval quality tests.
@@ -13,6 +17,25 @@ import { configLLM, chiediLLM } from './_lib/llm.js';
 
 // Indice costruito una volta per istanza della funzione: fonti ufficiali + guida dell'app.
 const indice = costruisciIndice([...corpus.chunks, ...knowledge]);
+
+// Ricerca semantica, se configurata e se i vettori corrispondono al corpus e al
+// modello. Altrimenti si resta sulla sola ricerca lessicale, e il motivo si vede nei log.
+const configEmb = (() => { try { return configEmbedding(); } catch { return null; } })();
+const denso = configEmb ? preparaDenso(vettori, corpus.chunks, configEmb.model) : { motivo: 'variabili EMBED_* non configurate' };
+if (denso.motivo) console.warn(`[carmelina] ricerca solo lessicale: ${denso.motivo}`);
+const SOGLIA = Number(process.env.EMBED_SOGLIA) || SOGLIA_DENSA;
+
+/** Recupera i chunk: ibrida se possibile, altrimenti lessicale. Restituisce anche la modalità usata. */
+async function recupera(domanda, filtro) {
+  if (!denso.vettoriPerId) return { docs: cerca(indice, domanda, { filtro }), modalita: `lessicale (${denso.motivo})` };
+  try {
+    // Timeout breve: se l'embedding tarda, meglio rispondere con la sola ricerca lessicale.
+    const [vettoreDomanda] = await embedda(configEmb, [domanda], { tipo: 'query', timeoutMs: 3000 });
+    return { docs: cercaIbrida(indice, domanda, { vettoriPerId: denso.vettoriPerId, vettoreDomanda }, { filtro, sogliaDensa: SOGLIA }), modalita: 'ibrida' };
+  } catch (e) {
+    return { docs: cerca(indice, domanda, { filtro }), modalita: `lessicale (embedding non disponibile: ${e.status ?? 'errore'})` };
+  }
+}
 
 // Con CHAT_DEBUG=1 (variabile del server, non del browser) la risposta include
 // quali chunk sono stati recuperati e con che punteggio, per il tracing degli errori.
@@ -33,8 +56,10 @@ export default async function handler(req, res) {
     const contesto = await loadRecipientContext(client, parseRecipientId(recipient_id));
     const oggi = new Date().toISOString().slice(0, 10);
     // Regione dell'assistito: arriverà quando lo schema la conterrà; senza, solo fonti nazionali.
-    const docs = cerca(indice, question, { filtro: filtroPertinenza({ oggi, regione: contesto?.regione ?? null }) });
-    const trace = DEBUG ? { corpus: corpus.generato_il, chunks: docs.map(({ id, score }) => ({ id, score })) } : undefined;
+    const { docs, modalita } = await recupera(question.trim(), filtroPertinenza({ oggi, regione: contesto?.regione ?? null }));
+    const trace = DEBUG
+      ? { corpus: corpus.generato_il, modalita, chunks: docs.map(({ id, score, bm25, coseno }) => ({ id, score, bm25, coseno })) }
+      : undefined;
     if (DEBUG) console.log('[carmelina] retrieval', JSON.stringify(trace));
     if (!docs.length) {
       return send(res, 200, {
@@ -47,8 +72,14 @@ export default async function handler(req, res) {
     if (!llm) return send(res, 503, { error: 'API AI non configurata (LLM_BASE_URL, LLM_API_KEY, LLM_MODEL). Vedi .env.example.' });
 
     const instruction = costruisciIstruzioni(docs, contesto);
-    const modelReply = await chiediLLM(llm, { sistema: instruction, utente: question.trim() });
-    return send(res, 200, { reply: modelReply, sources: fontiPerUi(docs), ...(trace ? { trace } : {}) });
+    // Le cifre della risposta devono venire dalle fonti: altrimenti un nuovo tentativo, poi un avviso.
+    const { testo, verifica } = await rispondiVerificato(
+      (utente) => chiediLLM(llm, { sistema: instruction, utente }),
+      { domanda: question.trim(), fonti: docs },
+    );
+    if (trace) trace.verifica = verifica;
+    if (DEBUG && verifica.tentativi > 1) console.log('[carmelina] verifica cifre', JSON.stringify(verifica));
+    return send(res, 200, { reply: testo, sources: fontiPerUi(docs), ...(trace ? { trace } : {}) });
   } catch (error) {
     // Avoid returning raw upstream errors or secrets to the frontend.
     return send(res, error.status || 500, { error: error.status ? error.message : 'Errore temporaneo del servizio. Riprova.' });

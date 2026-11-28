@@ -1,7 +1,9 @@
 // TEAM 3 — Ingestion: fonti ufficiali → api/_data/corpus.js (+ corpus.md leggibile)
 //
-// Uso:  node scripts/ingest/ingest.js            (usa la cache dei download)
-//       node scripts/ingest/ingest.js --aggiorna (riscarica tutto)
+// Uso:  node --env-file=.env.local scripts/ingest/ingest.js            (usa la cache)
+//       node --env-file=.env.local scripts/ingest/ingest.js --aggiorna (riscarica tutto)
+// Con le variabili EMBED_* calcola anche i vettori per la ricerca semantica
+// (api/_data/vettori.js); senza, la ricerca resta solo lessicale.
 //
 // Gira offline rispetto all'app: si lancia a mano quando cambiano le fonti, e il
 // file prodotto si committa. /api/chat legge solo quel file.
@@ -10,7 +12,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { dominioUfficiale, fonti, fontiInAttesa, validaFonti } from './fonti.js';
-import { scaricaConCache } from './scarica.js';
+import { leggiCache, scaricaConCache, scriviCache } from './scarica.js';
 import { estraiArticoli } from './akn.js';
 import { scaricaAKN, sezioniNormattiva } from './normattiva.js';
 import { estraiPaginaInps, sezioniInps } from './inps.js';
@@ -18,9 +20,38 @@ import { paginePdf, sezioniDaPagine } from './pdf.js';
 import { estraiPaginaAde, linkCapitoli, sezioniAde } from './agenzia-entrate.js';
 import { chunkDaSezioni } from './chunk.js';
 import { corpusInMarkdown } from './rapporto.js';
+import { configEmbedding, embedda } from '../../api/_lib/embedding.js';
+import { codifica } from '../../api/_lib/vettori.js';
 
 const USCITA = join(process.cwd(), 'api', '_data', 'corpus.js');
 const RAPPORTO = join(process.cwd(), 'api', '_data', 'corpus.md');
+const VETTORI = join(process.cwd(), 'api', '_data', 'vettori.js');
+
+// Testo che rappresenta un chunk per la ricerca semantica: titolo (dice di cosa
+// parla) più contenuto.
+export const testoDaIndicizzare = (c) => `${c.title}\n${c.text}`;
+
+/**
+ * Vettori dei chunk, passando da una cache per (modello, testo): rilanciare
+ * l'ingestion ricalcola solo i chunk nuovi o cambiati.
+ */
+async function vettoriConCache(config, testi) {
+  const chiave = (testo) => `emb|${config.model}|${config.campoTipo ?? ''}|passage|${testo}`;
+  const vettori = await Promise.all(testi.map(async (t) => {
+    const b = await leggiCache(chiave(t), 'f32');
+    return b ? Array.from(new Float32Array(new Uint8Array(b).buffer)) : null;
+  }));
+  const mancanti = testi.map((t, i) => (vettori[i] ? null : i)).filter((i) => i !== null);
+  if (mancanti.length) {
+    const nuovi = await embedda(config, mancanti.map((i) => testi[i]), { tipo: 'passage', timeoutMs: 60_000 });
+    for (const [k, i] of mancanti.entries()) {
+      vettori[i] = nuovi[k];
+      await scriviCache(chiave(testi[i]), 'f32', Buffer.from(Float32Array.from(nuovi[k]).buffer));
+    }
+  }
+  return { vettori, calcolati: mancanti.length };
+}
+
 
 // Un estrattore per sorgente: (fonte, opzioni) → { sezioni, meta, note[] }.
 // Per una fonte nuova basta aggiungere una voce qui e il suo modulo.
@@ -116,11 +147,26 @@ async function main() {
     chunks.push(...daFonte);
   }
 
+  let fileVettori = null;
+  const configEmb = configEmbedding(process.env);
+  if (configEmb) {
+    const { vettori, calcolati } = await vettoriConCache(configEmb, chunks.map(testoDaIndicizzare));
+    fileVettori = { modello: configEmb.model, generato_il: oggi, ids: chunks.map((c) => c.id), ...codifica(vettori) };
+    console.log(`embedding: ${configEmb.model}, ${fileVettori.dimensione} dimensioni, ${calcolati} chunk calcolati (gli altri dalla cache)`);
+  } else {
+    const nota = 'variabili EMBED_* non configurate: nessun vettore, la ricerca sarà solo lessicale';
+    console.warn(`attenzione: ${nota}`);
+    avvisi.push({ fonte: 'embedding', testo: nota });
+  }
+
   // Gli avvisi restano nel corpus: chi lo legge sa cosa manca e perché.
-  const corpus = { generato_il: oggi, embedding: null, avvisi, chunks };
+  const embedding = fileVettori ? { modello: fileVettori.modello, dimensione: fileVettori.dimensione } : null;
+  const corpus = { generato_il: oggi, embedding, avvisi, chunks };
   const intestazione = '// Generato da scripts/ingest/ingest.js: non modificare a mano. Versione leggibile: corpus.md\n';
   await writeFile(USCITA, `${intestazione}export default ${JSON.stringify(corpus, null, 2)};\n`);
   await writeFile(RAPPORTO, corpusInMarkdown(corpus, fonti));
+  // Vettori in un file a parte: corpus.js resta leggibile nelle differenze tra commit.
+  await writeFile(VETTORI, `// Generato da scripts/ingest/ingest.js: non modificare a mano.\n// Vettori dei chunk di corpus.js in 8 bit, in base64 (vedi api/_lib/vettori.js).\nexport default ${JSON.stringify(fileVettori)};\n`);
   const caratteri = chunks.reduce((n, c) => n + c.text.length, 0);
   console.log(`\n${chunks.length} chunk da ${fonti.length} fonti, ${caratteri} caratteri → ${USCITA}`);
   console.log(`rapporto leggibile → ${RAPPORTO}`);

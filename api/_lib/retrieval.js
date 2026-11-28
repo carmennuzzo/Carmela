@@ -4,7 +4,12 @@
 // di una comune, ripeterla in un chunk aiuta ma con rendimento decrescente, e i
 // chunk lunghi non vincono solo perché contengono più parole.
 // L'indice si costruisce una volta (all'avvio della funzione) e si riusa.
-// Prossimo passo: affiancare gli embedding (ricerca ibrida) a questa base.
+//
+// Ricerca ibrida (cercaIbrida): BM25 trova le parole esatte ("Iva al 4%"), gli
+// embedding trovano il significato anche con parole diverse ("chi mi aiuta a casa"
+// → "addetti all'assistenza"). Le due classifiche si fondono con RRF.
+
+import { similarita } from './vettori.js';
 
 const stopwords = new Set(['come','cosa','quali','quale','quanto','quanti','quando','dove','perche','della','delle','degli','dello','dalla','dalle','dagli','nella','nelle','negli','sulla','sulle','sugli','alla','alle','agli','con','per','una','uno','che','chi','sono','sei','posso','puoi','voglio','vorrei','devo','tra','fra','gli','dai','dei','del','nel','sul','mio','mia','miei','mie','suo','sua','suoi','sue','qual','non','anche','piu','molto','ogni','questo','questa','quello','quella','essere','avere','fare','ho','hai','ha','mi','ti','ci','vi','si','ne','lo','la','le','li','il','un','al','ai','ed','di','da','in','su','e','o','a','i']);
 
@@ -79,12 +84,8 @@ export function costruisciIndice(documenti) {
 export const MINIMO = 3;
 export const RELATIVO = 0.35;
 
-/**
- * I chunk più pertinenti per la domanda, con il loro punteggio.
- * `filtro(doc)` esclude a monte (es. ambito, validità); `perPagina` limita i
- * chunk dalla stessa pagina, per non riempire il contesto con un solo documento.
- */
-export function cerca(indice, domanda, { limite = 4, perPagina = 2, filtro = () => true, minimo = MINIMO } = {}) {
+/** Punteggi BM25 di tutti i documenti che contengono almeno un termine, in ordine. */
+export function punteggiBm25(indice, domanda, filtro = () => true) {
   const richiesti = terminiDomanda(domanda);
   if (!richiesti.length) return [];
   const punteggi = [];
@@ -100,18 +101,81 @@ export function cerca(indice, domanda, { limite = 4, perPagina = 2, filtro = () 
     }
     if (punteggio > 0) punteggi.push({ doc: d.doc, punteggio });
   }
-  punteggi.sort((a, b) => b.punteggio - a.punteggio);
-  const soglia = Math.max(minimo, (punteggi[0]?.punteggio ?? 0) * RELATIVO);
+  return punteggi.sort((a, b) => b.punteggio - a.punteggio);
+}
+
+/** Primi `limite` documenti, al massimo `perPagina` dalla stessa pagina. */
+function seleziona(ordinati, { limite, perPagina }) {
   const scelti = [];
   const perUrl = new Map();
-  for (const { doc, punteggio } of punteggi) {
-    if (punteggio < soglia || scelti.length >= limite) break;
-    const chiave = doc.url ?? doc.id;
+  for (const voce of ordinati) {
+    if (scelti.length >= limite) break;
+    const chiave = voce.doc.url ?? voce.doc.id;
     if ((perUrl.get(chiave) ?? 0) >= perPagina) continue;
     perUrl.set(chiave, (perUrl.get(chiave) ?? 0) + 1);
-    scelti.push({ ...doc, score: Math.round(punteggio * 100) / 100 });
+    scelti.push(voce);
   }
   return scelti;
+}
+
+const arrotonda = (x, cifre = 2) => Math.round(x * 10 ** cifre) / 10 ** cifre;
+
+/**
+ * Ricerca solo lessicale: i chunk più pertinenti con il loro punteggio BM25.
+ * `filtro(doc)` esclude a monte (es. ambito, validità); `perPagina` limita i
+ * chunk dalla stessa pagina, per non riempire il contesto con un solo documento.
+ */
+export function cerca(indice, domanda, { limite = 4, perPagina = 2, filtro = () => true, minimo = MINIMO } = {}) {
+  const punteggi = punteggiBm25(indice, domanda, filtro);
+  const soglia = Math.max(minimo, (punteggi[0]?.punteggio ?? 0) * RELATIVO);
+  const sopra = punteggi.filter((p) => p.punteggio >= soglia);
+  return seleziona(sopra, { limite, perPagina }).map(({ doc, punteggio }) => ({ ...doc, score: arrotonda(punteggio) }));
+}
+
+// Similarità coseno minima perché un chunk conti come pertinente per la ricerca
+// semantica. Dipende dal modello: 0,15 è tarato su nemotron-3.5-embed-1b (domande
+// in tema ≥ 0,21, fuori tema ≤ 0,11 sul nostro corpus). Con un altro modello va
+// ritarata con scripts/cerca.js (variabile EMBED_SOGLIA).
+export const SOGLIA_DENSA = 0.15;
+// Costante di RRF: smorza il peso delle prime posizioni. 60 è il valore classico.
+const K_RRF = 60;
+
+/**
+ * Ricerca ibrida. Ognuna delle due ricerche porta i propri candidati sopra soglia
+ * (BM25: MINIMO e RELATIVO; semantica: SOGLIA_DENSA); RRF li ordina sommando
+ * 1/(K + posizione) per ogni classifica in cui compaiono. Se nessuna delle due
+ * trova qualcosa di pertinente, il risultato è vuoto: niente LLM.
+ *
+ * `denso` = { vettoriPerId, vettoreDomanda }. Ogni risultato riporta score (RRF),
+ * bm25 e coseno, per il tracing.
+ */
+export function cercaIbrida(indice, domanda, denso, { limite = 4, perPagina = 2, filtro = () => true, minimo = MINIMO, sogliaDensa = SOGLIA_DENSA } = {}) {
+  const bm = punteggiBm25(indice, domanda, filtro);
+  const sogliaBm = Math.max(minimo, (bm[0]?.punteggio ?? 0) * RELATIVO);
+  const lessicali = bm.filter((p) => p.punteggio >= sogliaBm);
+
+  const semantici = [];
+  for (const d of indice.docs) {
+    const v = denso.vettoriPerId.get(d.doc.id);
+    if (!v || !filtro(d.doc)) continue;
+    const coseno = similarita(denso.vettoreDomanda, v);
+    if (coseno >= sogliaDensa) semantici.push({ doc: d.doc, coseno });
+  }
+  semantici.sort((a, b) => b.coseno - a.coseno);
+
+  const fusi = new Map();
+  const voce = (doc) => fusi.get(doc.id) ?? fusi.set(doc.id, { doc, rrf: 0, bm25: null, coseno: null }).get(doc.id);
+  lessicali.forEach((p, i) => { const v = voce(p.doc); v.rrf += 1 / (K_RRF + i + 1); v.bm25 = p.punteggio; });
+  semantici.forEach((p, i) => { const v = voce(p.doc); v.rrf += 1 / (K_RRF + i + 1); v.coseno = p.coseno; });
+  // A parità di RRF, prima chi ha la similarità semantica più alta.
+  const ordinati = [...fusi.values()].sort((a, b) => b.rrf - a.rrf || (b.coseno ?? 0) - (a.coseno ?? 0));
+
+  return seleziona(ordinati, { limite, perPagina }).map(({ doc, rrf, bm25, coseno }) => ({
+    ...doc,
+    score: arrotonda(rrf, 4),
+    bm25: bm25 === null ? null : arrotonda(bm25),
+    coseno: coseno === null ? null : arrotonda(coseno, 3),
+  }));
 }
 
 /**

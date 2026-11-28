@@ -16,6 +16,8 @@ export function corpusInMarkdown(corpus, fonti) {
     '',
     `Generato il ${corpus.generato_il} da \`scripts/ingest/ingest.js\`: ${corpus.chunks.length} chunk da ${fonti.length} fonti. Non modificare a mano: rilancia l'ingestion.`,
     '',
+    corpus.embedding ? `Ricerca ibrida: vettori calcolati con \`${corpus.embedding.modello}\` (${corpus.embedding.dimensione} dimensioni).` : 'Ricerca solo lessicale: nessun vettore calcolato.',
+    '',
     '## Avvisi dell\'ultima ingestion',
     '',
     ...(corpus.avvisi?.length ? corpus.avvisi.map((a) => `- **${a.fonte}**: ${a.testo}`) : ['Nessuno.']),

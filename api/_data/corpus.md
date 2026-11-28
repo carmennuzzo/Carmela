@@ -2,6 +2,8 @@
 
 Generato il 2026-11-28 da `scripts/ingest/ingest.js`: 113 chunk da 2 fonti. Non modificare a mano: rilancia l'ingestion.
 
+Ricerca ibrida: vettori calcolati con `nvidia/nemotron-3.5-embed-1b` (2048 dimensioni).
+
 ## Avvisi dell'ultima ingestion
 
 - **ade-guida-disabilita**: capitolo non raggiungibile (404, link rotto sul sito): https://www.agenziaentrate.gov.it/portale/la-detrazione-per-i-figli-a-carico

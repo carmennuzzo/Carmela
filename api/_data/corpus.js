@@ -1,7 +1,10 @@
 // Generato da scripts/ingest/ingest.js: non modificare a mano. Versione leggibile: corpus.md
 export default {
   "generato_il": "2026-11-28",
-  "embedding": null,
+  "embedding": {
+    "modello": "nvidia/nemotron-3.5-embed-1b",
+    "dimensione": 2048
+  },
   "avvisi": [
     {
       "fonte": "ade-guida-disabilita",
