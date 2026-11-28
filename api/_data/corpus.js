@@ -1,4 +1,5 @@
-{
+// Generato da scripts/ingest/ingest.js: non modificare a mano. Versione leggibile: corpus.md
+export default {
   "generato_il": "2026-11-28",
   "embedding": null,
   "avvisi": [
@@ -1360,4 +1361,4 @@
       "aggiornato_il": "2026-02-04"
     }
   ]
-}
+};

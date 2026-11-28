@@ -1,7 +1,7 @@
 // TEAM 3 — Rapporto leggibile del corpus (api/_data/corpus.md). Funzione pura.
 //
 // Serve al tracing: ogni chunk compare per intero con il suo id, lo stesso che il
-// retrieval restituirà. Committato accanto a corpus.json, la differenza tra due
+// retrieval restituirà. Committato accanto a corpus.js, la differenza tra due
 // commit mostra esattamente cosa è entrato o uscito dal corpus.
 
 const citazione = (testo) => testo.split('\n').map((riga) => `> ${riga}`).join('\n');

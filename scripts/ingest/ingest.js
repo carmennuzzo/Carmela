@@ -1,10 +1,11 @@
-// TEAM 3 — Ingestion: fonti ufficiali → api/_data/corpus.json
+// TEAM 3 — Ingestion: fonti ufficiali → api/_data/corpus.js (+ corpus.md leggibile)
 //
 // Uso:  node scripts/ingest/ingest.js            (usa la cache dei download)
 //       node scripts/ingest/ingest.js --aggiorna (riscarica tutto)
 //
 // Gira offline rispetto all'app: si lancia a mano quando cambiano le fonti, e il
 // file prodotto si committa. /api/chat legge solo quel file.
+// È un modulo JavaScript (non JSON) perché Vercel lo includa sicuramente nella funzione.
 
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -18,7 +19,7 @@ import { estraiPaginaAde, linkCapitoli, sezioniAde } from './agenzia-entrate.js'
 import { chunkDaSezioni } from './chunk.js';
 import { corpusInMarkdown } from './rapporto.js';
 
-const USCITA = join(process.cwd(), 'api', '_data', 'corpus.json');
+const USCITA = join(process.cwd(), 'api', '_data', 'corpus.js');
 const RAPPORTO = join(process.cwd(), 'api', '_data', 'corpus.md');
 
 // Un estrattore per sorgente: (fonte, opzioni) → { sezioni, meta, note[] }.
@@ -117,7 +118,8 @@ async function main() {
 
   // Gli avvisi restano nel corpus: chi lo legge sa cosa manca e perché.
   const corpus = { generato_il: oggi, embedding: null, avvisi, chunks };
-  await writeFile(USCITA, JSON.stringify(corpus, null, 2) + '\n');
+  const intestazione = '// Generato da scripts/ingest/ingest.js: non modificare a mano. Versione leggibile: corpus.md\n';
+  await writeFile(USCITA, `${intestazione}export default ${JSON.stringify(corpus, null, 2)};\n`);
   await writeFile(RAPPORTO, corpusInMarkdown(corpus, fonti));
   const caratteri = chunks.reduce((n, c) => n + c.text.length, 0);
   console.log(`\n${chunks.length} chunk da ${fonti.length} fonti, ${caratteri} caratteri → ${USCITA}`);

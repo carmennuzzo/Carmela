@@ -3,10 +3,12 @@
 // Legge solo il testo già contenuto nel PDF: niente OCR. Una pagina senza testo
 // è quasi sempre una scansione, e va segnalata invece di indicizzarla vuota.
 
-import { extractText, getDocumentProxy } from 'unpdf';
-
-/** Testo di ogni pagina (I/O: usa pdf.js tramite unpdf). */
+/**
+ * Testo di ogni pagina (I/O: usa pdf.js tramite unpdf). unpdf si carica solo qui,
+ * così l'ingestion gira anche senza la dipendenza finché non ci sono fonti PDF.
+ */
 export async function paginePdf(bytes) {
+  const { extractText, getDocumentProxy } = await import('unpdf');
   const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
   const { text } = await extractText(pdf, { mergePages: false });
   return text;

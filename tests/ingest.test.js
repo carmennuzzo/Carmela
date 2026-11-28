@@ -10,6 +10,7 @@ import { sezioniDaPagine, paragrafi } from '../scripts/ingest/pdf.js';
 import { fonti, fontiInAttesa, validaFonti, dominioUfficiale } from '../scripts/ingest/fonti.js';
 import { linkCapitoli, estraiPaginaAde, sezioniAde, dataEdizione } from '../scripts/ingest/agenzia-entrate.js';
 import { corpusInMarkdown } from '../scripts/ingest/rapporto.js';
+import corpus from '../api/_data/corpus.js';
 
 // --- Normattiva -------------------------------------------------------------------
 
@@ -338,7 +339,6 @@ describe('elenco delle fonti', () => {
 // --- Il corpus committato ------------------------------------------------------------
 
 describe('corpus committato', () => {
-  const corpus = JSON.parse(readFileSync(new URL('../api/_data/corpus.json', import.meta.url), 'utf8'));
   const rapporto = readFileSync(new URL('../api/_data/corpus.md', import.meta.url), 'utf8');
   const di = (fonte) => corpus.chunks.filter((c) => c.fonte === fonte);
 
