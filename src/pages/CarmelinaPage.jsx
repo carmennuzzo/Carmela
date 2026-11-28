@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, BookOpen, Heart, LockKeyhole, MessageCircle, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowUp, BookOpen, Heart, LockKeyhole, MessageCircle, ShieldAlert, Sparkles, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { demoAiResponse } from '../lib/demoData.js';
 import { supabase } from '../lib/supabase.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
+import { useCareData } from '../context/CareDataContext.jsx';
+import './CarmelinaPage.css';
 
 // TEAM 3 owns /api/chat and retrieval. TEAM 1 owns only the view.
 // Local demo replies must NEVER be presented as live AI or real RAG.
@@ -18,6 +20,11 @@ export default function CarmelinaPage() {
   const [messages,setMessages] = useState([]);
   const [draft,setDraft] = useState('');
   const [busy,setBusy] = useState(false);
+  // TEAM 3 — Per chi è la domanda: null = per me, altrimenti l'id di un assistito. Al server va
+  // solo l'id: il profilo lo legge lui da Supabase (RLS), mai dal browser.
+  const { recipients } = useCareData();
+  const [perChi,setPerChi] = useState(null);
+  useEffect(() => { if(perChi && !recipients.some(r=>r.id===perChi)) setPerChi(null); },[recipients,perChi]);
   const endRef = useRef(null);
   useEffect(() => { if(messages.length>1) endRef.current?.scrollIntoView({ behavior:'smooth', block:'end' }); },[messages,busy]);
   async function send(text=draft) {
@@ -25,7 +32,8 @@ export default function CarmelinaPage() {
     if(!question || busy)return;
     if(question.length>1200) return;
     setDraft('');
-    setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'user',text:question,sources:[]}]);
+    const assistito=recipients.find(r=>r.id===perChi);
+    setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'user',text:question,sources:[],perNome:assistito?.nickname}]);
     setBusy(true);
     try {
       if(!isLiveMode) {
@@ -34,7 +42,7 @@ export default function CarmelinaPage() {
       } else {
         const {data:{session}}=await supabase.auth.getSession();
         if(!session?.access_token) throw new Error('Sessione non disponibile. Accedi nuovamente.');
-        const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({question})});
+        const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify(assistito?{question,recipient_id:assistito.id}:{question})});
         const data=await response.json().catch(()=>({}));
         if(!response.ok) throw new Error(data.error||'Carmelina non è disponibile.');
         setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'assistant',text:data.reply,sources:data.sources||[]}]);
@@ -51,10 +59,11 @@ export default function CarmelinaPage() {
         {messages.length===0 && <div className="assistant-intro"><span className="assistant-large-icon"><Sparkles size={29}/></span><h2>Da dove cominciamo?</h2><p>Puoi chiedermi informazioni sui servizi, sulle agevolazioni e sull'organizzazione delle attività.</p></div>}
         <div className="assistant-messages">{messages.map(m=><div key={m.id} className={`assistant-message ${m.role==='user'?'message-user':'message-ai'}`}>
           {m.role==='assistant' && <span className="message-icon"><Heart size={15} fill="currentColor"/></span>}
-          <div className="message-stack"><div className="message-text">{m.text}</div>{m.sources?.length>0 && <div className="source-list"><BookOpen size={14}/><span>Fonti:</span>{m.sources.map((s,i)=>s.url?<a href={s.url} key={i} target="_blank" rel="noopener noreferrer">{s.title}</a>:<span key={i}>{s.title}</span>)}</div>}{m.demo && <span className="simulated-label">Risposta simulata · non è RAG</span>}</div>
+          <div className="message-stack"><div className="message-text">{m.text}</div>{m.perNome && <small className="message-for">Per {m.perNome}</small>}{m.sources?.length>0 && <div className="source-list"><BookOpen size={14}/><span>Fonti:</span>{m.sources.map((s,i)=>s.url?<a href={s.url} key={i} target="_blank" rel="noopener noreferrer">{s.title}</a>:<span key={i}>{s.title}</span>)}</div>}{m.demo && <span className="simulated-label">Risposta simulata · non è RAG</span>}</div>
         </div>)}{busy && <div className="assistant-message message-ai"><span className="message-icon"><Sparkles size={16}/></span><div className="message-text thinking">Sto cercando le informazioni…</div></div>}<div ref={endRef}/></div>
       </div>
       <div className="assistant-compose-area">{messages.length===0 && <div className="suggestion-row">{suggested.map(s=><button type="button" className="suggestion" key={s} onClick={()=>send(s)} disabled={busy}>{s}</button>)}</div>}
+        {recipients.length>0 && <div className="recipient-picker" role="radiogroup" aria-label="Per chi stai chiedendo?"><button type="button" role="radio" aria-checked={perChi===null} className={perChi===null?'active':''} onClick={()=>setPerChi(null)} disabled={busy}><User size={14}/> Per me</button>{recipients.map(r=><button key={r.id} type="button" role="radio" aria-checked={perChi===r.id} className={perChi===r.id?'active':''} onClick={()=>setPerChi(r.id)} disabled={busy}><Heart size={14}/> Per {r.nickname}{r.relationship?` (${r.relationship})`:''}</button>)}</div>}
         <form className="assistant-compose" onSubmit={e=>{e.preventDefault();send();}}><input aria-label="Scrivi una domanda" placeholder="Scrivi una domanda…" maxLength={1200} value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit" disabled={busy||!draft.trim()} aria-label="Invia domanda"><ArrowUp size={19}/></button></form>
         <p className="assistant-warning"><ShieldAlert size={14}/> Carmelina non fornisce diagnosi o indicazioni terapeutiche. Verifica le risposte sulle fonti ufficiali.</p>
       </div>
