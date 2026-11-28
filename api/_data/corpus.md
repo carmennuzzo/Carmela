@@ -1,6 +1,6 @@
 # Corpus di Carmelina
 
-Generato il 2026-11-28 da `scripts/ingest/ingest.js`: 113 chunk da 2 fonti. Non modificare a mano: rilancia l'ingestion.
+Generato il 2026-11-28 da `scripts/ingest/ingest.js`: 200 chunk da 15 fonti. Non modificare a mano: rilancia l'ingestion.
 
 Ricerca ibrida: vettori calcolati con `nvidia/nemotron-3.5-embed-1b` (2048 dimensioni).
 
@@ -14,6 +14,19 @@ Ricerca ibrida: vettori calcolati con `nvidia/nemotron-3.5-embed-1b` (2048 dimen
 |---|---|---|---|---|---|
 | `ade-area-disabili` | [Agenzia delle Entrate — Agevolazioni per le persone con disabilità](https://www.agenziaentrate.gov.it/portale/aree-tematiche/agevolazioni-disabili) | 1 | 5 | — | 2026-11-28 |
 | `ade-guida-disabilita` | [Guida Agenzia delle Entrate — Agevolazioni fiscali per le persone con disabilità](https://www.agenziaentrate.gov.it/portale/le-agevolazioni-fiscali-per-le-persone-con-disabilita) | 23 | 108 | 2026-02-04 | 2026-11-28 |
+| `l104-1992` | [L. 104/1992](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104) | 3 | 11 | — | 2026-11-28 |
+| `dlgs151-2001` | [D.Lgs. 151/2001](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151) | 1 | 6 | — | 2026-11-28 |
+| `l18-1980` | [L. 18/1980](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1980-02-11;18) | 1 | 1 | — | 2026-11-28 |
+| `l205-2017` | [L. 205/2017](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2017-12-27;205) | 1 | 1 | — | 2026-11-28 |
+| `inps-permessi-104` | [INPS — Permessi legge 104/1992](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) | 1 | 13 | 2026-10-21 | 2026-11-28 |
+| `inps-congedo-straordinario` | [INPS — Congedo straordinario](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) | 1 | 10 | 2026-10-21 | 2026-11-28 |
+| `inps-invalidita-domanda` | [INPS — Domanda di invalidità civile](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) | 1 | 10 | 2026-06-05 | 2026-11-28 |
+| `inps-certificato-medico` | [INPS — Certificato medico introduttivo](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html) | 1 | 4 | 2026-10-28 | 2026-11-28 |
+| `inps-accompagnamento` | [INPS — Indennità di accompagnamento](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) | 1 | 8 | 2026-07-20 | 2026-11-28 |
+| `inps-assegno-mensile` | [INPS — Assegno mensile di assistenza](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html) | 1 | 7 | 2026-11-02 | 2026-11-28 |
+| `inps-prestazione-universale` | [INPS — Prestazione Universale (Decreto Anziani)](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html) | 1 | 6 | 2026-06-08 | 2026-11-28 |
+| `inps-home-care-premium` | [INPS — Home Care Premium](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html) | 1 | 5 | 2026-04-21 | 2026-11-28 |
+| `inps-msg-628-2026` | [INPS — Messaggio n. 628 del 23/02/2026](https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf) | 4 | 5 | 2026-02-23 | 2026-11-28 |
 
 ## Agenzia delle Entrate — Agevolazioni per le persone con disabilità
 
@@ -1402,3 +1415,1286 @@ Ricerca ibrida: vettori calcolati con `nvidia/nemotron-3.5-embed-1b` (2048 dimen
 > - prestazioni di servizi dipendenti da contratti di appalto aventi ad oggetto la realizzazione delle opere per il superamento o l’eliminazione delle barriere architettoniche.
 > - ACQUISTO CANI GUIDA
 > La detrazione spetta una sola volta in un periodo di quattro anni, salvo i casi di perdita dell’animale. Può essere richiesta dal non vedente o dal familiare del quale egli è fiscalmente a carico ed utilizzata, a scelta del contribuente, in unica soluzione o in quattro quote annuali di pari importo.
+
+
+## L. 104/1992
+
+### `l104-1992-art3-1`
+
+**L. 104/1992, art. 3, commi 1-3 — Persona con disabilità avente diritto ai sostegni**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art3](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art3) · 1295 caratteri
+
+> (31) 32
+> 1. È persona con disabilità chi presenta durature compromissioni fisiche, mentali, intellettive o sensoriali che, in interazione con barriere di diversa natura, possono ostacolare la piena ed effettiva partecipazione nei diversi contesti di vita su base di uguaglianza con gli altri, accertate all'esito della valutazione di base. (31) 32
+> 2. La persona con disabilità ha diritto alle prestazioni stabilite in suo favore in relazione alla necessità di sostegno o di sostegno intensivo, correlata ai domini della Classificazione internazionale del funzionamento, della disabilità e della salute (ICF) dell'Organizzazione mondiale della sanità, individuata all'esito della valutazione di base, anche in relazione alla capacità complessiva individuale residua e alla efficacia delle terapie. La necessità di sostegno può essere di livello lieve o medio, mentre il sostegno intensivo è sempre di livello elevato o molto elevato. (31) 32
+> 3. Qualora la compromissione, singola o plurima, abbia ridotto l'autonomia personale, correlata all'età, in modo da rendere necessario un intervento assistenziale permanente, continuativo e globale nella sfera individuale o in quella di relazione, il sostegno è intensivo e determina priorità nei programmi e negli interventi dei servizi pubblici. (31) 32
+
+### `l104-1992-art3-2`
+
+**L. 104/1992, art. 3, comma 4 — Persona con disabilità avente diritto ai sostegni**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art3](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art3) · 1065 caratteri
+
+> 4. La presente legge si applica anche agli stranieri e agli apolidi, residenti, domiciliati o aventi stabile dimora nel territorio nazionale. Le relative prestazioni sono corrisposte nei limiti ed alle condizioni previste dalla vigente legislazione o da accordi internazionali. --------------- AGGIORNAMENTO (31) Il D.Lgs. 3 maggio 2024, n. 62, ha disposto (con l'art. 40, comma 2) che le presenti modifiche si applicano nei territori interessati dalla sperimentazione di cui all'articolo 33 del suddetto D.Lgs. a decorrere dal 1° gennaio 2025 e, sul restante territorio nazionale, a decorrere dal 1° gennaio 2026. --------------- AGGIORNAMENTO (32) Il D.Lgs. 3 maggio 2024, n. 62, come modificato dal D.L. 27 dicembre 2024, n. 202, convertito con modificazioni dalla L. 21 febbraio 2025, n. 15, ha disposto (con l'art. 40, comma 2) che le presenti modifiche si applicano nei territori interessati dalla sperimentazione di cui all'articolo 33 del suddetto D.Lgs. a decorrere dal 1° gennaio 2025 e, sul restante territorio nazionale, a decorrere dal 1° gennaio 2027.
+
+### `l104-1992-art4-1`
+
+**L. 104/1992, art. 4, commi 1-2 — Riconoscimento della condizione di disabilità attraverso la valutazione di base**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art4](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art4) · 942 caratteri
+
+> 1. Il riconoscimento della condizione di disabilità di cui all'articolo 3 è effettuato dall'INPS mediante le unità di valutazione di base.
+> 2. Le unità di valutazione di base di cui al comma 1 si compongono di due medici nominati dall'INPS, di un componente individuato ai sensi del comma 4 e di una sola figura professionale appartenente alle aree psicologiche e sociali. Le commissioni sono presiedute da un medico dell'INPS specializzato in medicina legale o in medicina del lavoro o in altre specializzazioni equipollenti o affini. Nel caso non sia disponibile un medico con le specializzazioni indicate al secondo periodo, l'INPS nomina, come presidente, un medico che abbia svolto attività per almeno un anno in organi di accertamento in materia assistenziale o previdenziale. PERIODO SOPPRESSO DAL D.LGS 3 MAGGIO 2024, N. 62, COME MODIFICATO DAL D.L. 19 FEBBRAIO 2026, N. 19, CONVERTITO CON MODIFICAZIONI DALLA L. 20 APRILE 2026, N. 50.
+
+### `l104-1992-art4-2`
+
+**L. 104/1992, art. 4, comma 3 — Riconoscimento della condizione di disabilità attraverso la valutazione di base**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art4](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art4) · 1104 caratteri
+
+> 3. Nel caso di minori, le unità di valutazione di base di cui al comma 2 si compongono di due medici nominati dall'INPS, del componente individuato ai sensi del comma 4 e di una sola figura professionale appartenente alle aree psicologiche e sociali. Le commissioni sono presiedute da un medico dell'INPS specializzato in medicina legale o in medicina del lavoro o in altre specializzazioni equipollenti o affini. Nel caso in cui non sia disponibile un medico con le specializzazioni indicate al secondo periodo, l'INPS nomina, come presidente, un medico che abbia svolto attività per almeno un anno in organi di accertamento in materia assistenziale o previdenziale. In ogni caso, almeno uno dei medici della commissione è in possesso di specializzazione in pediatria, in neuropsichiatria infantile, equipollenti o affini o di specializzazione nella disciplina attinente alla patologia che connota la condizione di salute della persona. Il medico di cui al quarto periodo può partecipare ai lavori dell'unità di valutazione di base anche attraverso partecipazione a distanza mediante video-collegamento.
+
+### `l104-1992-art4-3`
+
+**L. 104/1992, art. 4, commi 4-6 — Riconoscimento della condizione di disabilità attraverso la valutazione di base**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art4](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art4) · 963 caratteri
+
+> 4. Le unità di valutazione di base di cui ai commi 2 e 3 sono integrate con un professionista sanitario in rappresentanza, rispettivamente, dell'Associazione nazionale dei mutilati ed invalidi civili (ANMIC), dell'Unione italiana ciechi e degli ipovedenti (UICI), dell'Ente nazionale per la protezione e l'assistenza ai sordomuti (ENS) e dell'Associazione nazionale delle famiglie e delle persone con disabilità intellettiva e disturbi del neurosviluppo (ANFFAS), individuato in relazione alle specifiche condizioni di disabilità oggetto della valutazione.
+> 5. La valutazione di base è definita con la partecipazione di almeno tre componenti, al cui numero può concorrere anche il professionista sanitario di cui al comma 4, se presente. In caso di parità di voti, il voto del presidente di commissione vale doppio.
+> 6. Nel corso della valutazione di base, la persona interessata può farsi assistere dal proprio medico o psicologo di fiducia, senza diritto di voto.
+
+### `l104-1992-art4-4`
+
+**L. 104/1992, art. 4, comma 7 — Riconoscimento della condizione di disabilità attraverso la valutazione di base**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art4](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art4) · 3868 caratteri
+
+> 7. L'accertamento della condizione di non autosufficienza per le persone anziane ultrasettantenni è svolto ai sensi dell'articolo 27, del decreto legislativo 15 marzo 2024, n. 29. (31) (32) ------------- AGGIORNAMENTO (2) Il D.L. 27 agosto 1993, n. 324, convertito con modificazioni dalla L. 27 ottobre 1993, n. 423, ha disposto (con l'art. 2, comma 2) che "Qualora la commissione medica di cui all'articolo 4 della legge 5 febbraio 1992, n. 104, non si pronunci entro novanta giorni dalla presentazione della domanda, gli accertamenti sono effettuati, in via provvisoria, ai soli fini previsti dall'articolo 33 della stessa legge, da un medico specialista nella patologia denunciata, in servizio presso l'unità sanitaria locale da cui è assistito l'interessato". Ha inoltre disposto (con l'art. 2, comma 3-bis) che "La commissione medica di cui all'articolo 4 della legge 5 febbraio 1992, n. 104, deve pronunciarsi, in ordine agli accertamenti di propria competenza di cui al medesimo articolo 4, entro centottanta giorni dalla data di presentazione della domanda". ------------- AGGIORNAMENTO (16) Il D.L. 6 luglio 2011, n. 98, convertito con modificazioni dalla L. 15 luglio 2011, n. 111, ha disposto (con l'art. 19, comma 11) che "Le commissioni mediche di cui all'articolo 4 della legge 5 febbraio 1992, n. 104, nei casi di valutazione della diagnosi funzionale costitutiva del diritto all'assegnazione del docente di sostegno all'alunno disabile, sono integrate obbligatoriamente con un rappresentante dell'INPS, che partecipa a titolo gratuito". ------------- AGGIORNAMENTO (19) Il D.L. 27 agosto 1993, n. 324, convertito con modificazioni dalla L. 27 ottobre 1993, n. 423, come modificato dal D.L. 24 giugno 2014, n. 90, convertito con modificazioni dalla L. 11 agosto 2014, n. 114 ha disposto: - (con l'art. 2, comma 2) che "Qualora la commissione medica di cui all'articolo 4 della legge 5 febbraio 1992, n. 104, non si pronunci entro quarantacinque giorni dalla presentazione della domanda, gli accertamenti sono effettuati, in via provvisoria, ai soli fini previsti dagli articoli 21 e 33 della legge 5 febbraio 1992, n. 104 e dall'articolo 42 del decreto legislativo 26 marzo 2001, n. 151, da un medico specialista nella patologia denunciata ovvero da medici specialisti nelle patologie denunciate, in servizio presso l'unità sanitaria locale da cui è assistito l'interessato."; - (con l'art. 2, comma 3-bis) che "La commissione medica di cui all'articolo 4 della legge 5 febbraio 1992, n. 104, deve pronunciarsi, in ordine agli accertamenti di propria competenza di cui al medesimo articolo 4, entro novanta giorni dalla data di presentazione della domanda. ". --------------- AGGIORNAMENTO (22) Il D.Lgs. 13 aprile 2017, n. 66 ha disposto (con l'art. 19, comma 2) che la presente modifica ha effetto a decorrere dal 1 gennaio 2019. -------------- AGGIORNAMENTO (24) Il D.Lgs. 13 aprile 2017, n. 66, come modificato dalla L. 30 dicembre 2018, n. 145, ha disposto (con l'art. 19, comma 2) che la modifica di cui al comma 1-bis ha effetto a decorrere dal 1° settembre 2019. -------------- AGGIORNAMENTO (31) Il D.Lgs. 3 maggio 2024, n. 62, ha disposto (con l'art. 40, comma 2) che le presenti modifiche si applicano nei territori interessati dalla sperimentazione di cui all'articolo 33 del suddetto D.Lgs. a decorrere dal 1° gennaio 2025 e, sul restante territorio nazionale, a decorrere dal 1° gennaio 2026. -------------- AGGIORNAMENTO (32) Il D.Lgs. 3 maggio 2024, n. 62, come modificato dal D.L. 27 dicembre 2024, n. 202, convertito con modificazioni dalla L. 21 febbraio 2025, n. 15, ha disposto (con l'art. 40, comma 2) che la presente modifica si applica nei territori interessati dalla sperimentazione di cui all'articolo 33 del suddetto D.Lgs. a decorrere dal 1° gennaio 2025 e, sul restante territorio nazionale, a decorrere dal 1° gennaio 2027.
+
+### `l104-1992-art33-1`
+
+**L. 104/1992, art. 33, comma 2 — Agevolazioni**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33) · 475 caratteri
+
+> 2. La lavoratrice madre o, in alternativa, il lavoratore padre, anche adottivi, di minore con disabilità in situazione di gravità accertata ai sensi dell'articolo 4, comma 1, possono chiedere ai rispettivi datori di lavoro di usufruire, in alternativa al prolungamento fino a 3 anni del congedo parentale di cui all'articolo 33 del decreto legislativo 26 marzo 2001, n. 151, di due ore di permesso giornaliero retribuito fino al compimento del terzo anno di vita del bambino.
+
+### `l104-1992-art33-2`
+
+**L. 104/1992, art. 33, comma 3 — Agevolazioni**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33) · 1793 caratteri
+
+> 3. Il lavoratore dipendente, pubblico o privato, ha diritto a fruire di tre giorni di permesso mensile retribuito coperto da contribuzione figurativa, anche in maniera continuativa, per assistere una persona con disabilità in situazione di gravità, che non sia ricoverata a tempo pieno, rispetto alla quale il lavoratore sia coniuge, parte di un'unione civile ai sensi dell'articolo 1, comma 20, della legge 20 maggio 2016, n. 76, convivente di fatto ai sensi dell'articolo 1, comma 36, della medesima legge, parente o affine entro il secondo grado. In caso di mancanza o decesso dei genitori o del coniuge o della parte di un'unione civile o del convivente di fatto, ovvero qualora gli stessi siano affetti da patologie invalidanti o abbiano compiuto i sessantacinque anni di età, il diritto è riconosciuto a parenti o affini entro il terzo grado della persona con disabilità in situazione di gravità. Fermo restando il limite complessivo di tre giorni, per l'assistenza allo stesso individuo con disabilità in situazione di gravità, il diritto può essere riconosciuto, su richiesta, a più soggetti tra quelli sopra elencati, che possono fruirne in via alternativa tra loro. Il lavoratore ha diritto di prestare assistenza nei confronti di più persone con disabilità in situazione di gravità, a condizione che si tratti del coniuge o della parte di un'unione civile di cui all'articolo 1, comma 20, della legge 20 maggio 2016, n. 76, o del convivente di fatto ai sensi dell'articolo 1, comma 36, della medesima legge o di un parente o affine entro il primo grado o entro il secondo grado qualora i genitori o il coniuge della persona con disabilità in situazione di gravità abbiano compiuto i 65 anni di età oppure siano anch'essi affetti da patologie invalidanti o siano deceduti o mancanti.
+
+### `l104-1992-art33-3`
+
+**L. 104/1992, art. 33, commi 3-bis-6-bis — Agevolazioni**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33) · 1497 caratteri
+
+> 3-bis. Il lavoratore che usufruisce dei permessi di cui al comma 3 per assistere persona in situazione di handicap grave, residente in comune situato a distanza stradale superiore a 150 chilometri rispetto a quello di residenza del lavoratore, attesta con titolo di viaggio, o altra documentazione idonea, il raggiungimento del luogo di residenza dell'assistito.
+> 4. Ai permessi di cui ai commi 2 e 3, che si cumulano con quelli previsti agli articoli 32 e 47 del decreto legislativo 26 marzo 2001, n. 151, si applicano le disposizioni di cui agli articoli 43, 44 e 56 del citato decreto legislativo n. 151 del 2001.
+> 5. Il lavoratore di cui al comma 3 ha diritto a scegliere, ove possibile, la sede di lavoro più vicina al domicilio della persona da assistere e non può essere trasferito senza il suo consenso ad altra sede.
+> 6. La persona handicappata maggiorenne in situazione di gravità può usufruire alternativamente dei permessi di cui ai commi 2 e 3, ha diritto a scegliere, ove possibile, la sede di lavoro più vicina al proprio domicilio e non può essere trasferita in altra sede, senza il suo consenso.
+> 6-bis. I lavoratori che usufruiscono dei permessi di cui ai commi 2 e 3 del presente articolo hanno diritto di priorità nell'accesso al lavoro agile ai sensi dell'articolo 18, comma 3-bis, della legge 22 maggio 2017, n. 81 o ad altre forme di lavoro flessibile. Restano ferme le eventuali previsioni più favorevoli previste dalla contrattazione collettiva nel settore pubblico e privato.
+
+### `l104-1992-art33-4`
+
+**L. 104/1992, art. 33, comma 7 — Agevolazioni**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33) · 138 caratteri
+
+> 7. Le disposizioni di cui ai commi 1, 2, 3, 4 e 5 si applicano anche agli affidatari di persone handicappate in situazione di gravità.(11)
+
+### `l104-1992-art33-5`
+
+**L. 104/1992, art. 33, comma 7-bis — Agevolazioni**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;104~art33) · 4975 caratteri
+
+> 7-bis. Ferma restando la verifica dei presupposti per l'accertamento della responsabilità disciplinare, il lavoratore di cui al comma 3 decade dai diritti di cui al presente articolo, qualora il datore di lavoro o l'INPS accerti l'insussistenza o il venir meno delle condizioni richieste per la legittima fruizione dei medesimi diritti. Dall'attuazione delle disposizioni di cui al presente comma non devono derivare nuovi o maggiori oneri a carico della finanza pubblica. 7-ter. Il rifiuto, l'opposizione o l'ostacolo all'esercizio dei diritti di cui al presente articolo, ove rilevati nei due anni antecedenti alla richiesta della certificazione della parità di genere di cui all'articolo 46-bis del decreto legislativo 11 aprile 2006, n. 198, o di analoghe certificazioni previste dalle regioni e dalle province autonome nei rispettivi ordinamenti, impediscono al datore di lavoro il conseguimento delle stesse certificazioni --------------- AGGIORNAMENTO (2) Il D.L. 27 agosto 1993, n. 324, convertito con modificazioni dalla L. 27 ottobre 1993, n. 423 ha disposto (con l'art. 2, comma 3-ter) che "Al comma 3 dell'articolo 33 della legge 5 febbraio 1992, n. 104, le parole 'hanno diritto a tre giorni di permesso mensilè devono interpretarsi nel senso che il permesso mensile deve essere comunque retribuito". --------------- AGGIORNAMENTO (3) La L. 24 dicembre 1993, n. 537 ha disposto (con l'art. 3, comma 38) che "I tre giorni di permesso mensili di cui all'articolo 33, comma 3, della legge 5 febbraio 1992, n. 104, non sono computati al fine del raggiungimento del limite fissato dal terzo comma dell'articolo 37 del citato testo unico approvato con decreto del Presidente della Repubblica 10 gennaio 1957, n. 3, come sostituito dal comma 37 del presente articolo". --------------- AGGIORNAMENTO (11) La L. 8 marzo 2000, n. 53, ha disposto (con l'art. 20, comma 1) che "Le disposizioni dell'articolo 33 della legge 5 febbraio 1992, n. 104, come modificato dall'articolo 19 della presente legge, si applicano anche qualora l'altro genitore non ne abbia diritto nonchè ai genitori ed ai familiari lavoratori, con rapporto di lavoro pubblico o privato, che assistono con continuità e in via esclusiva un parente o un affine entro il terzo grado portatore di handicap, ancorchè non convivente." --------------- AGGIORNAMENTO (12a) Il D.P.R. 4 aprile 2008, n. 105, ha disposto (con l'art. 9, comma 4) che "Le assenze previste dall'articolo 33, comma 3, della legge 5 febbraio 1992, n. 104, e successive modifiche ed integrazioni, non sono computate ai fini del raggiungimento del limite fissato dai precedenti commi e non riducono le ferie." --------------- AGGIORNAMENTO 15 La L. 8 marzo 2000, n. 53, come modificata dalla L. 4 novembre 2010, n. 183, ha disposto (con l'art. 20, comma 1) che "Le disposizioni dell'articolo 33 della legge 5 febbraio 1992, n. 104, come modificato dall'articolo 19 della presente legge, si applicano anche qualora l'altro genitore non ne abbia diritto". --------------- AGGIORNAMENTO (21) La Corte Costituzionale, con sentenza 5 luglio - 23 settembre 2016, n. 213 (in G.U. 1ª s.s. 28/09/2016 n. 39) ha dichiarato l'illegittimità costituzionale "dell'art. 33, comma 3, della legge 5 febbraio 1992, n. 104 (Legge-quadro per l'assistenza, l'integrazione sociale e i diritti delle persone handicappate), come modificato dall'art. 24, comma 1, lettera a), della legge 4 novembre 2010, n. 183 (Deleghe al Governo in materia di lavori usuranti, di riorganizzazione di enti, di congedi, aspettative e permessi, di ammortizzatori sociali, di servizi per l'impiego, di incentivi all'occupazione, di apprendistato, di occupazione femminile, nonchè misure contro il lavoro sommerso e disposizioni in tema di lavoro pubblico e di controversie di lavoro) nella parte in cui non include il convivente - nei sensi di cui in motivazione - tra i soggetti legittimati a fruire del permesso mensile retribuito per l'assistenza alla persona con handicap in situazione di gravità, in alternativa al coniuge, parente o affine entro il secondo grado." --------------- AGGIORNAMENTO (26) Il D.L. 17 marzo 2020, n. 18 ha disposto (con l'art. 24, comma 1) che "Il numero di giorni di permesso retribuito coperto da contribuzione figurativa di cui all'articolo 33, comma 3, della legge 5 febbraio 1992, n. 104, è incrementato di ulteriori complessive dodici giornate usufruibili nei mesi di marzo e aprile 2020". --------------- AGGIORNAMENTO (27) Il D.L. 17 marzo 2020, n. 18, convertito con modificazioni dalla L. 24 aprile 2020, n. 27, come modificato dal D.L. 19 maggio 2020, n. 34, ha disposto (con l'art. 24, comma 1) che "Il numero di giorni di permesso retribuito coperto da contribuzione figurativa di cui all'articolo 33, comma 3, della legge 5 febbraio 1992, n. 104, è incrementato di ulteriori complessive dodici giornate usufruibili nei mesi di marzo e aprile 2020 e di ulteriori complessive dodici giornate usufruibili nei mesi di maggio e giugno 2020".
+
+
+## D.Lgs. 151/2001
+
+### `dlgs151-2001-art42-1`
+
+**D.Lgs. 151/2001, art. 42, commi 1-4 — Riposi e permessi per i figli con handicap grave (legge 8 marzo 2000, n. 53, articoli 4, comma 4-bis, e 20)**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42) · 869 caratteri
+
+> 1. Fino al compimento del terzo anno di vita del bambino con handicap in situazione di gravità e in alternativa al prolungamento del periodo di congedo parentale, si applica l'articolo 33, comma 2, della legge 5 febbraio 1992, n. 104, relativo alle due ore di riposo giornaliero retribuito.
+> 2. Il diritto a fruire dei permessi di cui all'articolo 33, comma 3, della legge 5 febbraio 1992, n. 104, e successive modificazioni, è riconosciuto, in alternativa alle misure di cui al comma 1, ad entrambi i genitori, anche adottivi, del bambino con handicap in situazione di gravità, che possono fruirne alternativamente, anche in maniera continuativa nell'ambito del mese.
+> 4. I riposi e i permessi, ai sensi dell'articolo 33, comma 4 della legge 5 febbraio 1992, n. 104, possono essere cumulati con il congedo parentale ordinario e con il congedo per la malattia del figlio.
+
+### `dlgs151-2001-art42-2`
+
+**D.Lgs. 151/2001, art. 42, comma 5 — Riposi e permessi per i figli con handicap grave (legge 8 marzo 2000, n. 53, articoli 4, comma 4-bis, e 20)**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42) · 1463 caratteri
+
+> 5. Il coniuge convivente di soggetto con disabilità in situazione di gravità, accertata ai sensi dell'articolo 4, comma 1, della legge 5 febbraio 1992, n. 104, ha diritto a fruire del congedo di cui all'articolo 4, comma 2, della legge 8 marzo 2000, n. 53, entro trenta giorni dalla richiesta. Al coniuge convivente sono equiparati, ai fini della presente disposizione, la parte di un'unione civile di cui all'articolo 1, comma 20, della legge 20 maggio 2016, n. 76, e il convivente di fatto di cui all'articolo 1, comma 36, della medesima legge. In caso di mancanza, decesso o in presenza di patologie invalidanti del coniuge convivente o della parte di un'unione civile o del convivente di fatto, hanno diritto a fruire del congedo il padre o la madre anche adottivi; in caso di decesso, mancanza o in presenza di patologie invalidanti del padre e della madre, anche adottivi, ha diritto a fruire del congedo uno dei figli conviventi; in caso di mancanza, decesso o in presenza di patologie invalidanti dei figli conviventi, ha diritto a fruire del congedo uno dei fratelli o delle sorelle conviventi; in caso di mancanza, decesso o in presenza di patologie invalidanti di uno dei fratelli o delle sorelle conviventi, ha diritto a fruire del congedo il parente o l'affine entro il terzo grado convivente. Il diritto al congedo di cui al presente comma spetta anche nel caso in cui la convivenza sia stata instaurata successivamente alla richiesta di congedo. 53
+
+### `dlgs151-2001-art42-3`
+
+**D.Lgs. 151/2001, art. 42, comma 5-bis — Riposi e permessi per i figli con handicap grave (legge 8 marzo 2000, n. 53, articoli 4, comma 4-bis, e 20)**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42) · 906 caratteri
+
+> 5-bis. Il congedo fruito ai sensi del comma 5 non può superare la durata complessiva di due anni per ciascuna persona portatrice di handicap e nell'arco della vita lavorativa. Il congedo è accordato a condizione che la persona da assistere non sia ricoverata a tempo pieno, salvo che, in tal caso, sia richiesta dai sanitari la presenza del soggetto che presta assistenza. Il congedo ed i permessi di cui articolo 33, comma 3, della legge n. 104 del 1992 non possono essere riconosciuti a più di un lavoratore per l'assistenza alla stessa persona. Per l'assistenza allo stesso figlio con handicap in situazione di gravità, i diritti sono riconosciuti ad entrambi i genitori, anche adottivi, che possono fruirne alternativamente, ma negli stessi giorni l'altro genitore non può fruire dei benefici di cui all'articolo 33, commi 2 e 3 della legge 5 febbraio 1992, n. 104, e 33, comma 1, del presente decreto.
+
+### `dlgs151-2001-art42-4`
+
+**D.Lgs. 151/2001, art. 42, comma 5-ter — Riposi e permessi per i figli con handicap grave (legge 8 marzo 2000, n. 53, articoli 4, comma 4-bis, e 20)**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42) · 1241 caratteri
+
+> 5-ter. Durante il periodo di congedo, il richiedente ha diritto a percepire un'indennità corrispondente all'ultima retribuzione, con riferimento alle voci fisse e continuative del trattamento, e il periodo medesimo è coperto da contribuzione figurativa; l'indennità e la contribuzione figurativa spettano fino a un importo complessivo massimo di euro 43.579,06 annui per il congedo di durata annuale. Detto importo è rivalutato annualmente, a decorrere dall'anno 2011, sulla base della variazione dell'indice Istat dei prezzi al consumo per le famiglie di operai e impiegati. L'indennità è corrisposta dal datore di lavoro secondo le modalità previste per la corresponsione dei trattamenti economici di maternità. I datori di lavoro privati, nella denuncia contributiva, detraggono l'importo dell'indennità dall'ammontare dei contributi previdenziali dovuti all'ente previdenziale competente. Per i dipendenti dei predetti datori di lavoro privati, compresi quelli per i quali non è prevista l'assicurazione per le prestazioni di maternità, l'indennità di cui al presente comma è corrisposta con le modalità di cui all'articolo 1 del decreto-legge 30 dicembre 1979, n. 663, convertito, con modificazioni, dalla legge 29 febbraio 1980, n. 33.
+
+### `dlgs151-2001-art42-5`
+
+**D.Lgs. 151/2001, art. 42, commi 5-quater-5-quinquies — Riposi e permessi per i figli con handicap grave (legge 8 marzo 2000, n. 53, articoli 4, comma 4-bis, e 20)**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42) · 673 caratteri
+
+> 5-quater. I soggetti che usufruiscono dei congedi di cui al comma 5 per un periodo continuativo non superiore a sei mesi hanno diritto ad usufruire di permessi non retribuiti in misura pari al numero dei giorni di congedo ordinario che avrebbero maturato nello stesso arco di tempo lavorativo, senza riconoscimento del diritto a contribuzione figurativa.
+> 5-quinquies. Il periodo di cui al comma 5 non rileva ai fini della maturazione delle ferie, della tredicesima mensilità e del trattamento di fine rapporto. Per quanto non espressamente previsto dai commi 5, 5-bis, 5-ter e 5-quater si applicano le disposizioni dell'articolo 4, comma 2, della legge 8 marzo 2000, n. 53.
+
+### `dlgs151-2001-art42-6`
+
+**D.Lgs. 151/2001, art. 42, comma 6 — Riposi e permessi per i figli con handicap grave (legge 8 marzo 2000, n. 53, articoli 4, comma 4-bis, e 20)**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art42) · 5125 caratteri
+
+> 6. I riposi, i permessi e i congedi di cui al presente articolo spettano anche qualora l'altro genitore non ne abbia diritto. ------------- AGGIORNAMENTO (8) La Corte Costituzionale con sentenza 8 - 16 giugno 2005, n. 233 (in G.U. 1ª s.s. 22/6/2005, n. 25) ha dichiarato "l'illegittimità costituzionale dell'art. 42, comma 5, del decreto legislativo 26 marzo 2001, n. 151 (Testo unico delle disposizioni legislative in materia di tutela e sostegno della maternità e paternità, a norma dell'art. 15 della legge 8 marzo 2000, n. 53), nella parte in cui non prevede il diritto di uno dei fratelli o delle sorelle conviventi con soggetto con handicap in situazione di gravità a fruire del congedo ivi indicato, nell'ipotesi in cui i genitori siano impossibilitati a provvedere all'assistenza del figlio handicappato perchè totalmente inabili". ------------- AGGIORNAMENTO (11) La Corte costituzionale con sentenza 18 aprile - 8 maggio 2007, n. 158 (in G.U. 1ª s.s. 16/5/2007, n. 19) ha dichiarato "l'illegittimità costituzionale dell'art. 42, comma 5, del decreto legislativo 26 marzo 2001, n. 151 (Testo unico delle disposizioni legislative in materia di tutela e sostegno della maternità e della paternità, a norma dell'art. 15 della legge 8 marzo 2000, n. 53), nella parte in cui non prevede, in via prioritaria rispetto agli altri congiunti indicati dalla norma, anche per il coniuge convivente con "soggetto con handicap in situazione di gravita", il diritto a fruire del congedo ivi indicato". ------------- AGGIORNAMENTO (15) La Corte costituzionale con sentenza 26 - 30 gennaio 2009, n. 19 (in G.U. 1ª s.s. 4/2/2009, n. 5) ha dichiarato "l'illegittimità costituzionale dell'art. 42, comma 5, del decreto legislativo 26 marzo 2001, n. 151 (Testo unico delle disposizioni legislative in materia di tutela e sostegno della maternità e paternità, a norma dell'art. 15 della legge 8 marzo 2000, n. 53), nella parte in cui non include nel novero dei soggetti legittimati a fruire del congedo ivi previsto il figlio convivente, in assenza di altri soggetti idonei a prendersi cura della persona in situazione di disabilità grave". ------------- AGGIORNAMENTO (29) La Corte Costituzionale, con sentenza 3 - 18 luglio 2013, n. 203 (in G.U. 1ª s.s. 24/7/2013, n. 30), ha dichiarato "l'illegittimità costituzionale dell'art. 42, comma 5, del decreto legislativo 26 marzo 2001, n. 151 (Testo unico delle disposizioni legislative in materia di tutela e sostegno della maternità e paternità, a norma dell'art. 15 della legge 8 marzo 2000, n. 53), nella parte in cui non include nel novero dei soggetti legittimati a fruire del congedo ivi previsto, e alle condizioni ivi stabilite, il parente o l'affine entro il terzo grado convivente, in caso di mancanza, decesso o in presenza di patologie invalidanti degli altri soggetti individuati dalla disposizione impugnata, idonei a prendersi cura della persona in situazione di disabilità grave". ------------- AGGIORNAMENTO (41) La Corte Costituzionale, con sentenza 7 novembre - 7 dicembre 2018, n. 232 (in G.U. 1ª s.s. 12/12/2018, n. 49), ha dichiarato "l'illegittimità costituzionale dell'art. 42, comma 5, del decreto legislativo 26 marzo 2001, n. 151 (Testo unico delle disposizioni legislative in materia di tutela e sostegno della maternità e della paternità, a norma dell'articolo 15 della legge 8 marzo 2000, n. 53), nella parte in cui non include nel novero dei soggetti legittimati a fruire del congedo ivi previsto, e alle condizioni stabilite dalla legge, il figlio che, al momento della presentazione della richiesta del congedo, ancora non conviva con il genitore in situazione di disabilità grave, ma che tale convivenza successivamente instauri, in caso di mancanza, decesso o in presenza di patologie invalidanti del coniuge convivente, del padre e della madre, anche adottivi, dei figli conviventi, dei fratelli e delle sorelle conviventi, dei parenti o affini entro il terzo grado conviventi, legittimati a richiedere il beneficio in via prioritaria secondo l'ordine determinato dalla legge". ------------- AGGIORNAMENTO (53) La Corte Costituzionale, con sentenza 4 novembre - 23 dicembre 2025, n. 197 (in G.U. 1ª s.s. 24/12/2025, n. 52) ha dichiarato "l'illegittimità costituzionale dell'art. 42, comma 5, del decreto legislativo 26 marzo 2001, n. 151 (Testo unico delle disposizioni legislative in materia di tutela e sostegno della maternità e della paternità, a norma dell'articolo 15 della legge 8 marzo 2000, n. 53), nel testo antecedente alla modifica normativa introdotta con l'art. 2, comma 1, lettera n), del decreto legislativo 30 giugno 2022, n. 105, recante «Attuazione della direttiva (UE) 2019/1158 del Parlamento europeo e del Consiglio, del 20 giugno 2019, relativa all'equilibrio tra attività professionale e vita familiare per i genitori e i prestatori di assistenza e che abroga la direttiva 2010/18/UE del Consiglio», nella parte in cui non include il convivente di fatto tra i soggetti legittimati a fruire del congedo straordinario per l'assistenza alla persona con necessità di sostegno intensivo, in posizione equiparata al coniuge convivente".
+
+
+## L. 18/1980
+
+### `l18-1980-art1`
+
+**L. 18/1980, art. 1**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1980-02-11;18~art1](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1980-02-11;18~art1) · 2618 caratteri
+
+> Ai mutilati ed invalidi civili totalmente inabili per affezioni fisiche o psichiche di cui agli articoli 2 e 12 della legge 30 marzo 1971, n. 118, nei cui confronti le apposite commissioni sanitarie, previste dall'articolo 7 e seguenti della legge citata, abbiano accertato che si trovano nella impossibilità di deambulare senza l'aiuto permanente di un accompagnatore o, non essendo in grado di compiere gli atti quotidiani della vita, abbisognano di un'assistenza continua, e concessa un'indennità di accompagnamento, non reversibile, al solo titolo della minorazione, a totale carico dello Stato, dell'importo di lire 120.000 mensili a partire dal 1 gennaio 1980, elevate a lire 180.000 mensili dal 1 gennaio 1981 e a lire 232.000 mensili con decorrenza 1° gennaio 1982. Dal 1° gennaio 1983 l'indennità di accompagnamento sarà equiparata a quella goduta dai grandi invalidi di guerra ai sensi della tabella E, lettera a-bis, n. 1, del decreto del Presidente, della Repubblica 23 dicembre 1978, n. 915. La medesima indennità e concessa agli invalidi civili minori di diciotto anni che si trovano nelle condizioni sopra indicate. Sono esclusi dalle indennità di cui ai precedenti commi gli invalidi civili gravi ricoverati gratuitamente in istituto. (1) 2
+> --------------- AGGIORNAMENTO (1) La L. 26 luglio 1984, n.392 ha disposto (con l'art. 1) che il presente articolo "deve intendersi nel senso che la equiparazione, a partire dal 1 gennaio 1983, della indennità di accompagnamento istituita in favore degli invalidi civili totalmente inabili, non deambulanti o non autosufficienti a quella goduta dai grandi invalidi di guerra comporta la estensione, con la stessa decorrenza, della nuova misura di detta indennità e delle relative modalità di adeguamento automatico di cui agli articoli 1 e 6 e alla tabella E, lettera A-bis, del decreto del Presidente della Repubblica 30 dicembre 1981, n. 834, recante il definitivo riordinamento delle pensioni di guerra." --------------- AGGIORNAMENTO (2) La Corte Costituzionale, con sentenza 14 - 22 giugno 1989, n. 346 ha dichiarato l'illegittimità costituzionale "del combinato disposto degli artt. 1, primo comma, della legge 11 febbraio 1980, n. 18 (Indennità di accompagnamento agli invalidi civili totalmente inabili) e 2, quarto comma, della legge 30 marzo 1971, n. 118 (Conversione in legge del decreto-legge 30 gennaio 1971, n. 5 e nuove norme in favore di mutilati ed invalidi civili) nella parte in cui esclude che ad integrare lo stato di totale inabilità con diritto all'indennità di accompagnamento possa concorrere, con altre minorazioni, la cecità parziale."
+
+
+## L. 205/2017
+
+### `l205-2017-art1`
+
+**L. 205/2017, art. 1, commi 255-256**  
+[https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2017-12-27;205~art1](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2017-12-27;205~art1) · 1010 caratteri
+
+> 255. Si definisce caregiver familiare la persona che assiste e si prende cura del coniuge, dell'altra parte dell'unione civile tra persone dello stesso sesso o del convivente di fatto ai sensi della legge 20 maggio 2016, n. 76, di un familiare o di un affine entro il secondo grado, ovvero, nei soli casi indicati dall'articolo 33, comma 3, della legge 5 febbraio 1992, n. 104, di un familiare entro il terzo grado che, a causa di malattia, infermità o disabilità, anche croniche o degenerative, non sia autosufficiente e in grado di prendersi cura di sè, sia riconosciuto invalido in quanto bisognoso di assistenza globale e continua di lunga durata ai sensi dell'articolo 3, comma 3, della legge 5 febbraio 1992, n. 104, o sia titolare di indennità di accompagnamento ai sensi della legge 11 febbraio 1980, n. 18.
+> 256. Al fine dell'attuazione delle disposizioni di cui al comma 254, il Ministro dell'economia e delle finanze è autorizzato ad apportare con propri decreti le occorrenti variazioni di bilancio.
+
+
+## INPS — Permessi legge 104/1992
+
+### `inps-permessi-104-cos-e`
+
+**INPS — Permessi legge 104/1992, Cos'è**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 152 caratteri · aggiornato il 2026-10-21
+
+> Sono permessi retribuiti fruiti dai lavoratori con disabilità o dai lavoratori che assistono familiari con disabilità (art. 3, comma 3, legge 104/1992).
+
+### `inps-permessi-104-a-chi-e-rivolto`
+
+**INPS — Permessi legge 104/1992, A chi è rivolto**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1273 caratteri · aggiornato il 2026-10-21
+
+> I permessi retribuiti (art. 3, c. 3, l. 104/92) spettano ai lavoratori dipendenti che siano:
+> - persone con disabilità;
+> - genitori, anche adottivi o affidatari, di figli con disabilità;
+> - coniugi, parti di un'unione civile, conviventi di fatto (art, 1, c. 36 e c. 37, l. 76/2016), di una persona con disabilità;
+> - parenti o affini fino al terzo grado di una persona con disabilità.
+> La competenza INPS per la concessione dei permessi riguarda esclusivamente i lavoratori dipendenti del settore privato e non i soggetti titolari di un rapporto di lavoro alle dipendenze di amministrazioni pubbliche. I dipendenti pubblici devono presentare domanda esclusivamente al proprio datore di lavoro su cui ricade il relativo onere economico.
+> I parenti e gli affini di terzo grado possono fruire dei permessi solo se i genitori o il coniuge/ la parte dell'unione civile / il convivente di fatto della persona con disabilità si trovano in una delle seguenti condizioni:
+> - hanno compiuto 65 anni;
+> - hanno una patologia invalidante;
+> - sono deceduti;
+> - sono mancanti.
+> I permessi non spettano, invece, a:
+> - lavoratori a domicilio;
+> - addetti ai servizi domestici e familiari;
+> - lavoratori agricoli a tempo determinato occupati a giornata;
+> - lavoratori autonomi;
+> - lavoratori parasubordinati.
+
+### `inps-permessi-104-come-funziona-1`
+
+**INPS — Permessi legge 104/1992, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1401 caratteri · aggiornato il 2026-10-21
+
+> I lavoratori con disabilità grave possono scegliere una delle seguenti opzioni:
+> - due ore di permesso retribuito al giorno se lavorano almeno sei ore;
+> - un’ora di permesso retribuito al giorno se lavorano meno di sei ore;
+> - tre giorni di permesso retribuito al mese, utilizzabili anche frazionandoli in ore.
+> I genitori, anche adottivi o affidatari, di figli minori di tre anni possono scegliere una delle seguenti opzioni:
+> - tre giorni di permesso retribuito al mese, utilizzabili anche a ore;
+> - prolungamento del congedo parentale;
+> - due ore di permesso al giorno se lavorano almeno sei ore, oppure un’ora al giorno se lavorano meno di sei ore.
+> I genitori biologici di figli tra i 3 e i 14 anni e i genitori adottivi o affidatari nei primi 14 anni dall'ingresso del minore in famiglia possono scegliere:
+> - tre giorni di permesso retribuito al mese, utilizzabili anche a ore;
+> - prolungamento del congedo parentale.
+> I genitori biologici di figli con più di 14 anni e i genitori adottivi o affidatari oltre i 14 anni dall'ingresso del minore in famiglia hanno diritto a tre giorni di permesso retribuito al mese, utilizzabili anche frazionandoli in ore.
+> Il coniuge, la parte dell'unione civile, il convivente di fatto (art. 1, c. 36 e 37, l. 76/2016), i parenti e gli affini della persona con disabilità hanno diritto a tre giorni di permesso retribuito al mese, utilizzabili anche frazionandoli in ore.
+
+### `inps-permessi-104-come-funziona-2`
+
+**INPS — Permessi legge 104/1992, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1377 caratteri · aggiornato il 2026-10-21
+
+> Fermo restando il limite complessivo di tre giorni di permesso mensili per l’assistenza allo stesso individuo con disabilità, il diritto può essere riconosciuto, su richiesta, a più soggetti tra quelli aventi diritto, che possono fruirne in via alternativa tra loro.
+> Il lavoratore che utilizza i permessi per assistere una persona con disabilità (art. 3, c. 3, l. 104/92), residente in un comune distante più di 150 km dalla propria residenza, deve dimostrare di aver raggiunto il luogo dell'assistito.
+> La prova può essere fornita al datore di lavoro con:
+> - titolo di viaggio;
+> - oppure altra documentazione idonea.
+> Il prolungamento del congedo parentale può essere utilizzato al termine del periodo teoricamente fruibile di congedo parentale ordinario, anche se questo non è stato usato per intero.
+> Per i genitori biologici, la somma tra congedo parentale ordinario e prolungamento non può superare tre anni complessivi entro i 14 anni di età del figlio.
+> Per i genitori adottivi o affidatari, il limite di tre anni vale nei primi 14 anni dall'ingresso del minore in famiglia e comunque non oltre il compimento della maggiore età.
+> DECORRENZA E DURATA
+> La domanda è valida dal giorno della presentazione e deve contenere le dichiarazioni richieste. Ogni variazione delle informazioni dichiarate deve essere comunicata entro 30 giorni.
+> QUANTO SPETTA
+> L'indennità deve corrispondere:
+
+### `inps-permessi-104-come-funziona-3`
+
+**INPS — Permessi legge 104/1992, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1368 caratteri · aggiornato il 2026-10-21
+
+> - per i permessi fruiti a giorni, alla retribuzione giornaliera che sarebbe stata percepita in busta paga dal lavoratore (con riferimento alle voci fisse e continuative e comprensiva del rateo di tredicesima e/o quattordicesima) in caso di effettiva prestazione dell’attività lavorativa;
+> - per i permessi fruiti a ore, alla retribuzione oraria che sarebbe stata percepita in busta paga dal lavoratore (con riferimento alle voci fisse e continuative e comprensiva del rateo di tredicesima e/o quattordicesima) in caso di effettiva prestazione dell’attività lavorativa;
+> - per il prolungamento del congedo parentale, al 30% dell’ultima retribuzione percepita dal richiedente, con riferimento alle voci fisse e continuative.
+> Durante il periodo di permesso spetta anche l'Assegno per il Nucleo Familiare.
+> La quota della tredicesima e delle eventuali altre mensilità aggiuntive è già compresa nell'indennità pagata dall'INPS.
+> Il pagamento dell’indennità avviene nelle seguenti modalità:
+> - per la generalità dei lavoratori dipendenti l’indennità viene anticipata dal datore di lavoro con la possibilità di conguaglio con i contributi dovuti all’INPS;
+> - per gli operai agricoli a tempo determinato e a tempo indeterminato e per i lavoratori dello spettacolo saltuari o a tempo determinato, l’indennità viene pagata direttamente dall’INPS a seguito di domanda dell'interessato.
+
+### `inps-permessi-104-come-funziona-4`
+
+**INPS — Permessi legge 104/1992, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1331 caratteri · aggiornato il 2026-10-21
+
+> In caso di part-time verticale o misto pari o inferiore al 50% dell'orario di lavoro limitato ad alcuni giorni del mese (ad orario pieno o ad orario ridotto), il numero dei giorni di permesso deve essere ridimensionato proporzionalmente e arrotondato all’unità inferiore o superiore.
+> Con part-time verticale o misto superiore al 50%, vengono riconosciuti interamente i tre giorni di permesso mensile.
+> Il riproporzionamento si effettua anche nel caso di riduzione dell’attività lavorativa coincidente con il periodo di integrazione salariale (CIG/FIS).
+> I permessi non possono essere richiesti durante le pause contrattuali.
+> Per i lavoratori agricoli a tempo determinato, i tre giorni di permesso spettano solo ai lavoratori stagionali occupati per almeno un mese e con attività distribuita su:
+> - sei giorni alla settimana;
+> - oppure cinque giorni in caso di settimana corta.
+> Non spettano per le frazioni di mese in cui il lavoro viene svolto solo per alcuni giorni del mese.
+> Il giorno di permesso fruito in corrispondenza dell’intero turno di lavoro, compreso in qualsiasi intervallo orario, va considerato pari a un solo giorno di permesso. Lo stesso vale per il lavoro notturno che, sebbene si svolga a cavallo di due giorni solari, è pur sempre una prestazione relativa a un unico turno di lavoro.
+> ASSISTENZA E CUMULO DEI PERMESSI
+
+### `inps-permessi-104-come-funziona-5`
+
+**INPS — Permessi legge 104/1992, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 850 caratteri · aggiornato il 2026-10-21
+
+> Un lavoratore con disabilità che usa i permessi per sé può essere assistito da un altro lavoratore che utilizza a sua volta i permessi. I due permessi possono anche non essere usati negli stessi giorni.
+> Lo stesso lavoratore con disabilità può utilizzare permessi anche per assistere altri familiari con disabilità.
+> È possibile cumulare i permessi per assistere più persone con disabilità.
+> Questo è ammesso se le persone assistite sono:
+> - il coniuge;
+> - la parte dell'unione civile;
+> - il convivente di fatto (art. 1, c. 36 e 37, l. 76/2016);
+> - parenti o affini entro il primo grado.
+> Il cumulo è possibile anche per parenti o affini entro il secondo grado quando i genitori, il coniuge, la parte dell'unione civile o il convivente della persona con disabilità grave hanno almeno 65 anni o hanno una patologia invalidante o sono deceduti oppure mancanti.
+
+### `inps-permessi-104-domanda-1`
+
+**INPS — Permessi legge 104/1992, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1450 caratteri · aggiornato il 2026-10-21
+
+> REQUISITI
+> Per ottenere i permessi è necessario:
+> - essere lavoratori dipendenti, anche part-time;
+> - essere assicurati presso l'INPS per le prestazioni economiche di maternità;
+> - essere una persona con disabilità (art. 3, c. 3, l. 5 febbraio 1992, n. 104) oppure assistere una persona con disabilità (art. 3, c. 3, l. 5 febbraio 1992, n. 104).
+> La condizione di disabilità (art. 3, c. 3, l. 5 febbraio 1992, n. 104) deve essere accertata dalla Commissione medica integrata ASL/INPS.
+> La persona assistita non deve essere ricoverata a tempo pieno in una struttura pubblica o privata che fornisce assistenza sanitaria continuativa.
+> Fanno eccezione i seguenti casi:
+> - necessità di accompagnare la persona con disabilità a visite o terapie esterne alla struttura certificate;
+> - stato vegetativo persistente o con prognosi infausta a breve termine della persona con disabilità;
+> - i medici della struttura richiedono la presenza della persona che presta assistenza.
+> Il riconoscimento della disabilità (art. 3, c. 3, l. 104/92) produce effetti dalla data di decorrenza riportata nel certificato. Se indicato nel verbale, gli effetti possono decorrere dalla data di presentazione della domanda.
+> Se la certificazione di disabilità grave non viene rilasciata entro 45 giorni dalla domanda, l'interessato può presentare una certificazione provvisoria.
+> La certificazione provvisoria deve essere rilasciata da un medico specialista ASL e deve indicare:
+> - la diagnosi;
+
+### `inps-permessi-104-domanda-2`
+
+**INPS — Permessi legge 104/1992, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1236 caratteri · aggiornato il 2026-10-21
+
+> - le difficoltà sociali, lavorative e relazionali causate dalla patologia.
+> Il medico si assume la responsabilità di quanto certificato.
+> La certificazione provvisoria rilasciata dalla Commissione medica integrata può essere utilizzata anche prima dei 45 giorni dalla domanda e resta valida fino alla conclusione dell'accertamento definitivo.
+> In caso di patologie oncologiche, la certificazione provvisoria può essere utilizzata già dopo 15 giorni dalla presentazione della domanda alla Commissione medica integrata.
+> Se il provvedimento definitivo non conferma la disabilità grave, l'INPS recupererà gli importi percepiti per i permessi.
+> La certificazione provvisoria resta valida fino alla decisione definitiva.
+> Nel caso di verbali con revisione, i lavoratori che già usufruiscono dei benefici e che sono stati autorizzati quando il verbale era ancora valido possono continuare a utilizzare le prestazioni fino alla conclusione della revisione sanitaria con le seguenti particolarità.
+> I lavoratori con indennità anticipata dal datore di lavoro possono continuare a usufruire di:
+> - tre giorni di permesso mensile, sia per sé stessi sia per assistere un familiare con disabilità grave;
+> - ore di riposo giornaliere utilizzate per sé stessi.
+
+### `inps-permessi-104-domanda-3`
+
+**INPS — Permessi legge 104/1992, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1440 caratteri · aggiornato il 2026-10-21
+
+> Tenendo presente che, se nella domanda presentata durante la validità del verbale è stata indicata come scadenza l'ultima data di validità del verbale, oppure non è stata indicata alcuna scadenza, i benefici possono continuare senza presentare una nuova domanda fino alla conclusione della revisione.
+> Se invece nella domanda è stata indicata una data di scadenza precedente a quella riportata sul verbale, è necessario presentare una nuova domanda per continuare a usufruire dei benefici durante il periodo di revisione.
+> Possono inoltre continuare a usufruire di:
+> - prolungamento del congedo parentale;
+> - permessi orari retribuiti per l'assistenza a figli con disabilità grave solo presentando una nuova domanda.
+> I lavoratori con indennità pagata direttamente dall'INPS, per continuare a usufruire delle prestazioni nel periodo compreso tra la scadenza del verbale e la conclusione della revisione, devono presentare una nuova domanda.
+> La nuova domanda è necessaria, quindi, per:
+> - tre giorni di permesso mensile per sé stessi;
+> - tre giorni di permesso mensile per assistere un familiare con disabilità grave;
+> - permessi orari giornalieri per sé stessi;
+> - permessi orari giornalieri per assistere figli con disabilità grave;
+> - prolungamento del congedo parentale.
+> Resta l'obbligo di comunicare tempestivamente all'INPS e al datore di lavoro ogni variazione delle informazioni dichiarate nella domanda (circolare INPS 8 luglio 2016, n. 127).
+
+### `inps-permessi-104-domanda-4`
+
+**INPS — Permessi legge 104/1992, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1498 caratteri · aggiornato il 2026-10-21
+
+> Il lavoratore che non aveva presentato la domanda amministrativa quando il verbale era ancora valido e che quindi non era stato autorizzato alle prestazioni può presentare la richiesta tra la data di scadenza del verbale e la conclusione della revisione sanitaria (messaggio 13 gennaio 2021, n. 93).
+> Se sono presenti tutti gli altri requisiti previsti dalla legge, la domanda viene accolta in via provvisoria fino alla conclusione della revisione.
+> Se la revisione conferma la disabilità grave, il beneficio decorre dalla data di presentazione della domanda.
+> Se la revisione non conferma la disabilità grave, l'INPS recupererà le somme già erogate.
+> COME FARE DOMANDA
+> La domanda per i permessi retribuiti deve essere presentata online all'INPS tramite il servizio dedicato.
+> In alternativa, è possibile presentarla:
+> - tramite il Contact Center Multicanale al numero 803 164 (gratuito da rete fissa) oppure 06 164 164 da rete mobile;
+> - tramite patronati o altri intermediari autorizzati che utilizzano i servizi telematici dell'INPS.
+> Il lavoratore agricolo a tempo determinato deve presentare la domanda all'INPS e, per ogni mese richiesto, deve inviare anche il modulo: "Dichiarazione del datore di lavoro per la domanda di permessi richiesti da operai/e agricoli/e in condizione di disabilità o per assistenza a familiari in condizioni di disabilità".
+> In caso di adozione nazionale o internazionale, occorre indicare:
+> - la data di ingresso del minore in famiglia;
+> - la data di adozione o affidamento;
+
+### `inps-permessi-104-domanda-5`
+
+**INPS — Permessi legge 104/1992, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 1001 caratteri · aggiornato il 2026-10-21
+
+> - la data di ingresso in Italia;
+> - la data del provvedimento;
+> - il tribunale competente;
+> - il numero del provvedimento.
+> Il lavoratore deve comunicare tempestivamente all'INPS e al datore di lavoro ogni variazione delle informazioni dichiarate nella domanda.
+> È, inoltre, disponibile online la funzione "Rinuncia", che consente di rinunciare in tutto o in parte al periodo richiesto nella domanda originaria.
+> È possibile modificare le informazioni dichiarate nella domanda utilizzando la funzione "Variazione dati domanda", nel rispetto delle condizioni previste dalla legge.
+> Le richieste di rinuncia e di variazione possono essere presentate online solo per le domande che risultano ancora in corso di utilizzo nel mese in cui viene inviata la richiesta.
+> Se la domanda viene respinta, il lavoratore può presentare ricorso al Comitato Provinciale della sede INPS competente in base alla propria residenza.
+> Il ricorso al Comitato Provinciale non impedisce comunque di rivolgersi all'autorità giudiziaria.
+
+### `inps-permessi-104-tempi-di-lavorazione-del-provvedimento`
+
+**INPS — Permessi legge 104/1992, Tempi di lavorazione del provvedimento**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html) · 370 caratteri · aggiornato il 2026-10-21
+
+> Il termine ordinario per l’emanazione dei provvedimenti è stabilito dalla legge n. 241/1990 in 30 giorni. In alcuni casi la legge può fissare termini diversi.
+> Nella tabella sono riportati i termini superiori ai trenta giorni, stabiliti dall’Istituto con Regolamento.
+> La tabella, oltre ai termini per l’emanazione del provvedimento, indica anche il relativo responsabile.
+
+
+## INPS — Congedo straordinario
+
+### `inps-congedo-straordinario-cos-e`
+
+**INPS — Congedo straordinario, Cos'è**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 501 caratteri · aggiornato il 2026-10-21
+
+> È un periodo di assenza dal lavoro retribuita, riconosciuto ai lavoratori dipendenti che assistono familiari con disabilità (art. 3, c. 3, l. 104/1992).
+> La competenza INPS per la concessione dei congedi riguarda esclusivamente i lavoratori dipendenti del settore privato e non i soggetti titolari di un rapporto di lavoro alle dipendenze di amministrazioni pubbliche. I dipendenti pubblici devono presentare domanda esclusivamente al proprio datore di lavoro su cui ricade il relativo onere economico.
+
+### `inps-congedo-straordinario-a-chi-e-rivolto`
+
+**INPS — Congedo straordinario, A chi è rivolto**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 935 caratteri · aggiornato il 2026-10-21
+
+> È rivolto ai lavoratori dipendenti, secondo il seguente ordine di priorità. Ogni familiare subentra solo se tutti i precedenti mancano, sono deceduti o sono affetti da patologie invalidanti (art. 3, comma 3, legge 104/92):
+> - il coniuge convivente, la parte dell'unione civile convivente o il convivente di fatto della persona con disabilità;
+> - il padre o la madre, anche adottivi o affidatari della persona con disabilità;
+> - un figlio convivente della persona con disabilità;
+> - un fratello o una sorella convivente della persona con disabilità;
+> - un parente o affine entro il terzo grado convivente della persona con disabilità.
+> La convivenza con il familiare con disabilità grave deve iniziare entro l'inizio del periodo di congedo e continuare per tutta la sua durata.
+> Il congedo straordinario non spetta ai lavoratori:
+> - addetti ai servizi domestici e familiari;
+> - a domicilio;
+> - agricoli giornalieri;
+> - autonomi;
+> - parasubordinati.
+
+### `inps-congedo-straordinario-come-funziona-1`
+
+**INPS — Congedo straordinario, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 1106 caratteri · aggiornato il 2026-10-21
+
+> DECORRENZA E DURATA
+> Il congedo decorre dalla data di presentazione della domanda.
+> La durata massima è di due anni nell'arco dell'intera vita lavorativa. Il limite è complessivo: chi assiste più familiari con disabilità grave può chiedere il congedo per ciascuno di loro, ma il totale non può superare i due anni.
+> Il congedo non può essere riconosciuto a più di un lavoratore per l'assistenza alla stessa persona con disabilità (art. 3, comma 3, legge 104/92). È invece possibile autorizzare sia la fruizione del suddetto congedo che la fruizione dei permessi a più lavoratori per l’assistenza allo stesso soggetto con disabilità grave, alternativamente e purché non negli stessi giorni (art. 33 legge 104/1992).
+> Il beneficio non è riconoscibile per i periodi in cui non è prevista attività lavorativa come, per esempio, un part-time verticale con periodi non retribuiti.
+> Il congedo si può utilizzare in modo continuativo o frazionato, anche a giorni.
+> Affinché non siano conteggiati i giorni festivi, i sabati e le domeniche è necessaria l'effettiva ripresa del lavoro tra un periodo e l'altro di fruizione.
+
+### `inps-congedo-straordinario-come-funziona-2`
+
+**INPS — Congedo straordinario, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 1417 caratteri · aggiornato il 2026-10-21
+
+> L'effettiva ripresa del lavoro non è rinvenibile né nel caso di domanda di fruizione del congedo dal lunedì al venerdì (in caso di settimana corta) senza ripresa del lavoro il lunedì della settimana successiva a quella di fruizione del congedo, né nel caso di fruizione di ferie. Non si conteggiano le giornate di ferie, la malattia, le festività e i sabati che cadono tra il periodo di congedo straordinario e la ripresa del lavoro.
+> Se il congedo è frazionato in giorni, per il calcolo del periodo massimo l'anno si considera di 365 giorni.
+> QUANTO SPETTA
+> Al lavoratore spetta un'indennità pari all'ultima retribuzione ricevuta nel mese precedente il congedo, calcolata sulla base delle voci fisse e continuative, entro un limite massimo di reddito rivalutato ogni anno.
+> L'indennità comprende il rateo della tredicesima e delle altre mensilità aggiuntive, le gratifiche, le indennità e i premi. Sono esclusi gli emolumenti variabili della retribuzione (messaggio INPS 4 gennaio 2024, n. 30).
+> Se il congedo è richiesto durante la sospensione parziale dell'attività con Cassa Integrazione Guadagni (CIG a orario ridotto), l'indennità è calcolata sull'ultima retribuzione al netto del trattamento integrativo. La stessa regola vale per i contratti di solidarietà con riduzione dell'orario.
+> Il periodo di congedo è coperto da contribuzione figurativa, valida per il diritto alla pensione e per il calcolo del suo importo.
+
+### `inps-congedo-straordinario-come-funziona-3`
+
+**INPS — Congedo straordinario, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 1306 caratteri · aggiornato il 2026-10-21
+
+> I periodi di congedo non contano per la maturazione di ferie, tredicesima e trattamento di fine rapporto, ma sono validi per l'anzianità assicurativa.
+> L'indennità e la contribuzione figurativa spettano fino a un importo complessivo massimo, rivalutato ogni anno in base alle variazioni ISTAT. Per i congedi fruiti a settimane intere o a giornate, la retribuzione figurativa non può superare l'importo massimo settimanale o giornaliero.
+> Valori massimi dell'indennità economica e della retribuzione figurativa accreditabile
+> Anno Importo complessivo annuo Indennità: annuo Indennità: giornaliero Retribuzione figurativa: annuo Retribuzione figurativa: settimanale Retribuzione figurativa: giornaliero
+> 2024 56.585,73 42.546,00 116,24 42.546,00 818,19 116,24
+> 2025 57.038,42 42.886,00 117,50 42.886,00 824,73 117,50
+> 2026 57.836,96 43.486,00 119,14 43.486,00 836,27 119,14
+> PAGAMENTO DELL’INDENNITÀ
+> Il datore di lavoro anticipa l'indennità e la recupera a conguaglio con i contributi dovuti all'INPS.
+> L'INPS paga l'indennità direttamente a:
+> - operai agricoli a tempo determinato e indeterminato;
+> - lavoratori dello spettacolo saltuari o con contratto a tempo determinato.
+> Se vengono meno i requisiti sanitari e amministrativi previsti dalla legge, l'indennità non spetta più e l'INPS recupera le somme già erogate.
+
+### `inps-congedo-straordinario-domanda-1`
+
+**INPS — Congedo straordinario, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 1491 caratteri · aggiornato il 2026-10-21
+
+> REQUISITI
+> Il congedo straordinario spetta se:
+> - il beneficiario è un lavoratore dipendente (anche part-time);
+> - la persona da assistere è in situazione di disabilità (art. 3, comma 3, legge 104/92) riconosciuta dalla commissione medica integrata ASL/INPS;
+> - la persona da assistere non è ricoverata a tempo pieno, cioè per 24 ore, in strutture ospedaliere o simili, pubbliche o private, che assicurano assistenza sanitaria continuativa, salvo le eccezioni previste dalla legge.
+> Il congedo spetta anche durante il ricovero a tempo pieno nei seguenti casi (circolare INPS 3 dicembre 2010, n. 155; circolare INPS 6 marzo 2012, n. 32):
+> - interruzione del ricovero per visite e terapie certificate;
+> - ricovero di una persona in stato vegetativo persistente o con prognosi infausta a breve termine;
+> - ricovero di una persona con disabilità (art. 3, comma 3, legge 104/92) per la quale i sanitari della struttura richiedono la presenza di chi presta assistenza.
+> Il riconoscimento della disabilità (art. 3, comma 3, legge 104/92) produce effetto dalla data di rilascio dell'attestato, salvo che l'attestato indichi una validità decorrente dalla data della domanda.
+> In caso di mancato rilascio della certificazione di disabilità (art. 3, comma 3, legge 104/92) entro 45 giorni dalla presentazione della domanda, l'interessato può presentare un certificato rilasciato da un medico della ASL specialista nella patologia denunciata. Questa certificazione avrà efficacia fino all'accertamento definitivo.
+
+### `inps-congedo-straordinario-domanda-2`
+
+**INPS — Congedo straordinario, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 1466 caratteri · aggiornato il 2026-10-21
+
+> La certificazione provvisoria di disabilità (art. 3, comma 3, legge 104/92) deve anche specificare:
+> - diagnosi;
+> - difficoltà socio-lavorative, relazionali e situazionali che la patologia determina.
+> Il medico si assume la responsabilità di quanto attestato.
+> La certificazione provvisoria rilasciata dalla Commissione medica integrata, invece, può essere presa in considerazione anche prima dei 45 giorni dalla domanda di riconoscimento di disabilità (art. 3, comma 3, legge 104/92) e ha validità fino alla emissione del provvedimento definitivo.
+> In caso di patologie oncologiche, la certificazione provvisoria è valida dopo 15 giorni dalla domanda alla commissione medica integrata.
+> Se il provvedimento definitivo non accerta la disabilità (art. 3, comma 3, legge 104/92), l'INPS recupera le somme già erogate.
+> È possibile fruire del congedo anche tra la scadenza del verbale rivedibile e la conclusione della revisione sanitaria con queste modalità:
+> - i lavoratori che hanno già fruito del beneficio, avendo presentato domanda quando il verbale era in corso di validità, possono fruire di ulteriori periodi di congedo fino alla conclusione della revisione presentando una nuova domanda (circolare INPS 8 luglio 2016, n. 127). Nel caso in cui la visita di revisione si concluda con un verbale di mancata conferma dello stato di disabilità grave, saranno recuperate le prestazioni eventualmente erogate dal giorno successivo alla data di definizione del nuovo verbale;
+
+### `inps-congedo-straordinario-domanda-3`
+
+**INPS — Congedo straordinario, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 1451 caratteri · aggiornato il 2026-10-21
+
+> - i lavoratori che non abbiano mai fruito del beneficio quando il verbale era in corso di validità, possono fruire di periodi di congedo tra la data di scadenza del verbale stesso e fino alla conclusione della revisione, presentando una domanda che è accolta provvisoriamente in attesa della conclusione della revisione (messaggio INPS 13 gennaio 2021, n. 93). Se la visita di revisione si conclude con un verbale di mancata conferma dello stato di disabilità grave, saranno recuperate tutte le prestazioni eventualmente erogate.
+> COME FARE DOMANDA
+> La domanda si presenta online attraverso il servizio dedicato.
+> In alternativa, si può fare la domanda tramite:
+> - Contact Center Multicanale al numero 803 164 (gratuito da rete fissa) oppure 06 164 164 da rete mobile;
+> - enti di patronato e intermediari dell’Istituto, attraverso i servizi telematici offerti dagli stessi.
+> In caso di adozione nazionale o internazionale, nella domanda vanno indicati:
+> - la data di ingresso in famiglia;
+> - la data di adozione o affidamento;
+> - la data di ingresso in Italia;
+> - la data del provvedimento;
+> - il tribunale competente;
+> - il numero del provvedimento.
+> Ogni variazione delle situazioni dichiarate nella domanda va comunicata tempestivamente all'INPS e al datore di lavoro. Per le domande in corso di fruizione nel mese in cui si verifica la variazione/rinuncia, con il servizio online è possibile:
+> - comunicare le variazioni con la funzione variazione dati domanda;
+
+### `inps-congedo-straordinario-domanda-4`
+
+**INPS — Congedo straordinario, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 333 caratteri · aggiornato il 2026-10-21
+
+> - rinunciare, in tutto o in parte, al periodo richiesto, con la funzione rinuncia.
+> Contro i provvedimenti di rigetto è possibile presentare ricorso al comitato provinciale della struttura territoriale INPS competente per la residenza del lavoratore. Il ricorso al comitato provinciale non impedisce di ricorrere alle vie giudiziarie.
+
+### `inps-congedo-straordinario-tempi-di-lavorazione-del-provvedimento`
+
+**INPS — Congedo straordinario, Tempi di lavorazione del provvedimento**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50097.indennit-per-congedi-straordinari-assistenza-familiari-disabili-.html) · 370 caratteri · aggiornato il 2026-10-21
+
+> Il termine ordinario per l’emanazione dei provvedimenti è stabilito dalla legge n. 241/1990 in 30 giorni. In alcuni casi la legge può fissare termini diversi.
+> Nella tabella sono riportati i termini superiori ai trenta giorni, stabiliti dall’Istituto con Regolamento.
+> La tabella, oltre ai termini per l’emanazione del provvedimento, indica anche il relativo responsabile.
+
+
+## INPS — Domanda di invalidità civile
+
+### `inps-invalidita-domanda-cos-e`
+
+**INPS — Domanda di invalidità civile, Cos'è**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 153 caratteri · aggiornato il 2026-06-05
+
+> L’accertamento sanitario mira a verificare i requisiti richiesti per il riconoscimento di:
+> - invalidità civile;
+> - cecità civile;
+> - sordità;
+> - disabilità.
+
+### `inps-invalidita-domanda-a-chi-e-rivolto`
+
+**INPS — Domanda di invalidità civile, A chi è rivolto**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 364 caratteri · aggiornato il 2026-06-05
+
+> Possono presentare la domanda:
+> - i cittadini italiani con residenza in Italia;
+> - i cittadini stranieri comunitari legalmente soggiornanti in Italia e iscritti all’anagrafe del comune di residenza;
+> - i cittadini stranieri extracomunitari legalmente soggiornanti in Italia con permesso di soggiorno di almeno un anno (articolo 41 del Testo Unico per l’immigrazione).
+
+### `inps-invalidita-domanda-come-funziona-1`
+
+**INPS — Domanda di invalidità civile, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 1467 caratteri · aggiornato il 2026-06-05
+
+> Per avviare il processo di accertamento dello stato di invalidità civile, cecità civile, sordità e disabilità, è necessario:
+> - recarsi da un medico certificatore;
+> - chiedere il rilascio del certificato medico introduttivo.
+> Il certificato deve indicare:
+> - i dati anagrafici;
+> - il codice fiscale;
+> - l'esatta natura delle patologie invalidanti e la relativa diagnosi.
+> Il medico certificatore attraverso il servizio dedicato:
+> - compila il certificato online e lo inoltra all'INPS;
+> - stampa una ricevuta, completa del numero univoco del certificato della procedura attivata.
+> La ricevuta viene consegnata dal medico all'interessato insieme a una copia del certificato medico originale, da esibire all'atto della visita medica.
+> Per la presentazione della domanda d'invalidità civile, il certificato medico introduttivo ha una validità di 90 giorni.
+> Dal 1° gennaio 2025, secondo quanto stabilito dal decreto legislativo 3 maggio 2024, n. 62, i soggetti domiciliati o residenti in una delle seguenti nove province:
+> - Catanzaro;
+> - Frosinone;
+> - Salerno;
+> - Brescia;
+> - Firenze;
+> - Forlì-Cesena;
+> - Perugia;
+> - Sassari;
+> - Trieste.
+> A partire dal 30 settembre 2025, anche nelle 11 province di:
+> - Alessandria;
+> - Lecce;
+> - Genova;
+> - Isernia;
+> - Macerata;
+> - Matera;
+> - Palermo;
+> - Teramo;
+> - Vicenza;
+> - Trento;
+> - Aosta.
+> Dal 1° marzo 2026 la sperimentazione della riforma è stata estesa a ulteriori 40 province:
+> - Chieti;
+> - Potenza;
+> - Cosenza, Crotone, Reggio Calabria, Vibo Valentia;
+> - Caserta;
+
+### `inps-invalidita-domanda-come-funziona-2`
+
+**INPS — Domanda di invalidità civile, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 1426 caratteri · aggiornato il 2026-06-05
+
+> - Bologna, Rimini, Piacenza, Ravenna;
+> - Pordenone, Udine;
+> - Roma;
+> - La Spezia, Savona;
+> - Bergamo, Como, Milano, Mantova, Pavia, Sondrio;
+> - Ancona, Ascoli Piceno;
+> - Campobasso;
+> - Asti, Cuneo, Torino;
+> - Brindisi;
+> - Cagliari;
+> - Caltanissetta, Catania, Messina;
+> - Arezzo, Massa Carrara;
+> - Bolzano/Bozen;
+> - Terni;
+> - Treviso, Venezia, Verona.
+> Per l’accertamento della propria condizione di disabilità, devono recarsi presso un medico certificatore, il quale provvede alla compilazione e all’invio telematico all’INPS del certificato medico introduttivo. A ciò fa seguito l’accertamento sanitario, senza necessità dell’invio di una domanda amministrativa da parte del cittadino.
+> Per tutti i residenti al di fuori delle province sperimentali e per i soggetti ultrasettantenni non autosufficienti la procedura previgente rimane invariata fino al 31 dicembre 2026.
+> L'accertamento sanitario viene eseguito da una Commissione medico-legale:
+> - presso le Aziende Sanitarie Locali, integrate con un medico INPS;
+> - presso i Centri medico-legali dell'INPS, nelle regioni che hanno sottoscritto il protocollo per l'affidamento dell'accertamento sanitario all'INPS (cd. Convenzioni CIC).
+> In caso di non trasportabilità:
+> - il medico certificatore (anche diverso da quello che ha certificato l'invalidità) compila e invia online il certificato medico di richiesta di visita domiciliare, almeno cinque giorni prima della data di visita già fissata;
+
+### `inps-invalidita-domanda-come-funziona-3`
+
+**INPS — Domanda di invalidità civile, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 1365 caratteri · aggiornato il 2026-06-05
+
+> - il presidente della Commissione medica, entro cinque giorni dalla richiesta, comunica al cittadino data e ora della visita domiciliare o una nuova data di invito a visita ambulatoriale.
+> In caso di impedimento, l'interessato viene convocato una seconda volta, se non si presenta alla visita. Ogni ulteriore assenza sarà considerata rinuncia e farà decadere la domanda.
+> Alla visita l'interessato può farsi assistere da un medico di sua fiducia.
+> Al momento della visita, il cittadino deve consegnare alla Commissione:
+> - copia di un valido documento di riconoscimento;
+> - la documentazione sanitaria in proprio possesso.
+> La Commissione compila in formato elettronico il verbale di visita e lo invia all'interessato in duplice copia:
+> - una con tutti i dati sanitari, anche sensibili;
+> - l'altra con il solo giudizio finale.
+> Per le revisioni sanitarie (articolo 25, comma 6-bis, legge 114/2014) la convocazione a visita spetta all'INPS.
+> In caso di minorazioni suscettibili di modificazioni nel tempo, nel verbale sarà indicata anche la data entro la quale sottoporsi ad una nuova visita di revisione.
+> In caso di percentuale di invalidità riconosciuta superiore al 74%, il richiedente potrebbe avere diritto ad una prestazione economica, se in possesso anche dei requisiti amministrativi di legge.
+> La legge prevede:
+> - prestazioni economiche (pensioni, assegni, indennità);
+
+### `inps-invalidita-domanda-come-funziona-4`
+
+**INPS — Domanda di invalidità civile, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 151 caratteri · aggiornato il 2026-06-05
+
+> - alcuni benefici di natura non economica (agevolazioni fiscali, assistenza sanitaria, permessi ex lege 104/1992, collocamento obbligatorio al lavoro).
+
+### `inps-invalidita-domanda-domanda-1`
+
+**INPS — Domanda di invalidità civile, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 1453 caratteri · aggiornato il 2026-06-05
+
+> Dopo aver ottenuto il certificato medico introduttivo, la domanda può essere presentata:
+> - direttamente online sul sito dell’INPS;
+> - tramite il patronato o un’associazione di categoria dei disabili (ANMIC, ENS, UIC, ANFASS).
+> In caso di minore, vanno utilizzate le sue credenziali e non quelle del genitore o tutore.
+> Non è possibile presentare una nuova domanda per la stessa prestazione (con l’eccezione delle domande di aggravamento – legge 80/2006):
+> - prima della fine della procedura in corso;
+> - prima dell’intervento di una sentenza passata in giudicato, in caso di ricorso giudiziario.
+> Dopo l’accesso al servizio online con le proprie credenziali, è possibile inviare all’INPS la documentazione sanitaria aggiornata (articolo 29-ter, legge 120/2020).
+> Il servizio di “Allegazione documentazione sanitaria invalidità civile” può essere utilizzato:
+> - dai soggetti con verbale sanitario indicante una data di revisione;
+> - da chi ha presentato una domanda di prima istanza o aggravamento, residente nei territori dove l’INPS effettua l’accertamento sanitario in convenzione con le Regioni.
+> Per il funzionamento del servizio, è possibile consultare il tutorial (pdf 2,61MB).
+> È previsto che il servizio venga esteso su tutto il territorio e ad altre tipologie di utenti.
+> In caso di revisione, l’interessato riceve a casa la lettera di invito a trasmettere online la documentazione sanitaria, utile per una definizione agli atti del giudizio medico-legale.
+
+### `inps-invalidita-domanda-domanda-2`
+
+**INPS — Domanda di invalidità civile, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 1412 caratteri · aggiornato il 2026-06-05
+
+> Ricevuta la documentazione idonea, la Commissione medica emette un nuovo verbale.
+> In caso contrario convoca l’interessato a visita di revisione a mezzo raccomandata A/R.
+> Se la Commissione medica ritiene le minorazioni suscettibili di modificazioni nel tempo:
+> - il verbale indicherà la data entro la quale sottoporsi ad una nuova visita di revisione;
+> - la nuova visita di revisione sarà effettuata direttamente da un Centro medico-legale dell’INPS;
+> - il precedente verbale resta valido a tutti gli effetti di legge fino alla conclusione dell’accertamento sanitario di revisione.
+> Qualora l’accertamento sia finalizzato al conseguimento dei benefici di cui alla legge 68/1999 (collocamento mirato), dopo l’eventuale cessazione dell’attività lavorativa, l’interessato conserva lo status di disabilità riconosciuto, salvi gli effetti della revisione ovvero della verifica sanitaria disposti ai sensi della normativa vigente.
+> Il decreto ministeriale 2 agosto 2007 (Ministero dell’Economia e delle Finanze e Ministero della Salute):
+> - individua le patologie e le menomazioni escluse dagli accertamenti di controllo;
+> - indica la documentazione sanitaria idonea da richiedere agli interessati o alle Commissioni mediche (se non acquisita agli atti).
+> Al momento della domanda, viene chiesto di anticipare le informazioni socio-economiche necessarie per la concessione e l’erogazione delle prestazioni di invalidità civile.
+
+### `inps-invalidita-domanda-domanda-3`
+
+**INPS — Domanda di invalidità civile, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 564 caratteri · aggiornato il 2026-06-05
+
+> Diversamente, per province in sperimentazione, i dati socio-economici possono essere comunicati all’INPS solo dopo la trasmissione del certificato medico introduttivo da parte del medico certificatore. L’invio dovrà essere fatto dal cittadino, in autonomia o con l’assistenza di patronati e associazioni di categoria.
+> Per approfondire si possono consultare le seguenti schede:
+> - Riforma della disabilità;
+> - Pensione ai ciechi civili assoluti;
+> - Pensione ai ciechi civili parziali (“ventesimisti”);
+> - Pensione ai sordi;
+> - Pensione di inabilità agli invalidi civili.
+
+### `inps-invalidita-domanda-tempi-di-lavorazione-del-provvedimento`
+
+**INPS — Domanda di invalidità civile, Tempi di lavorazione del provvedimento**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.domanda-invalidita-civile-e-accertamento-sanitario-50004.accertamento-sanitario.html) · 942 caratteri · aggiornato il 2026-06-05
+
+> Una volta acquisito il requisito sanitario e verificati quelli amministrativi, sarà possibile disporre immediatamente il pagamento della prestazione e ridurre così notevolmente i tempi di attesa.
+> Nei territori dove l’INPS effettua l’accertamento sanitario in convenzione con le Regioni, il termine entro il quale si deve concludere il procedimento è di 120 giorni, ai sensi dell’articolo 7, legge 11 agosto 1973, n. 533, a partire dalla data di presentazione della domanda, completa di tutti i dati obbligatori.
+> Diversamente, nei territori dove non è attivo il convenzionamento con le Regioni, il termine entro il quale si deve concludere il procedimento è di 45 giorni, ai sensi del “Regolamento per la definizione dei termini di conclusione dei procedimenti amministrativi” adottato dall’INPS con deliberazione n. 111 del 21 dicembre 2020, a partire dalla data di ricezione, da parte dell'Istituto, del verbale sanitario trasmesso dall’ASL.
+
+
+## INPS — Certificato medico introduttivo
+
+### `inps-certificato-medico-cos-e-1`
+
+**INPS — Certificato medico introduttivo, Cos’è**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html) · 1342 caratteri · aggiornato il 2026-10-28
+
+> Il servizio consente la compilazione del certificato medico introduttivo per l’accertamento della condizione di disabilità, in fase sperimentale dal 1° gennaio 2025 al 31 dicembre 2026, dei soggetti residenti/domiciliati in nove province del territorio nazionale, secondo quanto stabilito dal decreto legislativo 3 maggio 2024, n. 62:
+> - Brescia;
+> - Catanzaro;
+> - Firenze;
+> - Forlì-Cesena;
+> - Frosinone;
+> - Perugia;
+> - Salerno;
+> - Sassari;
+> - Trieste.
+> E, dal 30 settembre 2025, anche per i residenti/domiciliati nelle ulteriori 11 province:
+> - Alessandria;
+> - Aosta;
+> - Genova;
+> - Isernia;
+> - Lecce;
+> - Macerata;
+> - Matera;
+> - Palermo;
+> - Teramo;
+> - Trento;
+> - Vicenza.
+> Infine, dal 1° marzo 2026, anche per i residenti/domiciliati nelle seguenti 40 province:
+> - Arezzo;
+> - Ascoli Piceno;
+> - Asti;
+> - Bergamo;
+> - Bologna;
+> - Bolzano;
+> - Brindisi;
+> - Cagliari;
+> - Caltanissetta;
+> - Campobasso;
+> - Caserta;
+> - Catania;
+> - Chieti;
+> - Como;
+> - Cosenza;
+> - Crotone;
+> - Cuneo;
+> - La Spezia;
+> - Mantova;
+> - Massa Carrara;
+> - Messina;
+> - Milano;
+> - Pavia;
+> - Piacenza;
+> - Pordenone;
+> - Potenza;
+> - Ravenna;
+> - Reggio Calabria;
+> - Rimini;
+> - Roma;
+> - Savona;
+> - Sondrio;
+> - Terni;
+> - Torino;
+> - Treviso;
+> - Udine;
+> - Venezia;
+> - Verona;
+> - Vibo Valentia.
+> La fase sperimentale della riforma avrà termine il 31 dicembre 2026, con conseguente entrata in vigore su tutto il territorio nazionale dal 1° gennaio 2027.
+
+### `inps-certificato-medico-cos-e-2`
+
+**INPS — Certificato medico introduttivo, Cos’è**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html) · 248 caratteri · aggiornato il 2026-10-28
+
+> L’accertamento sanitario dell’invalidità civile, cecità, sordità, legge 104/1992, legge 68/1999, per il resto del territorio nazionale, avrà luogo secondo la normativa vigente fino al 31 dicembre 2026 (ante riforma del decreto legislativo 62/2024).
+
+### `inps-certificato-medico-a-chi-e-rivolto`
+
+**INPS — Certificato medico introduttivo, A chi è rivolto**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html) · 514 caratteri · aggiornato il 2026-10-28
+
+> La compilazione del certificato medico introduttivo è consentita a:
+> - medici di medicina generale;
+> - pediatri di libera scelta;
+> - specialisti ambulatoriali del Servizio Sanitario Nazionale (SSN);
+> - medici in quiescenza iscritti all’albo;
+> - liberi professionisti;
+> - medici in servizio presso strutture private accreditate;
+> - medici in servizio presso le Aziende Sanitarie Locali (ASL), le aziende ospedaliere, gli istituti di ricovero e cura a carattere scientifico, i centri di diagnosi e cura delle malattie rare.
+
+### `inps-certificato-medico-come-funziona`
+
+**INPS — Certificato medico introduttivo, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.certificato-medico-introduttivo---invalidit--civile.html) · 589 caratteri · aggiornato il 2026-10-28
+
+> Inserendo la residenza/domicilio del soggetto richiedente, il servizio automatico di instradamento indirizza il medico:
+> - alla vecchia procedura di compilazione del certificato medico introduttivo che richiederà, per l’avvio del procedimento di accertamento, anche l’invio della domanda amministrativa;
+> - alla nuova procedura di compilazione del certificato introduttivo, che dà avvio direttamente al procedimento per l’accertamento della disabilità, senza ulteriori adempimenti a carico del soggetto.
+> Utilizza il servizio Certificato medico introduttivo - Invalidità civile
+> Documenti
+> Apri
+
+
+## INPS — Indennità di accompagnamento
+
+### `inps-accompagnamento-in-sintesi`
+
+**INPS — Indennità di accompagnamento, In sintesi**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) · 444 caratteri · aggiornato il 2026-07-20
+
+> L’indennità di accompagnamento è una prestazione economica, erogata a domanda, a favore dei soggetti mutilati o invalidi totali per i quali è stata accertata l’impossibilità di deambulare senza l’aiuto di un accompagnatore oppure l’incapacità di compiere gli atti quotidiani della vita.
+> Spetta a tutti i cittadini in possesso dei requisiti sanitari residenti in forma stabile in Italia, indipendentemente dal reddito personale annuo e dall’età.
+
+### `inps-accompagnamento-decorrenza-e-durata`
+
+**INPS — Indennità di accompagnamento, Decorrenza e durata**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) · 433 caratteri · aggiornato il 2026-07-20
+
+> L'indennità viene corrisposta per 12 mensilità a decorrere dal primo giorno del mese successivo alla presentazione della domanda o, eccezionalmente, dalla data indicata dalle commissioni sanitarie nel verbale di riconoscimento dell’invalidità civile. Il pagamento dell’indennità viene sospeso in caso di ricovero a totale carico dello Stato per un periodo superiore a 29 giorni.
+> Per il 2026 l’importo dell’indennità è di 551,53 euro.
+
+### `inps-accompagnamento-incompatibilita`
+
+**INPS — Indennità di accompagnamento, Incompatibilità**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) · 687 caratteri · aggiornato il 2026-07-20
+
+> L’indennità di accompagnamento è incompatibile con analoghe prestazioni concesse per invalidità contratte per causa di guerra, di lavoro o di servizio. È data facoltà al cittadino di esercitare il diritto di opzione per il trattamento più favorevole.
+> L’indennità di accompagnamento è compatibile con lo svolgimento di attività lavorativa, dipendente o autonoma, e con la titolarità di una patente speciale.
+> L’indennità di accompagnamento è inoltre compatibile e cumulabile con l’indennità di comunicazione e l’indennità di accompagnamento per cieco assoluto purché siano state concesse per distinte minorazioni, ognuna relativa a differenti status di invalidità (soggetti pluriminorati).
+
+### `inps-accompagnamento-i-requisiti-per-richiedere-la-prestazion`
+
+**INPS — Indennità di accompagnamento, I requisiti per richiedere la prestazione**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) · 645 caratteri · aggiornato il 2026-07-20
+
+> L’indennità è riconosciuta a chi è in possesso dei seguenti requisiti:
+> - riconoscimento dell’inabilità totale e permanente (100%);
+> - riconoscimento dell'impossibilità a deambulare autonomamente senza l'aiuto permanente di un accompagnatore;
+> - riconoscimento dell’impossibilità a compiere autonomamente gli atti quotidiani della vita senza un’assistenza continua;
+> - cittadinanza italiana;
+> - per i cittadini stranieri comunitari: iscrizione all’anagrafe del comune di residenza;
+> - per i cittadini stranieri extracomunitari: permesso di soggiorno di almeno un anno (art. 41 TU immigrazione);
+> - residenza stabile e abituale sul territorio nazionale.
+
+### `inps-accompagnamento-domanda-1`
+
+**INPS — Indennità di accompagnamento, Domanda**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) · 1388 caratteri · aggiornato il 2026-07-20
+
+> Per ottenere la prestazione è necessario anzitutto che la minorazione sia stata riconosciuta nel verbale rilasciato dall’apposita commissione medico legale al termine dell’accertamento sanitario.
+> Per l’accertamento della propria condizione di disabilità, i soggetti di seguito indicati devono recarsi presso un medico certificatore, che provvede alla compilazione e all’invio telematico all’INPS del certificato medico introduttivo. I soggetti interessati, dal 1° gennaio 2025, secondo quanto stabilito dal decreto legislativo 3 maggio 2024, n. 62, sono i domiciliati o residenti in una delle seguenti nove province:
+> - Catanzaro;
+> - Frosinone;
+> - Salerno;
+> - Brescia;
+> - Firenze;
+> - Forlì-Cesena;
+> - Perugia;
+> - Sassari;
+> - Trieste.
+> A partire dal 30 settembre 2025, anche nelle 11 province di:
+> - Alessandria;
+> - Lecce;
+> - Genova;
+> - Isernia;
+> - Macerata;
+> - Matera;
+> - Palermo;
+> - Teramo;
+> - Vicenza;
+> - Trento;
+> - Aosta.
+> Dal 1° marzo 2026, nelle province di:
+> - Arezzo;
+> - Ascoli Piceno;
+> - Asti;
+> - Bergamo;
+> - Bologna;
+> - Bolzano;
+> - Brindisi;
+> - Cagliari;
+> - Caltanissetta;
+> - Campobasso;
+> - Caserta;
+> - Catania;
+> - Chieti;
+> - Como;
+> - Cosenza;
+> - Crotone;
+> - Cuneo;
+> - La Spezia;
+> - Mantova;
+> - Massa Carrara;
+> - Messina;
+> - Milano;
+> - Pavia;
+> - Piacenza;
+> - Pordenone;
+> - Potenza;
+> - Ravenna;
+> - Reggio Calabria;
+> - Rimini;
+> - Roma;
+> - Savona;
+> - Sondrio;
+> - Terni;
+> - Torino;
+> - Treviso;
+> - Udine;
+> - Venezia;
+> - Verona;
+> - Vibo Valentia.
+
+### `inps-accompagnamento-domanda-2`
+
+**INPS — Indennità di accompagnamento, Domanda**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) · 1443 caratteri · aggiornato il 2026-07-20
+
+> A ciò fa seguito l’accertamento sanitario, senza necessità dell’invio di una domanda amministrativa da parte del cittadino.
+> Per tutti i residenti al di fuori delle province sperimentali, la procedura previgente rimane invariata fino al 31 dicembre 2026. In questi casi resta obbligatoria, fino a tale data, la trasmissione all’INPS della domanda amministrativa di invalidità civile a cui si dovrà abbinare il certificato medico introduttivo preliminarmente inviato dal medico certificatore.
+> Nella domanda di avvio del procedimento vi è la possibilità di inserire i dati socioeconomici: eventuali ricoveri, svolgimento di attività lavorativa, indicazione delle modalità di pagamento e della delega alla riscossione di un terzo o in favore delle associazioni.
+> L’iter di riconoscimento si conclude con l’invio da parte dell’INPS del verbale di invalidità civile tramite raccomandata A/R o all’indirizzo PEC, se fornito dall’utente, e resta disponibile nel servizio Cassetta postale online.
+> I minori titolari dell’indennità di accompagnamento, al compimento della maggiore età devono presentare il modulo AP70 per l’erogazione della prestazione da maggiorenne (pensione di inabilità) senza necessità di effettuare ulteriori accertamenti sanitari.
+> La domanda può essere presentata direttamente online sul sito dell’INPS, con accesso tramite SPID/CIE/CNS, oppure tramite un ente di patronato o un’associazione di categoria (ANMIC, ENS, UIC, ANFASS).
+
+### `inps-accompagnamento-domanda-3`
+
+**INPS — Indennità di accompagnamento, Domanda**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) · 271 caratteri · aggiornato il 2026-07-20
+
+> Con l’eccezione delle domande di aggravamento, non è possibile presentare una nuova domanda per la stessa prestazione fino a quando non sia esaurito l’iter di quella in corso o, in caso di ricorso giudiziario, finché non sia intervenuta una sentenza passata in giudicato.
+
+### `inps-accompagnamento-tempi-di-lavorazione-del-provvedimento`
+
+**INPS — Indennità di accompagnamento, Tempi di lavorazione del provvedimento**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html) · 224 caratteri · aggiornato il 2026-07-20
+
+> Il termine entro il quale si deve concludere il procedimento di liquidazione della prestazione economica è di 45 giorni decorrenti dalla data di presentazione della domanda di pagamento, completa di tutti i dati obbligatori.
+
+
+## INPS — Assegno mensile di assistenza
+
+### `inps-assegno-mensile-in-sintesi`
+
+**INPS — Assegno mensile di assistenza, In sintesi**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html) · 497 caratteri · aggiornato il 2026-11-02
+
+> L’assegno mensile di assistenza è una prestazione economica, erogata a domanda, in favore dei soggetti ai quali è stata riconosciuta una riduzione parziale della capacità lavorativa (dal 74% al 99%) e con un reddito inferiore alle soglie previste annualmente dalla legge.
+> L'assegno spetta agli invalidi parziali di età compresa tra i 18 e i 67 anni, con una riduzione della capacità lavorativa compresa tra il 74 e il 99%, che soddisfino i requisiti sanitari e amministrativi previsti dalla legge.
+
+### `inps-assegno-mensile-durata-e-importi-dell-assegno`
+
+**INPS — Assegno mensile di assistenza, Durata e importi dell'assegno**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html) · 1150 caratteri · aggiornato il 2026-11-02
+
+> L’assegno mensile di assistenza viene corrisposto per 13 mensilità a partire dal primo giorno del mese successivo alla presentazione della domanda o, eccezionalmente, dalla data indicata dalle competenti commissioni sanitarie.
+> Per il 2026 l’importo dell’assegno è di 340,71 euro. Il limite di reddito personale annuo è pari a 5.852,21 euro.
+> Ai fini dell’accertamento del requisito reddituale in sede di prima liquidazione si considerano i redditi, soggetti a IRPEF (ex art. 14 septies legge 33/1980), dell’anno in corso dichiarati dall’interessato in via presuntiva. Per gli anni successivi si considerano, per le pensioni, i redditi percepiti nell’anno solare di riferimento, mentre per le altre tipologie di redditi, soggetti a IRPEF (ex art. 14 septies legge 33/1980), gli importi percepiti negli anni precedenti.
+> In condizioni particolari di reddito, l'importo dell'assegno può essere incrementato su base mensile secondo quanto stabilito dalla legge (maggiorazione sociale).
+> Al compimento dell’età anagrafica per il diritto all’assegno sociale (per il 2026 è 67 anni), l’assegno mensile di assistenza si trasforma in assegno sociale sostitutivo.
+
+### `inps-assegno-mensile-requisiti`
+
+**INPS — Assegno mensile di assistenza, Requisiti**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html) · 923 caratteri · aggiornato il 2026-11-02
+
+> L’assegno può essere richiesto da chi è in possesso dei seguenti requisiti:
+> - riconoscimento di una percentuale di invalidità compresa tra il 74% e il 99%;
+> - reddito non superiore alla soglia stabilita ogni anno per legge (per il 2026: 5.852,21 euro);
+> - mancato svolgimento di attività lavorativa (art. 12 ter decreto-legge 146/2021, convertito, con modificazioni, dalla legge 215/2021, che ha ridefinito il concetto di inattività lavorativa);
+> - età compresa tra i 18 e i 67 anni;
+> - cittadinanza italiana;
+> - per i cittadini stranieri comunitari e cittadini extracomunitari loro familiari: iscrizione all’anagrafe del comune di residenza;
+> - per i cittadini stranieri extracomunitari: permesso di soggiorno di almeno un anno (art. 41 TU immigrazione);
+> - residenza stabile e abituale sul territorio nazionale.
+> L’assegno mensile spetta anche se l’invalido è ricoverato in un istituto pubblico che provvede al suo sostentamento.
+
+### `inps-assegno-mensile-incompatibilita`
+
+**INPS — Assegno mensile di assistenza, Incompatibilità**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html) · 886 caratteri · aggiornato il 2026-11-02
+
+> L’assegno mensile è incompatibile con prestazioni a carattere diretto, concesse a seguito di invalidità contratte per causa di guerra, di lavoro o di servizio, nonché con le pensioni dirette di invalidità a qualsiasi titolo erogate dall'Assicurazione Generale Obbligatoria per l’invalidità, la vecchiaia e i superstiti dei lavoratori dipendenti, dalle gestioni pensionistiche per i lavoratori autonomi e da ogni altra gestione pensionistica per i lavoratori dipendenti avente carattere obbligatorio.
+> L’interessato può comunque optare per il trattamento economico più favorevole.
+> Se la situazione di incompatibilità si manifesta dopo la concessione dell’assegno mensile, l’invalido ha l’obbligo di comunicarlo all’INPS entro 30 giorni dalla notifica del provvedimento con il quale gli viene riconosciuto da parte di un altro ente il trattamento pensionistico di invalidità incompatibile.
+
+### `inps-assegno-mensile-quando-e-come-fare-domanda-1`
+
+**INPS — Assegno mensile di assistenza, Quando e come fare domanda**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html) · 1391 caratteri · aggiornato il 2026-11-02
+
+> Per ottenere la prestazione è necessario anzitutto che la minorazione sia stata riconosciuta nel verbale rilasciato dall’apposita Commissione medico legale al termine dell’accertamento sanitario.
+> Per l’accertamento della propria condizione di disabilità, i soggetti di seguito indicati devono recarsi presso un medico certificatore, che provvede alla compilazione e all’invio telematico all’INPS del certificato medico introduttivo. I soggetti interessati, dal 1° gennaio 2025, secondo quanto stabilito dal decreto legislativo 3 maggio 2024, n. 62, sono i domiciliati o residenti in una delle seguenti nove province:
+> - Catanzaro;
+> - Frosinone;
+> - Salerno;
+> - Brescia;
+> - Firenze;
+> - Forlì-Cesena;
+> - Perugia;
+> - Sassari;
+> - Trieste.
+> A partire dal 30 settembre 2025, anche nelle 11 province di:
+> - Alessandria;
+> - Lecce;
+> - Genova;
+> - Isernia;
+> - Macerata;
+> - Matera;
+> - Palermo;
+> - Teramo;
+> - Vicenza;
+> - Trento;
+> - Aosta.
+> E, dal 1° marzo 2026, nelle province di:
+> - Arezzo;
+> - Ascoli Piceno;
+> - Asti;
+> - Bergamo;
+> - Bologna;
+> - Bolzano;
+> - Brindisi;
+> - Cagliari;
+> - Caltanissetta;
+> - Campobasso;
+> - Caserta;
+> - Catania;
+> - Chieti;
+> - Como;
+> - Cosenza;
+> - Crotone;
+> - Cuneo;
+> - La Spezia;
+> - Mantova;
+> - Massa Carrara;
+> - Messina;
+> - Milano;
+> - Pavia;
+> - Piacenza;
+> - Pordenone;
+> - Potenza;
+> - Ravenna;
+> - Reggio Calabria;
+> - Rimini;
+> - Roma;
+> - Savona;
+> - Sondrio;
+> - Terni;
+> - Torino;
+> - Treviso;
+> - Udine;
+> - Venezia;
+> - Verona;
+> - Vibo Valentia.
+
+### `inps-assegno-mensile-quando-e-come-fare-domanda-2`
+
+**INPS — Assegno mensile di assistenza, Quando e come fare domanda**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html) · 1475 caratteri · aggiornato il 2026-11-02
+
+> A ciò fa seguito l’accertamento sanitario, senza necessità dell’invio di una domanda amministrativa da parte del cittadino.
+> Per tutti i residenti al di fuori delle province sperimentali, la procedura previgente rimane invariata fino al 31 dicembre 2026. In questi casi resta obbligatoria, fino a tale data, la trasmissione all’INPS della domanda amministrativa di invalidità civile a cui si dovrà abbinare il certificato medico introduttivo preliminarmente inviato dal medico certificatore.
+> Nella domanda di avvio del procedimento vi è la possibilità di inserire i dati socioeconomici: eventuali ricoveri, svolgimento di attività lavorativa, dati reddituali, indicazione delle modalità di pagamento e della delega alla riscossione di un terzo o in favore delle associazioni.
+> L’iter di riconoscimento si conclude con l’invio da parte dell’INPS del verbale di invalidità civile tramite raccomandata A/R o all’indirizzo PEC (se fornito dall’utente) e resta disponibile nel servizio Cassetta postale online.
+> La domanda può essere presentata direttamente online, con accesso tramite SPID/CIE/CNS, sul sito dell’INPS oppure tramite un ente di Patronato o un’associazione di categoria (ANMIC, ENS, UIC, ANFASS).
+> Con l’eccezione delle domande di aggravamento, non è possibile presentare una nuova domanda per la stessa prestazione fino a quando non sia esaurito l’iter di quella in corso o, in caso di ricorso giudiziario, finché non sia intervenuta una sentenza passata in giudicato
+
+### `inps-assegno-mensile-tempi-di-lavorazione-del-provvedimento`
+
+**INPS — Assegno mensile di assistenza, Tempi di lavorazione del provvedimento**  
+[https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html](https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.assegno-mensile-di-assistenza.html) · 239 caratteri · aggiornato il 2026-11-02
+
+> Il termine entro il quale si deve concludere il procedimento di liquidazione della prestazione economica è di 45 giorni decorrenti dalla data di presentazione della domanda di pagamento, completa di tutti i dati obbligatori.
+> Documenti
+> Apri
+
+
+## INPS — Prestazione Universale (Decreto Anziani)
+
+### `inps-prestazione-universale-cos-e`
+
+**INPS — Prestazione Universale (Decreto Anziani), Cos'è**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html) · 480 caratteri · aggiornato il 2026-06-08
+
+> La Prestazione Universale è una misura economica sperimentale dal 1° gennaio 2025 al 31 dicembre 2026, destinata alle persone anziane non autosufficienti con un bisogno assistenziale gravissimo. Sostiene la domiciliarità e l’autonomia personale.
+> La prestazione è erogata dall’INPS su richiesta della persona interessata, anche con il supporto di un patronato. Una volta riconosciuta, assorbe i contributi di cui all’art. 1, c. 164, secondo periodo, l. 234/2021, erogati dagli ATS.
+
+### `inps-prestazione-universale-a-chi-e-rivolto`
+
+**INPS — Prestazione Universale (Decreto Anziani), A chi è rivolto**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html) · 148 caratteri · aggiornato il 2026-06-08
+
+> Si rivolge alle persone anziane non autosufficienti che soddisfano i requisiti sanitario e sociale previsti per il riconoscimento della prestazione.
+
+### `inps-prestazione-universale-come-funziona`
+
+**INPS — Prestazione Universale (Decreto Anziani), Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html) · 1104 caratteri · aggiornato il 2026-06-08
+
+> DECORRENZA E DURATA
+> La prestazione è erogata mensilmente fino al 31 dicembre 2026, termine della sperimentazione (art. 34, d.lgs. 29/2024). Non è soggetta a tassazione né a pignoramento.
+> Se i requisiti sono soddisfatti, la prestazione decorre dal mese di presentazione della domanda.
+> QUANTO SPETTA
+> La Prestazione Universale comprende:
+> - una quota fissa, corrispondente all’indennità di accompagnamento (art. 1, c. 3, l. 18/1980).
+> - una quota integrativa (Assegno di assistenza) pari a 850 euro mensili circa, nei limiti delle risorse disponibili, da utilizzare alternativamente per:
+> - retribuire lavoratori domestici qualificati con un regolare contratto di lavoro (art. 51, d. lgs. 81/2015);
+> - acquistare servizi di cura e assistenza sociale non residenziale da imprese o professionisti qualificati, secondo la programmazione regionale e locale.
+> DECADENZA
+> La prestazione decade se:
+> - cessa il pagamento dell’indennità di accompagnamento;
+> - l’ISEE socio-sanitario supera i 6 mila euro;
+> - la quota integrativa non è utilizzata secondo le modalità previste;
+> - sussiste ricovero in RSA o strutture similari.
+
+### `inps-prestazione-universale-domanda-1`
+
+**INPS — Prestazione Universale (Decreto Anziani), Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html) · 1323 caratteri · aggiornato il 2026-06-08
+
+> REQUISITI
+> Possono presentare domanda le persone che:
+> - hanno 80 anni o più;
+> - hanno un livello di bisogno assistenziale gravissimo, riconosciuto dall’INPS secondo i criteri previsti dal DM 155/2024, approvato con decreto ministeriale 19 dicembre 2024;
+> - hanno un ISEE socio-sanitario non superiore a 6mila euro (art. 6, dpcm 159/2013);
+> - ricevono l’indennità di accompagnamento (art. 1, c. 1, l. 18/1980);
+> - non sono ricoverate presso una RSA o struttura similare.
+> Accertamento del livello di bisogno assistenziale gravissimo
+> L’INPS accerta il livello di bisogno assistenziale gravissimo (con le modalità previste dall’art. 29-ter del d.l. 76/2020, convertito dalla l. 120/2020), sulla base di:
+> - informazioni sanitarie presenti nei propri archivi;
+> - documentazione allegata alla domanda;
+> - indicazioni della commissione tecnico-scientifica prevista dall’art. 34, c. 3, del d. lgs. 29/2024, approvate con decreto ministeriale del 19 dicembre 2024.
+> La valutazione tiene conto di:
+> - un requisito sanitario, riferito alla disabilità gravissima individuata secondo i parametri previsti dall’art. 3 del decreto ministeriale 26 settembre 2016, nei casi in cui è necessaria un’assistenza continua 24 ore su 24, anche da parte di più persone contemporaneamente, e la sua interruzione può causare gravi complicanze o anche la morte;
+
+### `inps-prestazione-universale-domanda-2`
+
+**INPS — Prestazione Universale (Decreto Anziani), Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html) · 959 caratteri · aggiornato il 2026-06-08
+
+> - un requisito sociale, definito sulla base delle informazioni fornite dal richiedente nella domanda in merito alla situazione familiare e assistenziale. Le risposte al questionario determinano il punteggio del bisogno assistenziale, che deve essere almeno pari a 8.
+> Per il riconoscimento devono essere soddisfatti entrambi i requisiti.
+> COME FARE DOMANDA
+> La domanda si presenta online attraverso il servizio dedicato.
+> In alternativa, è possibile rivolgersi agli istituti di patronato (l. 152/2001).
+> Può essere presentata:
+> - da chi ha un’età pari o superiore a 80 anni;
+> - dal primo giorno del mese in cui si perfeziona il requisito anagrafico.
+> MODALITÀ DI PAGAMENTO
+> La quota fissa e la quota integrativa vengono pagate separatamente:
+> - la quota fissa con le modalità previste per l’indennità di accompagnamento;
+> - la quota integrativa con il servizio “Prestazione Universale”.
+> RINUNCIA
+> Dopo l’accoglimento della domanda è possibile rinunciare alla prestazione.
+
+### `inps-prestazione-universale-tempi-di-lavorazione-del-provvedimento`
+
+**INPS — Prestazione Universale (Decreto Anziani), Tempi di lavorazione del provvedimento**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.decreto-anziani-prestazione-universale.html) · 330 caratteri · aggiornato il 2026-06-08
+
+> Il termine ordinario per l’emanazione dei provvedimenti è stabilito dalla legge n. 241/1990 in 30 giorni. In alcuni casi la legge può fissare termini diversi.
+> Nella tabella sono riportati sia i termini superiori ai trenta giorni, stabiliti dall’Istituto con Regolamento. che l’indicazione del relativo responsabile.
+> Documenti
+> Apri
+
+
+## INPS — Home Care Premium
+
+### `inps-home-care-premium-cos-e`
+
+**INPS — Home Care Premium, Cos'è**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html) · 1198 caratteri · aggiornato il 2026-04-21
+
+> AVVISO: l'utilizzo del servizio "Portale gestione benefici e professionisti" non sarà più consentito, per l’erogazione delle prestazioni integrative da parte delle aziende, a partire dal 30 aprile 2026. Le attività eseguite fino alla data di chiusura saranno salvate e migrate sul nuovo servizio “Home Care Premium 2025 – Portale aziende”.
+> Il Programma Home Care Premium (HCP) di assistenza domiciliare si rivolge alle persone non autosufficienti, con l'obiettivo di intervenire sulla loro sfera socioassistenziale.
+> I beneficiari hanno diritto:
+> - a un contributo economico (prestazione prevalente) finalizzato al rimborso della spesa sostenuta per l’assistente domiciliare assunto con contratto di lavoro domestico;
+> - a servizi di assistenza alla persona (prestazioni integrative) erogati da professionisti accreditati con l’Istituto, attraverso la collaborazione di ambiti territoriali o enti convenzionati (l’elenco è disponibile nella sezione dedicata al concorso).
+> Se nella zona di residenza non è presente nessun ente convenzionato, il beneficiario ha diritto a un incremento del 15% calcolato sull’importo della prestazione prevalente, entro i limiti delle somme spettanti ai sensi del bando.
+
+### `inps-home-care-premium-a-chi-e-rivolto`
+
+**INPS — Home Care Premium, A chi è rivolto**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html) · 751 caratteri · aggiornato il 2026-04-21
+
+> La prestazione è rivolta ai:
+> - dipendenti iscritti alla Gestione Unitaria delle prestazioni creditizie e sociali;
+> - pensionati iscritti alla Gestione Unitaria delle prestazioni creditizie e sociali;
+> - coniugi e soggetti legati da unione civile (legge 76/2016), in assenza di sentenza di separazione o causa di scioglimento;
+> - fratelli, sorelle e affini di primo grado, esclusivamente qualora tali soggetti siano affidati alla tutela o curatela del titolare;
+> - parenti di primo grado anche non conviventi.
+> Sono equiparati ai figli, i minori affidati al titolare in virtù di affidamento (familiare, giudiziale o preadottivo), per il tempo dell’affidamento.
+> I beneficiari devono essere individuati tra i soggetti maggiori o minori di età, con disabilità.
+
+### `inps-home-care-premium-come-funziona`
+
+**INPS — Home Care Premium, Come funziona**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html) · 1448 caratteri · aggiornato il 2026-04-21
+
+> Il bando di concorso è pubblicato sul sito dell’Istituto, nella sezione Bandi e Avvisi Credito e Welfare.
+> La domanda di partecipazione al bando può essere presentata online, da questa pagina, tramite il servizio “Portale prestazioni welfare”.
+> I beneficiari, in seguito alla pubblicazione delle graduatorie, possono gestire i benefici tramite il servizio “Portale gestione benefici e professionisti”.
+> Il budget del contributo viene determinato sulla base:
+> - della fascia corrispondente alla valutazione dello stato di bisogno;
+> - del grado di disabilità;
+> - delle condizioni economiche (valore ISEE).
+> In caso di assenza di DSU:
+> - il beneficiario viene automaticamente collocato nella fascia ISEE più elevata;
+> - non ha diritto alle prestazioni integrative.
+> All’esito della verifica dei requisiti, l’INPS comunica ai richiedenti:
+> - l’accettazione della domanda;
+> - oppure il preavviso di respinta, con l’invito a modificare o integrare le informazioni mancanti.
+> Per la consultazione delle domande precedenti al 31 gennaio 2025 e la gestione dei relativi benefici, i servizi sono accessibili dalla pagina “Assistenza domiciliare HCP (Home Care Premium) per persone non autosufficienti: servizi di consultazione”.
+> Da gennaio 2026, i datori di lavoro domestico con meno di 76 anni non ricevono più le indicazioni per i versamenti dei contributi e i modelli cartacei: per avere tutte le informazioni nel dettaglio, è possibile consultare la notizia dedicata.
+
+### `inps-home-care-premium-domanda`
+
+**INPS — Home Care Premium, Domanda**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html) · 442 caratteri · aggiornato il 2026-04-21
+
+> COME FARE DOMANDA
+> La domanda può essere presentata attraverso i seguenti canali:
+> - online, accedendo con le proprie credenziali al servizio dedicato (“Portale prestazioni welfare”);
+> - Contact center, chiamando al numero 803 164 (gratuito da rete fissa) oppure 06 164 164 (da rete mobile), sempre utilizzando le proprie credenziali;
+> - patronati, inserendo il protocollo della DSU e gli estremi del verbale che certifica lo stato di invalidità.
+
+### `inps-home-care-premium-tempi-di-lavorazione-del-provvedimento`
+
+**INPS — Home Care Premium, Tempi di lavorazione del provvedimento**  
+[https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium--50014.hcp-assistenza-domiciliare-per-persone-non-autosufficienti-home-care-premium-domanda-e-gestione-benefici.html) · 458 caratteri · aggiornato il 2026-04-21
+
+> Il termine per la definizione del provvedimento è stato fissato in 30 giorni dal Regolamento per la definizione dei termini di conclusione dei procedimenti amministrativi adottato dall’INPS ai sensi dell’art. 2 della legge n. 241/1990.
+> Nella tabella (pdf 210KB) allegata al Regolamento sono riportati sia i termini di definizione dei provvedimenti stabiliti dall’Istituto superiori a quello di norma di 30 giorni, che l’indicazione del relativo responsabile.
+
+
+## INPS — Messaggio n. 628 del 23/02/2026
+
+### `inps-msg-628-2026-pag1`
+
+**INPS — Messaggio n. 628 del 23/02/2026, pag. 1**  
+[https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=1](https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=1) · 1022 caratteri · aggiornato il 2026-02-23
+
+> Direzione centrale Salute e Prestazioni di disabilità Direzione Centrale Pensioni Direzione Centrale Inclusione e Sostegno alla Famiglia e alla Genitorialità Direzione Centrale Tecnologia, Informatica e Innovazione Coordinamento Generale Statistico Attuariale Roma, 23-02-2026 Messaggio n. 628 OGGETTO: Circolare n. 153 del 19 dicembre 2025. Rettifica delle tabelle M.1, M.2 e M.3 di cui all’Allegato n. 2 Con la circolare n. 153 del 19 dicembre 2025, avente a oggetto “Rinnovo delle pensioni, delle prestazioni assistenziali e delle prestazioni di accompagnamento alla pensione per l’anno 2026”, sono stati descritti i criteri e le modalità applicative della rivalutazione delle pensioni e delle prestazioni assistenziali e l’impostazione dei relativi pagamenti, nonché le modalità gestionali delle prestazioni di accompagnamento a pensione per l’anno 2026.
+> Con il presente messaggio si comunica che le tabelle M.1, M.2 e M.3, di cui all’Allegato n. 2 della medesima circolare, sono rettificate come di seguito riportato.
+
+### `inps-msg-628-2026-pag2`
+
+**INPS — Messaggio n. 628 del 23/02/2026, pag. 2**  
+[https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=2](https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=2) · 1287 caratteri · aggiornato il 2026-02-23
+
+> M.1 3 – CIECHI CIVILI CON SOLA INDENNITÀ SPECIALE 9 ciechi parziali, ricoverati e non, con sola indennità speciale decorrenza erogata indipendentemente dalle condizioni economiche, ma solamente a titolo della minorazione importo mensile 6 – CIECHI CIVILI CON PENSIONE E INDENNITÀ SPECIALE 12 ciechi parziali, non ricoverati, con pensione ed indennità speciale 13 ciechi parziali, ricoverati, con pensione ed indennità speciale 16 ciechi parziali, minori anni 18, ricoverati e non, con pensione ed indennità speciale 17 ciechi parziali, maggiori anni 18, ricoverati e non, con pensione ed indennità speciale fascia provvisoria – in attesa di essere inseriti da parte del CPABP nella fascia 12 – 13 importo mensile indennità speciale (*) 1° gennaio 19.772,50 336,00 229,30 1° gennaio 20.029,55 340,71 237,14 (*) Nota bene: l’indennità speciale è indipendente da redditi.
+> M.2 1 - SORDOMUTI CON PENSIONE E INDENNITÀ DI COMUNICAZIONE 20 sordomuti, non ricoverati, con pensione ed indennità di comunicazione 21 sordomuti, ricoverati, con pensione ed indennità di comunicazione 22 sordomuti, non ricoverati titolari di altro reddito, con pensione ed indennità di comunicazione importo mensile indennità di comunicazione (*) (*) Nota bene: l’indennità di comunicazione è indipendente da redditi.
+
+### `inps-msg-628-2026-pag3-1`
+
+**INPS — Messaggio n. 628 del 23/02/2026, pag. 3**  
+[https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=3](https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=3) · 768 caratteri · aggiornato il 2026-02-23
+
+> 2 – SORDOMUTI CON SOLA INDENNITÀ DI COMUNICAZIONE 23 sordomuti, minori di anni 18, con sola indennità di comunicazione 24 sordomuti, maggiori di anni 18, con sola indennità di comunicazione
+> – fascia provvisoria – in attesa di essere inseriti da parte del CPABP nelle fasce 20 21 22 25 25 sordomuti, maggiori di anni 18, con sola indennità di comunicazione decorrenza erogata indipendentemente dalle condizioni economiche, ma solamente a titolo della minorazione importo mensile M.3 3 – INVALIDI CIVILI TOTALI CON PENSIONE E INDENNITA’ DI ACCOMPAGNAMENTO 33 invalidi totali, non ricoverati gratuitamente, con pensione e indennità di accompagnamento importo mensile indennità di accompagnamento (*) (*) Nota bene l’indennità di accompagnamento è indipendente da redditi.
+
+### `inps-msg-628-2026-pag3-2`
+
+**INPS — Messaggio n. 628 del 23/02/2026, pag. 3**  
+[https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=3](https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=3) · 826 caratteri · aggiornato il 2026-02-23
+
+> 4 – INVALIDI CIVILI CON SOLA INDENNITA’ DI ACCOMPAGNAMENTO 38 invalidi totali, maggiori di anni 18, non ricoverati gratuitamente, con sola indennità di accomp.to (fascia provvisoria, in attesa di essere inseriti da parte del CPABP nelle fasce 33– 41) 41 invalidi totali, non ricoverati titolari di reddito superiore al limite previsto, con sola indennità di accompagnamento 42 invalidi totali, non ricoverati gratuitamente, ultrasessantacinquenni, con sola indennità di accompagnamento 44 invalidi totali, minori, non ricoverati gratuitamente, con sola indennità di accompagnamento 45 invalidi parziali, con indennità di accompagnamento per effetto della concausa della cecità parziale (Corte costituzionale n. 346/89) decorrenza erogata indipendentemente dalle condizioni economiche, ma solamente indennità di accompagnamento
+
+### `inps-msg-628-2026-pag4`
+
+**INPS — Messaggio n. 628 del 23/02/2026, pag. 4**  
+[https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=4](https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15173/Allegati/16580_Messaggio-numero-628-del-23-02-2026.pdf#page=4) · 480 caratteri · aggiornato il 2026-02-23
+
+> 1° gennaio 2025 a titolo della minorazione 542,02 6 – INVALIDI CIVILI PARZIALI CON PENSIONE E INDENNITA’ DI ACCOMPAGNAMENTO 46 invalidi parziali, con pensione e con indennità di accompagnamento accertata dopo il compimento del 65° anno di età importo mensile (**) indennità di accompagnamento (*) (*) Nota bene: l’indennità di accompagnamento è indipendente da redditi.
+> (**) Nota bene: l’importo spettante è diverso se con regole PS o AS.
+> Il Direttore Generale Valeria Vittimberga

@@ -16,12 +16,13 @@ import { rispondiVerificato } from './_lib/verifica.js';
 // DO NOT allow personal health data in real usage until privacy assessment is completed.
 
 // Indice costruito una volta per istanza della funzione: fonti ufficiali + guida dell'app.
-const indice = costruisciIndice([...corpus.chunks, ...knowledge]);
+const documenti = [...corpus.chunks, ...knowledge];
+const indice = costruisciIndice(documenti);
 
 // Ricerca semantica, se configurata e se i vettori corrispondono al corpus e al
 // modello. Altrimenti si resta sulla sola ricerca lessicale, e il motivo si vede nei log.
 const configEmb = (() => { try { return configEmbedding(); } catch { return null; } })();
-const denso = configEmb ? preparaDenso(vettori, corpus.chunks, configEmb.model) : { motivo: 'variabili EMBED_* non configurate' };
+const denso = configEmb ? preparaDenso(vettori, documenti, configEmb.model) : { motivo: 'variabili EMBED_* non configurate' };
 if (denso.motivo) console.warn(`[carmelina] ricerca solo lessicale: ${denso.motivo}`);
 const SOGLIA = Number(process.env.EMBED_SOGLIA) || SOGLIA_DENSA;
 

@@ -316,8 +316,8 @@ describe('elenco delle fonti', () => {
     }
   });
   it('raccoglie tutti gli errori insieme, non solo il primo', () => {
-    const norma = fontiInAttesa.find((f) => f.sorgente === 'normattiva');
-    const inps = fontiInAttesa.find((f) => f.sorgente === 'inps');
+    const norma = fonti.find((f) => f.sorgente === 'normattiva');
+    const inps = fonti.find((f) => f.sorgente === 'inps');
     const ade = fonti.find((f) => f.sorgente === 'ade');
     const errori = validaFonti([
       norma,
@@ -351,8 +351,13 @@ describe('corpus committato', () => {
     assert.ok(corpus.chunks.every((c) => attive.has(c.fonte)));
     for (const f of fonti) assert.ok(di(f.id).length > 0, f.id);
   });
-  it('la guida porta la data della sua edizione', () => {
+  it('la guida porta la data della sua edizione, le schede INPS la loro data di aggiornamento', () => {
     assert.ok(di('ade-guida-disabilita').every((c) => c.aggiornato_il === '2026-02-04'));
+    for (const f of fonti.filter((x) => x.sorgente === 'inps')) assert.match(di(f.id)[0]?.aggiornato_il ?? '', /^\d{4}-\d{2}-\d{2}$/, f.id);
+  });
+  it('fatti chiave nel posto giusto: tre giorni di permesso (L. 104, art. 33) e accompagnamento 2026 (INPS)', () => {
+    assert.ok(corpus.chunks.find((c) => c.text.includes('tre giorni di permesso mensile'))?.url.endsWith(';104~art33'));
+    assert.ok(di('inps-accompagnamento').some((c) => c.text.includes('551,53')));
   });
   it('un fatto chiave sta nel capitolo giusto: addetti all\'assistenza, 2.100 euro e reddito fino a 40.000', () => {
     const capitolo = di('ade-guida-disabilita').filter((x) => x.url.endsWith('/la-detrazione-per-gli-addetti-all-assistenza-a-persone-non-autosufficienti'));

@@ -23,18 +23,19 @@ if (!domanda) {
   process.exit(1);
 }
 
-const indice = costruisciIndice([...corpus.chunks, ...knowledge]);
+const documenti = [...corpus.chunks, ...knowledge];
+const indice = costruisciIndice(documenti);
 const filtro = filtroPertinenza({ oggi: new Date().toISOString().slice(0, 10) });
 const soglia = Number(process.env.EMBED_SOGLIA) || SOGLIA_DENSA;
 const larghi = tutti ? { limite: 10, minimo: 0, perPagina: 10 } : {};
 const configEmb = configEmbedding(process.env);
-const denso = configEmb ? preparaDenso(vettori, corpus.chunks, configEmb.model) : { motivo: 'variabili EMBED_* non configurate' };
+const denso = configEmb ? preparaDenso(vettori, documenti, configEmb.model) : { motivo: 'variabili EMBED_* non configurate' };
 
 let risultati;
 let modalita;
 if (denso.vettoriPerId) {
   const [vettoreDomanda] = await embedda(configEmb, [domanda], { tipo: 'query' });
-  risultati = cercaIbrida(indice, domanda, { vettoriPerId: denso.vettoriPerId, vettoreDomanda }, { filtro, sogliaDensa: tutti ? -1 : soglia, ...larghi });
+  risultati = cercaIbrida(indice, domanda, { vettoriPerId: denso.vettoriPerId, vettoreDomanda }, { filtro, sogliaDensa: tutti ? -1 : soglia, sogliaSupporto: tutti ? -1 : undefined, ...larghi });
   modalita = `ibrida (${configEmb.model}, soglia semantica ${soglia})`;
 } else {
   risultati = cerca(indice, domanda, { filtro, ...larghi });

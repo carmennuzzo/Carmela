@@ -12,7 +12,7 @@
 
 const INPS = 'https://www.inps.it/it/it';
 
-// Le fonti ufficiali attive, indicate dal team (28/11/2026).
+// Le fonti ufficiali attive: Agenzia delle Entrate, Normattiva, INPS (28/11/2026).
 export const fonti = [
   {
     id: 'ade-area-disabili', sorgente: 'ade', tipo: 'guida', ambito: 'nazionale', ente: 'Agenzia delle Entrate',
@@ -29,11 +29,6 @@ export const fonti = [
     capitoli: true,
     verificato_il: '2026-11-28',
   },
-];
-
-// Fonti già verificate e funzionanti, non indicizzate finché il team non le approva.
-// Per attivarne una basta spostarla in `fonti`.
-export const fontiInAttesa = [
   // --- Norme (Normattiva, versione vigente al giorno dell'ingestion) ---
   {
     id: 'l104-1992', sorgente: 'normattiva', tipo: 'norma', ambito: 'nazionale', ente: 'Normattiva',
@@ -137,6 +132,9 @@ export const fontiInAttesa = [
     verificato_il: '2026-11-28',
   },
 ];
+
+// Fonti verificate ma non indicizzate (per spostarne una qui basta toglierla da `fonti`).
+export const fontiInAttesa = [];
 
 // Solo questi domini (e i loro sottodomini) possono comparire tra le fonti.
 export const DOMINI_UFFICIALI = ['normattiva.it', 'inps.it', 'agenziaentrate.gov.it', 'regione.campania.it', 'salute.gov.it', 'lavoro.gov.it', 'gazzettaufficiale.it'];

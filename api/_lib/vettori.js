@@ -43,14 +43,15 @@ export function similarita(a, b) {
 }
 
 /**
- * Prepara la ricerca semantica: abbina i vettori ai chunk per id e controlla che
+ * Prepara la ricerca semantica: abbina i vettori ai documenti indicizzati (chunk
+ * del corpus + guida dell'app) per id e controlla che
  * siano utilizzabili con il modello configurato. Restituisce { vettoriPerId } se
  * tutto torna, altrimenti { motivo } (e la ricerca resta solo lessicale).
  */
-export function preparaDenso(file, chunks, modello) {
+export function preparaDenso(file, documenti, modello) {
   if (!file) return { motivo: 'vettori assenti (ingestion senza embedding)' };
   if (modello && file.modello !== modello) return { motivo: `vettori calcolati con ${file.modello}, configurato ${modello}: rilancia l'ingestion` };
-  const ids = new Set(chunks.map((c) => c.id));
+  const ids = new Set(documenti.map((c) => c.id));
   if (file.ids.length !== ids.size || !file.ids.every((id) => ids.has(id))) {
     return { motivo: 'vettori non allineati al corpus: rilancia l\'ingestion' };
   }

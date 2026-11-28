@@ -132,40 +132,56 @@ export function cerca(indice, domanda, { limite = 4, perPagina = 2, filtro = () 
   return seleziona(sopra, { limite, perPagina }).map(({ doc, punteggio }) => ({ ...doc, score: arrotonda(punteggio) }));
 }
 
-// Similarità coseno minima perché un chunk conti come pertinente per la ricerca
-// semantica. Dipende dal modello: 0,15 è tarato su nemotron-3.5-embed-1b (domande
-// in tema ≥ 0,21, fuori tema ≤ 0,11 sul nostro corpus). Con un altro modello va
-// ritarata con scripts/cerca.js (variabile EMBED_SOGLIA).
-export const SOGLIA_DENSA = 0.15;
+// Similarità coseno minima perché un chunk conti come pertinente. Dipende dal
+// modello: 0,18 è tarato su nemotron-3.5-embed-1b con tests/domande-oro.js (in tema
+// la similarità massima è ≥ 0,22, fuori tema ≤ 0,15). Con un altro modello va
+// ritarata (variabile EMBED_SOGLIA; i test della ricerca ibrida la verificano).
+export const SOGLIA_DENSA = 0.18;
+// Un chunk trovato solo dalle parole entra se è almeno debolmente collegato per
+// significato: "farmacia" compare nelle spese sanitarie, ma "orari della farmacia di
+// turno" non c'entra (coseno 0,12), e nemmeno il chunk sugli addetti all'assistenza
+// che BM25 trova per "montascale a casa" (coseno 0,09).
+export const SOGLIA_SUPPORTO = 0.1;
 // Costante di RRF: smorza il peso delle prime posizioni. 60 è il valore classico.
 const K_RRF = 60;
 
 /**
- * Ricerca ibrida. Ognuna delle due ricerche porta i propri candidati sopra soglia
- * (BM25: MINIMO e RELATIVO; semantica: SOGLIA_DENSA); RRF li ordina sommando
- * 1/(K + posizione) per ogni classifica in cui compaiono. Se nessuna delle due
- * trova qualcosa di pertinente, il risultato è vuoto: niente LLM.
+ * Ricerca ibrida. Decide la pertinenza il significato, ordinano entrambi:
+ *  - se nessun chunk raggiunge SOGLIA_DENSA, la domanda è fuori tema: risultato
+ *    vuoto, niente LLM (BM25 da solo non lo sa distinguere: "farmacia di turno"
+ *    ha un punteggio BM25 più alto di molte domande vere);
+ *  - candidati semantici: coseno ≥ SOGLIA_DENSA;
+ *  - candidati lessicali: sopra le soglie BM25 e con coseno ≥ SOGLIA_SUPPORTO
+ *    (un documento senza vettore entra con le sole soglie BM25);
+ *  - RRF ordina, sommando 1/(K + posizione) per ogni classifica in cui compaiono.
  *
  * `denso` = { vettoriPerId, vettoreDomanda }. Ogni risultato riporta score (RRF),
  * bm25 e coseno, per il tracing.
  */
-export function cercaIbrida(indice, domanda, denso, { limite = 4, perPagina = 2, filtro = () => true, minimo = MINIMO, sogliaDensa = SOGLIA_DENSA } = {}) {
-  const bm = punteggiBm25(indice, domanda, filtro);
-  const sogliaBm = Math.max(minimo, (bm[0]?.punteggio ?? 0) * RELATIVO);
-  const lessicali = bm.filter((p) => p.punteggio >= sogliaBm);
-
-  const semantici = [];
+export function cercaIbrida(indice, domanda, denso, { limite = 4, perPagina = 2, filtro = () => true, minimo = MINIMO, sogliaDensa = SOGLIA_DENSA, sogliaSupporto = SOGLIA_SUPPORTO } = {}) {
+  const coseni = new Map();
   for (const d of indice.docs) {
     const v = denso.vettoriPerId.get(d.doc.id);
-    if (!v || !filtro(d.doc)) continue;
-    const coseno = similarita(denso.vettoreDomanda, v);
-    if (coseno >= sogliaDensa) semantici.push({ doc: d.doc, coseno });
+    if (v && filtro(d.doc)) coseni.set(d.doc.id, similarita(denso.vettoreDomanda, v));
   }
-  semantici.sort((a, b) => b.coseno - a.coseno);
+  const semantici = indice.docs
+    .filter((d) => (coseni.get(d.doc.id) ?? -1) >= sogliaDensa)
+    .map((d) => ({ doc: d.doc, coseno: coseni.get(d.doc.id) }))
+    .sort((a, b) => b.coseno - a.coseno);
+  // Nessun chunk pertinente per significato: domanda fuori tema.
+  if (coseni.size > 0 && !semantici.length) return [];
+
+  const bm = punteggiBm25(indice, domanda, filtro);
+  const sogliaBm = Math.max(minimo, (bm[0]?.punteggio ?? 0) * RELATIVO);
+  const lessicali = bm.filter((p) => {
+    if (p.punteggio < sogliaBm) return false;
+    const coseno = coseni.get(p.doc.id);
+    return coseno === undefined || coseno >= sogliaSupporto;
+  });
 
   const fusi = new Map();
   const voce = (doc) => fusi.get(doc.id) ?? fusi.set(doc.id, { doc, rrf: 0, bm25: null, coseno: null }).get(doc.id);
-  lessicali.forEach((p, i) => { const v = voce(p.doc); v.rrf += 1 / (K_RRF + i + 1); v.bm25 = p.punteggio; });
+  lessicali.forEach((p, i) => { const v = voce(p.doc); v.rrf += 1 / (K_RRF + i + 1); v.bm25 = p.punteggio; v.coseno ??= coseni.get(p.doc.id) ?? null; });
   semantici.forEach((p, i) => { const v = voce(p.doc); v.rrf += 1 / (K_RRF + i + 1); v.coseno = p.coseno; });
   // A parità di RRF, prima chi ha la similarità semantica più alta.
   const ordinati = [...fusi.values()].sort((a, b) => b.rrf - a.rrf || (b.coseno ?? 0) - (a.coseno ?? 0));

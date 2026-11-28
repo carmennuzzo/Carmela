@@ -22,10 +22,13 @@ import { chunkDaSezioni } from './chunk.js';
 import { corpusInMarkdown } from './rapporto.js';
 import { configEmbedding, embedda } from '../../api/_lib/embedding.js';
 import { codifica } from '../../api/_lib/vettori.js';
+import { knowledge } from '../../api/_data/knowledge.js';
+import { domandeOro } from '../../tests/domande-oro.js';
 
 const USCITA = join(process.cwd(), 'api', '_data', 'corpus.js');
 const RAPPORTO = join(process.cwd(), 'api', '_data', 'corpus.md');
 const VETTORI = join(process.cwd(), 'api', '_data', 'vettori.js');
+const VETTORI_DOMANDE = join(process.cwd(), 'tests', 'domande-oro.vettori.js');
 
 // Testo che rappresenta un chunk per la ricerca semantica: titolo (dice di cosa
 // parla) più contenuto.
@@ -35,15 +38,15 @@ export const testoDaIndicizzare = (c) => `${c.title}\n${c.text}`;
  * Vettori dei chunk, passando da una cache per (modello, testo): rilanciare
  * l'ingestion ricalcola solo i chunk nuovi o cambiati.
  */
-async function vettoriConCache(config, testi) {
-  const chiave = (testo) => `emb|${config.model}|${config.campoTipo ?? ''}|passage|${testo}`;
+async function vettoriConCache(config, testi, tipo = 'passage') {
+  const chiave = (testo) => `emb|${config.model}|${config.campoTipo ?? ''}|${tipo}|${testo}`;
   const vettori = await Promise.all(testi.map(async (t) => {
     const b = await leggiCache(chiave(t), 'f32');
     return b ? Array.from(new Float32Array(new Uint8Array(b).buffer)) : null;
   }));
   const mancanti = testi.map((t, i) => (vettori[i] ? null : i)).filter((i) => i !== null);
   if (mancanti.length) {
-    const nuovi = await embedda(config, mancanti.map((i) => testi[i]), { tipo: 'passage', timeoutMs: 60_000 });
+    const nuovi = await embedda(config, mancanti.map((i) => testi[i]), { tipo, timeoutMs: 60_000 });
     for (const [k, i] of mancanti.entries()) {
       vettori[i] = nuovi[k];
       await scriviCache(chiave(testi[i]), 'f32', Buffer.from(Float32Array.from(nuovi[k]).buffer));
@@ -150,9 +153,14 @@ async function main() {
   let fileVettori = null;
   const configEmb = configEmbedding(process.env);
   if (configEmb) {
-    const { vettori, calcolati } = await vettoriConCache(configEmb, chunks.map(testoDaIndicizzare));
-    fileVettori = { modello: configEmb.model, generato_il: oggi, ids: chunks.map((c) => c.id), ...codifica(vettori) };
-    console.log(`embedding: ${configEmb.model}, ${fileVettori.dimensione} dimensioni, ${calcolati} chunk calcolati (gli altri dalla cache)`);
+    // Si indicizzano i chunk del corpus e la guida dell'app: /api/chat cerca in entrambi.
+    const documenti = [...chunks, ...knowledge];
+    const { vettori, calcolati } = await vettoriConCache(configEmb, documenti.map(testoDaIndicizzare));
+    fileVettori = { modello: configEmb.model, generato_il: oggi, ids: documenti.map((c) => c.id), ...codifica(vettori) };
+    console.log(`embedding: ${configEmb.model}, ${fileVettori.dimensione} dimensioni, ${calcolati} documenti calcolati (gli altri dalla cache)`);
+    // Vettori delle domande di prova: i test della ricerca ibrida girano senza rete.
+    const domande = await vettoriConCache(configEmb, domandeOro.map((d) => d.domanda), 'query');
+    await writeFile(VETTORI_DOMANDE, `// Generato da scripts/ingest/ingest.js: vettori di tests/domande-oro.js.\nexport default ${JSON.stringify({ modello: configEmb.model, domande: domandeOro.map((d) => d.domanda), ...codifica(domande.vettori) })};\n`);
   } else {
     const nota = 'variabili EMBED_* non configurate: nessun vettore, la ricerca sarà solo lessicale';
     console.warn(`attenzione: ${nota}`);

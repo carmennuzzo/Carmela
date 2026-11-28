@@ -5,6 +5,9 @@ import { codifica, decodifica, similarita, preparaDenso } from '../api/_lib/vett
 import { costruisciIndice, cercaIbrida, cerca } from '../api/_lib/retrieval.js';
 import corpus from '../api/_data/corpus.js';
 import vettoriCorpus from '../api/_data/vettori.js';
+import { knowledge } from '../api/_data/knowledge.js';
+
+const documenti = [...corpus.chunks, ...knowledge];
 
 const ENV = { EMBED_BASE_URL: 'https://emb.example/v1', EMBED_API_KEY: 'k', EMBED_MODEL: 'm', EMBED_CAMPO_TIPO: 'input_type' };
 
@@ -156,15 +159,25 @@ describe('ricerca ibrida', () => {
   it('se nessuna delle due trova qualcosa di pertinente: vuoto, quindi niente LLM', () => {
     assert.deepEqual(ibrida('ricetta del gelato', [0.6, -0.6, -0.5], { sogliaDensa: 0.9 }), []);
   });
+  it('una parola che combacia non basta se la domanda non c\'entra per significato (caso "farmacia di turno")', () => {
+    assert.deepEqual(ibrida('esenzione bollo auto', [0.6, -0.6, -0.5], { sogliaDensa: 0.9 }), []);
+  });
+  it('un chunk trovato solo dalle parole entra solo se ha un minimo di affinità di significato', () => {
+    // Domanda sull'assistenza (vettore sull'asse 0) che contiene anche "bollo": il
+    // chunk del bollo combacia per parola ma non per significato, e resta fuori.
+    const r = ibrida('assistenza a casa e bollo', [1, 0, 0], { sogliaSupporto: 0.3 });
+    assert.ok(r.some((x) => x.id === 'badante'));
+    assert.ok(!r.some((x) => x.id === 'bollo'));
+  });
   it('il filtro vale anche per la ricerca semantica', () => {
     const r = ibrida('chi mi aiuta a casa', [1, 0, 0], { filtro: (d) => d.id !== 'badante' });
     assert.ok(!r.some((x) => x.id === 'badante'));
   });
-  it('i chunk senza vettore (es. la guida dell\'app) restano trovabili con BM25', () => {
+  it('un documento senza vettore resta trovabile con BM25, se la domanda è in tema', () => {
     const senza = new Map([...vettoriPerId].filter(([id]) => id !== 'iva'));
-    // Vettore di domanda lontano da tutti: la ricerca semantica non porta nessuno.
-    const r = cercaIbrida(indice, 'iva agevolata', { vettoriPerId: senza, vettoreDomanda: normalizza([0.7, -0.7, 0]) }, { minimo: 0.5, sogliaDensa: 0.9 });
-    assert.equal(r[0]?.id, 'iva');
+    // La domanda è in tema (vicina a "badante"), e "iva" entra per le parole.
+    const r = cercaIbrida(indice, 'assistenza personale e iva agevolata', { vettoriPerId: senza, vettoreDomanda: normalizza([1, 0, 0]) }, { minimo: 0.5, sogliaDensa: 0.5 });
+    assert.ok(r.some((x) => x.id === 'iva' && x.coseno === null));
   });
 });
 
@@ -172,12 +185,12 @@ describe('vettori committati', () => {
   it('allineati al corpus e al modello dichiarato nel corpus', () => {
     assert.ok(vettoriCorpus, 'vettori.js vuoto: ingestion senza EMBED_*');
     assert.equal(vettoriCorpus.modello, corpus.embedding?.modello);
-    const p = preparaDenso(vettoriCorpus, corpus.chunks, corpus.embedding.modello);
+    const p = preparaDenso(vettoriCorpus, documenti, corpus.embedding.modello);
     assert.equal(p.motivo, undefined);
-    assert.equal(p.vettoriPerId.size, corpus.chunks.length);
+    assert.equal(p.vettoriPerId.size, documenti.length); // corpus + guida dell'app
   });
   it('codifica integra: il vettore di un chunk, usato come domanda, ritrova quel chunk per primo', () => {
-    const { vettoriPerId } = preparaDenso(vettoriCorpus, corpus.chunks, vettoriCorpus.modello);
+    const { vettoriPerId } = preparaDenso(vettoriCorpus, documenti, vettoriCorpus.modello);
     for (const id of [corpus.chunks[0].id, corpus.chunks[50].id, corpus.chunks.at(-1).id]) {
       const q = vettoriPerId.get(id);
       const primo = [...vettoriPerId].map(([altro, v]) => [similarita(q, v), altro]).sort((a, b) => b[0] - a[0])[0][1];

@@ -4,6 +4,11 @@ import { tokenize, radice, terminiDomanda, costruisciIndice, cerca, filtroPertin
 import { costruisciIstruzioni } from '../api/_lib/prompt.js';
 import { knowledge } from '../api/_data/knowledge.js';
 import corpus from '../api/_data/corpus.js';
+import vettoriCorpus from '../api/_data/vettori.js';
+import { domandeOro } from './domande-oro.js';
+import vettoriDomande from './domande-oro.vettori.js';
+import { decodifica, preparaDenso, similarita } from '../api/_lib/vettori.js';
+import { cercaIbrida, SOGLIA_DENSA } from '../api/_lib/retrieval.js';
 
 const doc = (id, text, extra = {}) => ({ id, title: extra.title ?? '', url: extra.url ?? `https://x.it/${id}`, text, ...extra });
 const punteggio = (docs, domanda, id) => cerca(costruisciIndice(docs), domanda, { minimo: 0, perPagina: 99, limite: 99 }).find((r) => r.id === id)?.score ?? 0;
@@ -131,6 +136,10 @@ describe('qualità del retrieval sul corpus', () => {
     ['esenzione dal bollo auto per disabili', 'esenzione-permanente-dal-pagamento-del-bollo'],
     ['detrazione per eliminare le barriere architettoniche in casa', 'eliminazione-delle-barriere-architettoniche'],
     ['IVA agevolata al 4% per comprare l\'auto', 'agevolazione-iva'],
+    ['quanti giorni di permesso dal lavoro dà la legge 104?', 'indennit-per-permessi-fruiti'],
+    ['cos\'è il congedo straordinario retribuito di due anni', 'congedi-straordinari-assistenza-familiari'],
+    ['come si presenta la domanda di invalidità civile', 'domanda-invalidita-civile'],
+    ['chi è il caregiver familiare secondo la legge', ';205~art1'],
   ];
   for (const [domanda, pagina] of casi) {
     it(`"${domanda}" → ${pagina} tra i primi 3`, () => {
@@ -140,11 +149,50 @@ describe('qualità del retrieval sul corpus', () => {
   it('le domande sull\'uso dell\'app vanno alla guida interna', () => {
     assert.equal(primi('come organizzo gli impegni della settimana?', 1)[0]?.id, 'app-organizzazione');
   });
-  it('domande fuori tema: nessun chunk', () => {
-    for (const d of ['ricetta del gelato al cioccolato', 'che tempo fa a Napoli domani']) assert.deepEqual(primi(d), [], d);
+  it('domande fuori tema senza parole in comune con il corpus: nessun chunk', () => {
+    for (const d of ['ricetta del gelato al cioccolato', 'chi ha vinto il campionato di calcio']) assert.deepEqual(primi(d), [], d);
+  });
+  // Limite noto della sola ricerca lessicale: "che tempo fa" trova "Tempi di
+  // lavorazione", "farmacia di turno" trova le spese sanitarie. Per questo, quando
+  // gli embedding ci sono, decide la parte semantica (vedi sotto).
+  it('l\'importo dell\'accompagnamento viene da INPS, non dal testo storico della L. 18/1980 (in lire)', () => {
+    const r = primi('quanto è l\'indennità di accompagnamento?', 4);
+    assert.ok(r.some((x) => x.fonte === 'inps-accompagnamento'));
+    assert.ok(!r.some((x) => x.fonte === 'l18-1980'));
   });
   it('legge 104 e agevolazioni fiscali: fonti dell\'Agenzia delle Entrate', () => {
     const r = primi('agevolazioni fiscali per chi ha la legge 104');
     assert.ok(r.length > 0 && r.every((x) => x.url.startsWith('https://www.agenziaentrate.gov.it/')));
   });
+});
+
+// La stessa prova con la ricerca ibrida, usando i vettori veri del modello (salvati
+// dall'ingestion): verifica la taratura di SOGLIA_DENSA e SOGLIA_SUPPORTO senza rete.
+describe('qualità della ricerca ibrida sul corpus (vettori veri)', () => {
+  const documenti = [...corpus.chunks, ...knowledge];
+  const indice = costruisciIndice(documenti);
+  const { vettoriPerId } = preparaDenso(vettoriCorpus, documenti, vettoriCorpus.modello);
+  const vettori = decodifica(vettoriDomande);
+  const filtro = filtroPertinenza({ oggi: '2026-11-28' });
+
+  it('i vettori delle domande sono aggiornati: stesso modello e stesse domande del file', () => {
+    assert.equal(vettoriDomande.modello, vettoriCorpus.modello);
+    assert.deepEqual(vettoriDomande.domande, domandeOro.map((d) => d.domanda));
+  });
+  it('la soglia semantica ha margine: in tema ≥ soglia + 0,02, fuori tema ≤ soglia − 0,02', () => {
+    const MARGINE = 0.02;
+    for (const [i, { domanda, atteso }] of domandeOro.entries()) {
+      if (atteso === 'app-organizzazione') continue; // trovata per parole, non per significato
+      const massimo = Math.max(...[...vettoriPerId.values()].map((v) => similarita(vettori[i], v)));
+      if (atteso) assert.ok(massimo >= SOGLIA_DENSA + MARGINE, `${domanda}: ${massimo.toFixed(3)}`);
+      else assert.ok(massimo <= SOGLIA_DENSA - MARGINE, `${domanda}: ${massimo.toFixed(3)}`);
+    }
+  });
+  for (const [i, { domanda, atteso }] of domandeOro.entries()) {
+    it(atteso ? `"${domanda}" → ${atteso} tra i primi 3` : `"${domanda}" → fuori tema, nessun chunk`, () => {
+      const r = cercaIbrida(indice, domanda, { vettoriPerId, vettoreDomanda: vettori[i] }, { filtro }).slice(0, 3);
+      if (!atteso) return assert.deepEqual(r.map((x) => x.id), []);
+      assert.ok(r.some((x) => x.id === atteso || (x.url ?? '').includes(atteso)), JSON.stringify(r.map((x) => [x.id, x.bm25, x.coseno])));
+    });
+  }
 });
