@@ -4,7 +4,7 @@ import { isLiveMode, supabase } from '../lib/supabase.js';
 const AuthContext = createContext(null);
 const demoUser = { id: 'demo-caregiver', email: 'demo@carmela.example', name: 'Maria', role: 'caregiver', isDemo: true };
 
-// TEAM 2 — Auth & RBAC. Public registration creates ONLY caregivers.
+// Public registration supports caregiver and patient accounts.
 // A professional/admin role is set by trusted backend/admin operations, never by client form data.
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -47,12 +47,12 @@ export function AuthProvider({ children }) {
     setUser(await loadProfile(data.user));
   }
 
-  async function signUp({ name, email, password }) {
+  async function signUp({ name, email, password, accountType }) {
     setError('');
     if (!isLiveMode) throw new Error('Configura Supabase oppure usa la modalità demo.');
     const { data, error: signupError } = await supabase.auth.signUp({
       email, password,
-      options: { data: { full_name: name } }, // role is deliberately NOT accepted from the browser.
+      options: { data: { full_name: name, account_type: accountType } },
     });
     if (signupError) { setError(signupError.message); throw signupError; }
     if (data.session && data.user) setUser(await loadProfile(data.user));

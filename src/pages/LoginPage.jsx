@@ -7,7 +7,7 @@ import Brand from '../components/ui/Brand.jsx';
 export default function LoginPage({ onBack }) {
   const { signIn, signUp, demoSignIn, isLiveMode } = useAuth();
   const [mode,setMode] = useState('login');
-  const [values,setValues] = useState({name:'',email:'',password:''});
+  const [values,setValues] = useState({name:'',email:'',password:'',accountType:''});
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [message,setMessage] = useState('');
@@ -16,13 +16,24 @@ export default function LoginPage({ onBack }) {
     if(!isLiveMode) {setError('Per accedere con un account reale configura Supabase. Puoi provare subito la demo.');return;}
     if(mode==='register' && values.password.length<8){setError('La password deve avere almeno 8 caratteri.');return;}
     setBusy(true);
-    try {if(mode==='login') await signIn(values.email,values.password);else {const result=await signUp({name:values.name,email:values.email,password:values.password});if(result.confirmationRequired)setMessage('Controlla la tua email per confermare la registrazione.');}}
+    try {if(mode==='login') await signIn(values.email,values.password);else {const result=await signUp(values);if(result.confirmationRequired)setMessage('Controlla la tua email per confermare la registrazione.');}}
     catch(e){setError(e.message||'Operazione non riuscita.');}finally{setBusy(false);}
   }
   return <div className="auth-page"><section className="auth-form-side"><header className="auth-header"><button className="brand-button" onClick={onBack} aria-label="Torna alla pagina iniziale"><Brand/></button><button className="auth-home-link" onClick={onBack}><ArrowLeft size={16}/> Torna al sito</button></header>
       <div className="auth-form-container"><span className="eyebrow">IL TUO SPAZIO PERSONALE</span><h1>{mode==='login'?'Bentornato.':'Piacere di conoscerti.'}</h1><p className="auth-lead">{mode==='login'?'Accedi a Carmela. Le cose importanti ti aspettano.':'Crea il tuo spazio gratuito, un passo alla volta.'}</p>
         <div className="auth-switch" role="group" aria-label="Tipo di accesso"><button type="button" className={mode==='login'?'active':''} onClick={()=>{setMode('login');setError('');setMessage('');}}>Accedi</button><button type="button" className={mode==='register'?'active':''} onClick={()=>{setMode('register');setError('');setMessage('');}}>Registrati</button></div>
-        <form className="simple-form auth-fields" onSubmit={submit}>{mode==='register' && <label>Come ti chiami?<input required maxLength={70} value={values.name} onChange={e=>setValues({...values,name:e.target.value})} placeholder="Il tuo nome" autoComplete="name"/></label>}
+        <form className="simple-form auth-fields" onSubmit={submit}>
+          {mode === 'register' && <label>Tipo di account
+            <select required value={values.accountType} onChange={e => setValues({ ...values, accountType: e.target.value })}>
+              <option value="" disabled>Seleziona il tuo ruolo</option>
+              <option value="patient">Paziente</option>
+              <option value="caregiver">Caregiver</option>
+            </select>
+          </label>}
+          {mode === 'register' && values.accountType && <small>{values.accountType === 'patient'
+            ? 'Potrai scegliere quali richieste dei caregiver approvare.'
+            : 'Potrai inviare richieste di collegamento alle persone che assisti.'}</small>}
+          {mode==='register' && <label>Come ti chiami?<input required maxLength={70} value={values.name} onChange={e=>setValues({...values,name:e.target.value})} placeholder="Il tuo nome" autoComplete="name"/></label>}
           <label>Indirizzo email<input required type="email" autoComplete="email" value={values.email} onChange={e=>setValues({...values,email:e.target.value})} placeholder="nome@email.it" /></label>
           <label>Password<input required type="password" autoComplete={mode==='login'?'current-password':'new-password'} minLength={mode==='register'?8:undefined} value={values.password} onChange={e=>setValues({...values,password:e.target.value})} placeholder="Inserisci la password" /></label>
           {error && <div className="form-error" role="alert">{error}</div>}{message && <div className="form-success" role="status">{message}</div>}

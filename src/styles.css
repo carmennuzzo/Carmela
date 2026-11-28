@@ -558,3 +558,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.connection-panel { margin-bottom: 20px; }
+.connection-panel > p { margin: 0 0 16px; }
+.connection-panel > [role] { margin-top: 16px; }
+.connection-code { margin-top: 16px; }
+.connection-code p, .connection-row p { margin: 0; }
+.connection-row { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+.connection-row small { display: block; margin-top: 4px; }
+.connection-actions { display: flex; flex-wrap: wrap; gap: 10px; }

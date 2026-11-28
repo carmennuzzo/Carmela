@@ -25,7 +25,7 @@ Apri **http://localhost:5173**. Non compilare le variabili: entra con **Esplora 
 |---|---|---|---|
 | UI v2 minimal responsive | ✅ | ✅ | implementata, build da verificare in locale |
 | Registrazione e login | demo fittizia | Supabase Auth reale | base funzionante, email da configurare |
-| Ruoli | caregiver fittizio | caregiver reale, pro/admin gestiti dal backend | schema predisposto |
+| Ruoli | caregiver fittizio | paziente e caregiver, pro/admin gestiti dal backend | schema predisposto |
 | Assistiti e attività | memoria volatile | CRUD con RLS | base funzionante |
 | Chat Carmelina | **risposte simulate dichiarate** | recupero testuale fonti + LLM (`/api/chat`) | pipeline iniziale, da testare con chiavi |
 | Professionisti | **profili inventati** | elenco pubblico da collegare | solo visualizzazione |
@@ -86,7 +86,7 @@ Per il design v2, vedi [docs/UI_DESIGN.md](docs/UI_DESIGN.md).
 ## 4. Attivare il backend con Supabase (persona 2)
 
 1. Crea un progetto Supabase e apri **SQL Editor**.
-2. Esegui lo script `supabase/migrations/202611280000_init.sql` **una sola volta**, in un progetto nuovo.
+2. In un progetto nuovo esegui le migrazioni in `supabase/migrations` in ordine. In un progetto già inizializzato applica solo `202611280001_care_connections.sql`.
 3. Vai in **Connect** e recupera Project URL e **publishable key** (non secret/service-role key).
 4. Scrivi in `.env.local`:
 
@@ -95,9 +95,9 @@ Per il design v2, vedi [docs/UI_DESIGN.md](docs/UI_DESIGN.md).
    VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
    ```
 
-5. In **Authentication**, configura email confirmation/redirect URL e Allowed URLs per localhost e produzione. La registrazione può richiedere conferma email.
+5. In **Authentication**, configura email confirmation/redirect URL e Allowed URLs per localhost e produzione. Abilita **Confirm email** affinché l’indirizzo venga verificato prima di creare o aprire un invito.
 6. Riavvia il server Vite. Con entrambe le variabili compilate la demo si **disattiva**, ed è disponibile il login reale.
-7. Fai i test RLS con **due account caregiver diversi**; un utente non deve poter leggere/modificare gli assistiti dell'altro nemmeno chiamando Supabase direttamente.
+7. Verifica l’isolamento con due caregiver e prova il collegamento con un account paziente. Il caregiver genera il codice in **Collegamenti** e lo invia in privato. Il paziente apre la richiesta con il codice, controlla il nome del caregiver e decide se approvare. Entrambi possono revocare il collegamento attivo.
 
 **Sicurezza:** la publishable key nel browser non è un segreto; tutte le tabelle esposte hanno RLS. La service-role key e altre chiavi segrete vanno solo lato server. Il database iniziale **non contiene colonne per diagnosi/farmaci/referti**.
 

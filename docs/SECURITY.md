@@ -6,7 +6,9 @@
 
 - Supabase Auth per registrazione/login; sessione JWT gestita dalla libreria.
 - Autorizzazione record a livello di database: RLS `caregiver_id = auth.uid()`.
-- Trigger signup con ruolo pubblico fissato a `caregiver`; niente `role=admin` nella registrazione.
+- Il trigger di registrazione assegna `patient` o `caregiver`. I ruoli privilegiati sono assegnati tramite operazioni amministrative.
+- Gli inviti scadono dopo 48 ore. Il database conserva il solo hash del codice e lo elimina quando viene usato o annullato. Le funzioni del database controllano il ruolo, l’identità e lo stato della richiesta.
+- L’approvazione rende visibile il nome di profilo alle due parti fino alla revoca. Il database registra i tempi di creazione, apertura, decisione e chiusura.
 - Concessioni di update sui profili limitate alla colonna `full_name`, non `role`.
 - Check lato server del JWT prima di `/api/chat` e `/api/checkout`.
 - Segreti lato server. `.env.local` ignorato da Git; `VITE_` è pubblico.

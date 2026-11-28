@@ -8,6 +8,7 @@ import RecipientsPage from './pages/RecipientsPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 import CarmelinaPage from './pages/CarmelinaPage.jsx';
 import ProfessionalsPage from './pages/ProfessionalsPage.jsx';
+import ConnectionsPage from './pages/ConnectionsPage.jsx';
 import BillingPage from './pages/BillingPage.jsx';
 
 const screens = {
@@ -17,6 +18,7 @@ const screens = {
   ai: CarmelinaPage,
   professionals: ProfessionalsPage,
   billing: BillingPage,
+  connections: ConnectionsPage,
 };
 
 // TEAM 1 — deliberately simple internal routing for hackathon; later migrate to React Router.
@@ -30,6 +32,11 @@ export default function App() {
       ? <LandingPage onStart={() => setPublicPage('login')} />
       : <LoginPage onBack={() => setPublicPage('landing')} />;
   }
-  const Screen = screens[page] || DashboardPage;
-  return <AppLayout currentPage={page} navigate={setPage}><Screen navigate={setPage} /></AppLayout>;
+  const canManageConnections = user.role === 'caregiver' && !user.isDemo;
+  const currentPage = user.role === 'patient' ? 'connections'
+    : page === 'connections' && !canManageConnections ? 'dashboard' : page;
+  const Screen = screens[currentPage] || DashboardPage;
+  return <AppLayout currentPage={currentPage} navigate={setPage}>
+    <Screen key={user.id} navigate={setPage} />
+  </AppLayout>;
 }
