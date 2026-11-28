@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { ArrowRight, Pencil, ShieldAlert } from 'lucide-react';
+import Modal from '../../components/Modal.jsx';
+import { useCareData } from '../../context/CareDataContext.jsx';
+import { useProfileData } from '../../context/ProfileDataContext.jsx';
+import { REGIONI } from '../../../shared/regioni.js';
+import { CAPACITA, CONVIVENZA, LEGGE_104, normalizzaProfilo } from '../../lib/profilo.js';
+
+const label = (elenco, id) => elenco.find((e) => e.id === id)?.label;
+const euro = (v) => v == null ? null : Number(v).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+
+// RF-03: anagrafica con codice fiscale, età, regione e città, rapporto, medico di base,
+// ISEE e riconoscimenti già ottenuti. RF-05/RF-38: capacità di dare il consenso.
+export default function AnagraficaTab({ recipient }) {
+  const { updateRecipient } = useCareData();
+  const { profiloDi, salvaProfilo } = useProfileData();
+  const profilo = profiloDi(recipient.id);
+  const [open, setOpen] = useState(false);
+
+  const riconoscimenti = [
+    profilo.legge104 !== 'no' && `Legge 104: ${label(LEGGE_104, profilo.legge104).toLowerCase()}`,
+    profilo.invalidita_percentuale != null && `Invalidità civile ${profilo.invalidita_percentuale}%`,
+    profilo.accompagnamento && 'Indennità di accompagnamento',
+  ].filter(Boolean);
+
+  const fatti = [
+    ['Nome o soprannome', recipient.nickname],
+    ['Rapporto con te', recipient.relationship],
+    ['Età', recipient.anno_nascita ? `${new Date().getFullYear() - recipient.anno_nascita} anni circa (nato/a nel ${recipient.anno_nascita})` : null],
+    ['Dove vive', [profilo.comune, recipient.regione].filter(Boolean).join(', ') || null],
+    ['Con chi vive', profilo.convivenza ? label(CONVIVENZA, profilo.convivenza) : null],
+    ['Codice fiscale', profilo.codice_fiscale ? `${profilo.codice_fiscale.slice(0, 6)}••••••••••` : null],
+    ['Medico di base', profilo.medico_base],
+    ['ISEE', profilo.isee_valore != null ? `${euro(profilo.isee_valore)}${profilo.isee_anno ? ` (${profilo.isee_anno})` : ''}` : null],
+    ['Decide da sola/o?', profilo.capacita ? label(CAPACITA, profilo.capacita) : null],
+    ['Riconoscimenti', riconoscimenti.length ? riconoscimenti.join(' · ') : 'Nessuno indicato'],
+  ];
+
+  return <div className="panel profile-tab">
+    <div className="panel-heading">
+      <div><span className="eyebrow">ANAGRAFICA</span><h2>Chi è {recipient.nickname}</h2></div>
+      <button className="btn btn-outline btn-sm" type="button" onClick={() => setOpen(true)}><Pencil size={15}/> Modifica</button>
+    </div>
+    <dl className="facts-grid">
+      {fatti.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v ? '' : 'is-empty'}>{v || 'Da compilare'}</dd></div>)}
+    </dl>
+    {profilo.capacita === 'non_autonomo' && <div className="inline-banner warn-banner"><ShieldAlert size={18}/><span>Rappresenti {recipient.nickname}: carica la nomina o la delega e la tessera sanitaria nella scheda <strong>Documenti</strong>.</span></div>}
+    {open && <AnagraficaModal recipient={recipient} profilo={profilo} onClose={() => setOpen(false)}
+      onSave={async (base, extra) => { normalizzaProfilo(extra); await updateRecipient(recipient.id, base); await salvaProfilo(recipient.id, extra); setOpen(false); }} />}
+  </div>;
+}
+
+function AnagraficaModal({ recipient, profilo, onClose, onSave }) {
+  const [base, setBase] = useState({
+    nickname: recipient.nickname || '', relationship: recipient.relationship || '',
+    regione: recipient.regione || '', anno_nascita: recipient.anno_nascita ?? '',
+  });
+  const [extra, setExtra] = useState({
+    ...profilo, isee_valore: profilo.isee_valore ?? '', isee_anno: profilo.isee_anno ?? '',
+    invalidita_percentuale: profilo.invalidita_percentuale ?? '',
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const b = (k) => (e) => setBase({ ...base, [k]: e.target.value });
+  const x = (k) => (e) => setExtra({ ...extra, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setError('');
+    try { await onSave(base, extra); } catch (err) { setError(err.message || 'Salvataggio non riuscito.'); } finally { setBusy(false); }
+  }
+
+  return <Modal title="Anagrafica" subtitle="Compila quello che sai: puoi completare dopo." onClose={onClose}>
+    <form className="simple-form" onSubmit={submit}>
+      <fieldset className="form-group"><legend>Chi è</legend>
+        <label>Nome o soprannome<input autoFocus required maxLength={70} value={base.nickname} onChange={b('nickname')} /></label>
+        <label>Rapporto con te<input maxLength={70} value={base.relationship} onChange={b('relationship')} placeholder="Per esempio: Padre" /></label>
+        <label>Anno di nascita<input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={base.anno_nascita} onChange={b('anno_nascita')} /></label>
+        <label>Codice fiscale <small>(serve per le pratiche; resta nel profilo)</small><input maxLength={16} value={extra.codice_fiscale} onChange={(e) => setExtra({ ...extra, codice_fiscale: e.target.value.toUpperCase() })} autoComplete="off" spellCheck={false} /></label>
+      </fieldset>
+      <fieldset className="form-group"><legend>Dove vive</legend>
+        <label>Regione<select value={base.regione} onChange={b('regione')}><option value="">Non indicata</option>{REGIONI.map((r) => <option key={r}>{r}</option>)}</select></label>
+        <label>Comune<input maxLength={80} value={extra.comune} onChange={x('comune')} placeholder="Per esempio: Caserta" /></label>
+        <label>Con chi vive<select value={extra.convivenza} onChange={x('convivenza')}>{CONVIVENZA.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+      </fieldset>
+      <fieldset className="form-group"><legend>Salute e pratiche</legend>
+        <label>Medico di base<input maxLength={90} value={extra.medico_base} onChange={x('medico_base')} placeholder="Per esempio: Dott. Rossi" /></label>
+        <div className="form-row">
+          <label>ISEE (€)<input inputMode="decimal" value={extra.isee_valore} onChange={x('isee_valore')} placeholder="14200" /></label>
+          <label>Anno ISEE<input type="number" inputMode="numeric" value={extra.isee_anno} onChange={x('isee_anno')} placeholder={String(new Date().getFullYear())} /></label>
+        </div>
+        <label>Legge 104<select value={extra.legge104} onChange={x('legge104')}>{LEGGE_104.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}</select></label>
+        <label>Invalidità civile riconosciuta (%) <small>(lascia vuoto se non c’è)</small><input type="number" min={0} max={100} value={extra.invalidita_percentuale} onChange={x('invalidita_percentuale')} /></label>
+        <label className="check-label"><input type="checkbox" checked={extra.accompagnamento} onChange={x('accompagnamento')} /> Riceve l’indennità di accompagnamento</label>
+      </fieldset>
+      <fieldset className="form-group"><legend>La persona può capire e decidere da sola?</legend>
+        {CAPACITA.map((c) => <label key={c.id} className="radio-card"><input type="radio" name="capacita" value={c.id} checked={extra.capacita === c.id} onChange={x('capacita')} /><span><strong>{c.label}</strong><small>{c.hint}</small></span></label>)}
+      </fieldset>
+      <p className="privacy-footnote"><ShieldAlert size={16}/> Prototipo: usa solo dati inventati.</p>
+      {error && <div role="alert" className="form-error">{error}</div>}
+      <div className="modal-actions"><button className="btn btn-outline" type="button" onClick={onClose}>Annulla</button><button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Salvataggio…' : 'Salva'} <ArrowRight size={16}/></button></div>
+    </form>
+  </Modal>;
+}

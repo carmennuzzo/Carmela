@@ -5,11 +5,16 @@ import { X } from 'lucide-react';
 export default function Modal({ title, subtitle, onClose, children }) {
   const panelRef = useRef(null);
   const closeRef = useRef(onClose);
+  // Captured during the first render, before any autoFocus inside the dialog moves focus.
+  const previousRef = useRef(typeof document !== 'undefined' ? document.activeElement : null);
   useEffect(()=>{closeRef.current=onClose;},[onClose]);
   useEffect(() => {
-    const previous = document.activeElement;
+    const previous = previousRef.current;
     const panel = panelRef.current;
-    panel?.querySelector('input, select, textarea, button')?.focus();
+    // Keep a field focused by autoFocus; otherwise focus the first control of the content, not the close button.
+    if (panel && !panel.contains(document.activeElement)) {
+      (panel.querySelector('.modal-content :is(input, select, textarea, button)') || panel.querySelector('button'))?.focus();
+    }
     const keydown = (event) => {
       if(event.key === 'Escape') {event.preventDefault();closeRef.current();}
       if(event.key !== 'Tab' || !panel) return;
