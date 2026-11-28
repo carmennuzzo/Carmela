@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
+import ProssimoPasso from '../components/ProssimoPasso.jsx';
 
 // TEAM 1: the only question this screen should answer is "Cosa serve oggi?".
 // TEAM 2: data contracts stay inside useCareData; no direct Supabase queries here.
@@ -26,6 +27,7 @@ export default function DashboardPage({ navigate }) {
   return <div className="screen-enter dashboard-screen">
     <PageHeader eyebrow={dayLabel(today).toUpperCase()} title={<>{greeting()}, {firstName}<span className="hello-dot">.</span></>} description="Le cose importanti di oggi, tutte in un posto." />
     {user.isDemo && <div className="demo-banner"><span><Sparkles size={16}/></span><p><strong>Stai esplorando una demo.</strong> Le informazioni sono inventate e non vengono salvate online.</p></div>}
+    <ProssimoPasso navigate={navigate} />
     {(error || toggleError) && <div className="form-error" role="alert">{error || toggleError}</div>}
     <section className="today-grid" aria-label="La tua giornata">
       <div className="today-main panel">

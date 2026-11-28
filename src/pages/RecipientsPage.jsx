@@ -6,7 +6,8 @@ import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import Modal from '../components/Modal.jsx';
 import { REGIONI } from '../../shared/regioni.js';
-import { checklistDocumenti, completezzaAnagrafica, htmlPerMedico } from '../lib/profilo.js';
+import { checklistDocumenti, completezzaAnagrafica } from '../lib/profilo.js';
+import { esportaPerMedico } from '../lib/esporta.js';
 import AnagraficaTab from './profilo/AnagraficaTab.jsx';
 import PatologieTab from './profilo/PatologieTab.jsx';
 import TerapieTab from './profilo/TerapieTab.jsx';
@@ -35,15 +36,6 @@ function prossimoPasso({ recipient, profilo, patologie, terapie, documenti, cerc
   if (!cerchio.length) return { scheda: 'cerchio', testo: 'Invita un familiare', dettaglio: 'Dividere i compiti aiuta: non sei solo/a.' };
   if (compilati < totale) return { scheda: 'anagrafica', testo: 'Completa le ultime informazioni', dettaglio: `${compilati} su ${totale} compilate.` };
   return null;
-}
-
-function esportaPerMedico(dati) {
-  const finestra = window.open('', '_blank');
-  if (!finestra) throw new Error('Il browser ha bloccato la nuova finestra: consenti i pop-up e riprova.');
-  finestra.document.write(htmlPerMedico(dati));
-  finestra.document.close();
-  finestra.focus();
-  finestra.print();
 }
 
 // Profilo dell'assistito: anagrafica, patologie, terapie, documenti e cerchio familiare

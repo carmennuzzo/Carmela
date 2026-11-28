@@ -13,7 +13,7 @@ const primary = [
 ];
 const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];
 const connections = { id: 'connections', title: 'Collegamenti', icon: Link2 };
-const all = [connections, ...primary, ...secondary, { id: 'billing', title: 'Carmela Pro' }];
+const all = [connections, ...primary, ...secondary, { id: 'billing', title: 'Carmela Pro' }, { id: 'benvenuto', title: 'Benvenuto' }, { id: 'percorso', title: 'Percorso guidato' }];
 
 export default function AppLayout({ currentPage, navigate, children }) {
   const { user, signOut } = useAuth();

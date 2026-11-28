@@ -4,6 +4,7 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { CareDataProvider } from './context/CareDataContext.jsx';
 import { ProfileDataProvider } from './context/ProfileDataContext.jsx';
+import { PercorsoProvider } from './context/PercorsoContext.jsx';
 import './styles.css';
 
 createRoot(document.getElementById('root')).render(
@@ -11,7 +12,9 @@ createRoot(document.getElementById('root')).render(
     <AuthProvider>
       <CareDataProvider>
         <ProfileDataProvider>
-          <App />
+          <PercorsoProvider>
+            <App />
+          </PercorsoProvider>
         </ProfileDataProvider>
       </CareDataProvider>
     </AuthProvider>
