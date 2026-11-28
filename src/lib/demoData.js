@@ -33,10 +33,25 @@ export const demoCerchio = [
   { id: 'demo-cer-1', recipient_id: 'demo-recipient-1', nome: 'Luca', contatto: 'luca@esempio.example', rapporto: 'Figlio/a', permesso: 'terapie', stato: 'attivo', created_at: '2026-11-20T08:00:00Z' },
 ];
 
+// Professionisti INVENTATI per la demo: nessuno è verificato o contattabile.
+const pro = (id, name, professione, specializzazione, citta, provincia, regione, volontario) =>
+  ({ id: `demo-pro-${id}`, name, professione, specializzazione, citta, provincia, regione, volontario,
+    initials: name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase() });
+
 export const demoProfessionals = [
-  { id: 'demo-pro-1', name: 'Giulia R.', category: 'Fisioterapia', location: 'Caserta', tag: 'Disponibilità da verificare', initials: 'GR' },
-  { id: 'demo-pro-2', name: 'Andrea M.', category: 'Supporto psicologico', location: 'Napoli', tag: 'Profilo esempio', initials: 'AM' },
-  { id: 'demo-pro-3', name: 'Elena P.', category: 'Assistenza domiciliare', location: 'Caserta', tag: 'Profilo esempio', initials: 'EP' },
+  pro(1, 'Giulia R.', 'Fisioterapista', 'Riabilitazione a domicilio', 'Caserta', 'Caserta', 'Campania', false),
+  pro(2, 'Andrea M.', 'Psicologo', 'Supporto ai caregiver', 'Napoli', 'Napoli', 'Campania', false),
+  pro(3, 'Elena P.', 'OSS', 'Assistenza domiciliare', 'Aversa', 'Caserta', 'Campania', false),
+  pro(4, 'Marco D.', 'Medico', 'Geriatria', 'Salerno', 'Salerno', 'Campania', false),
+  pro(5, 'Anna V.', 'Psicologo', 'Gruppi di auto-aiuto', 'Caserta', 'Caserta', 'Campania', true),
+  pro(6, 'Paolo S.', 'Esperto welfare', 'Pratiche Legge 104 e invalidità', 'Benevento', 'Benevento', 'Campania', true),
+  pro(7, 'Sara L.', 'Infermiere', 'Medicazioni e prelievi a domicilio', 'Avellino', 'Avellino', 'Campania', false),
+  pro(8, 'Luca F.', 'Avvocato', 'Amministrazione di sostegno', 'Roma', 'Roma', 'Lazio', false),
+  pro(9, 'Chiara B.', 'Assistente sociale', 'Servizi del Comune e ASL', 'Latina', 'Latina', 'Lazio', true),
+  pro(10, 'Davide C.', 'Medico', 'Medicina palliativa', 'Roma', 'Roma', 'Lazio', true),
+  pro(11, 'Francesca T.', 'Psicologo', 'Demenze e Alzheimer', 'Milano', 'Milano', 'Lombardia', false),
+  pro(12, 'Roberto N.', 'Infermiere', 'Assistenza notturna', 'Bari', 'Bari', 'Puglia', false),
+  pro(13, 'Marta G.', 'OSS', 'Igiene e mobilizzazione', 'Palermo', 'Palermo', 'Sicilia', true),
 ];
 
 // The demo assistant is a local script, NOT a generative model nor genuine RAG.

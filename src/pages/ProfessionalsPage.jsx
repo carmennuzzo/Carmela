@@ -1,16 +1,51 @@
 import { useState } from 'react';
-import { ArrowRight, MapPin, Search, ShieldAlert, UsersRound } from 'lucide-react';
+import { ArrowRight, HandHeart, MapPin, Search, ShieldAlert, UsersRound, X } from 'lucide-react';
 import { demoProfessionals } from '../lib/demoData.js';
+import { COSTI, FILTRI_VUOTI, PROFESSIONI, filtraProfessionisti, filtriAttivi, provinceDisponibili } from '../lib/professionisti.js';
+import { REGIONI } from '../../shared/regioni.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
+import './professionisti.css';
 
-// TEAM 4: directory is an explicitly fictional teaser; real verified profiles to be implemented later.
+// RF-23: ricerca per regione, provincia, professione e costo (a pagamento / volontario).
+// TEAM 4: elenco dimostrativo; i profili veri e verificati arriveranno dalla tabella professionals.
 export default function ProfessionalsPage() {
-  const [filter,setFilter] = useState('');
-  const matches = demoProfessionals.filter(p => [p.name,p.category,p.location].join(' ').toLowerCase().includes(filter.toLowerCase()));
-  return <div className="screen-enter"><PageHeader eyebrow="QUANDO SERVE UNA MANO IN PIÙ" title="Trova supporto" description="In futuro, uno spazio per incontrare professionisti e risorse utili."/>
+  const [filtri, setFiltri] = useState(FILTRI_VUOTI);
+  const risultati = filtraProfessionisti(demoProfessionals, filtri);
+  const province = provinceDisponibili(demoProfessionals, filtri.regione);
+  const attivi = filtriAttivi(filtri);
+  const set = (k) => (e) => setFiltri((f) => ({ ...f, [k]: e.target.value, ...(k === 'regione' ? { provincia: '' } : {}) }));
+
+  return <div className="screen-enter"><PageHeader eyebrow="QUANDO SERVE UNA MANO IN PIÙ" title="Trova supporto" description="Medici, psicologi, infermieri e volontari vicino a te."/>
     <div className="inline-banner"><ShieldAlert size={18}/><span>Questi sono <strong>profili di esempio</strong>, non professionisti verificati o prenotabili.</span></div>
-    <div className="directory-search"><Search size={19}/><input aria-label="Cerca professionisti" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Cerca per professione o città"/></div>
-    {matches.length ? <div className="directory-grid">{matches.map((person,i)=><article className="directory-card" key={person.id}><span className={`directory-avatar avatar-shade-${i%4}`}>{person.initials}</span><span className="eyebrow">PROFILO DIMOSTRATIVO</span><h2>{person.name}</h2><p className="directory-specialty">{person.category}</p><p className="directory-location"><MapPin size={16}/>{person.location}</p><div className="directory-card-footer"><button type="button" className="btn btn-outline btn-block" disabled>Contatto non disponibile <ArrowRight size={16}/></button></div></article>)}</div> : <div className="panel"><EmptyState icon={UsersRound} title="Nessun risultato" description="Prova una città o una professione diversa."/></div>}
+
+    <section className="panel pro-filters" aria-label="Filtra i professionisti">
+      <div className="directory-search"><Search size={19}/><input aria-label="Cerca per nome o servizio" value={filtri.testo} onChange={set('testo')} placeholder="Cerca per nome o servizio (es. Alzheimer)"/></div>
+      <div className="pro-filter-grid">
+        <label>Regione<select value={filtri.regione} onChange={set('regione')}><option value="">Tutte le regioni</option>{REGIONI.map((r) => <option key={r}>{r}</option>)}</select></label>
+        <label>Provincia<select value={filtri.provincia} onChange={set('provincia')} disabled={!filtri.regione}>
+          <option value="">{filtri.regione ? 'Tutte le province' : 'Scegli prima la regione'}</option>
+          {province.map((p) => <option key={p}>{p}</option>)}
+        </select></label>
+        <label>Professione<select value={filtri.professione} onChange={set('professione')}><option value="">Tutte le professioni</option>{PROFESSIONI.map((p) => <option key={p}>{p}</option>)}</select></label>
+        <fieldset className="pro-cost"><legend>Costo</legend>
+          <div className="segmented" role="group">{COSTI.map((c) => <button key={c.id || 'tutti'} type="button" className={filtri.costo === c.id ? 'selected' : ''} aria-pressed={filtri.costo === c.id} onClick={() => setFiltri((f) => ({ ...f, costo: c.id }))}>{c.label}</button>)}</div>
+        </fieldset>
+      </div>
+      <div className="pro-filter-summary" role="status">
+        <span>{risultati.length === 1 ? '1 professionista trovato' : `${risultati.length} professionisti trovati`}</span>
+        {attivi > 0 && <button type="button" className="text-link" onClick={() => setFiltri(FILTRI_VUOTI)}><X size={15}/> Azzera filtri</button>}
+      </div>
+    </section>
+
+    {risultati.length ? <div className="directory-grid">{risultati.map((person, i) => <article className="directory-card" key={person.id}>
+      <div className="pro-card-top"><span className={`directory-avatar avatar-shade-${i % 4}`}>{person.initials}</span>
+        <span className={`pro-cost-badge ${person.volontario ? 'is-volunteer' : ''}`}>{person.volontario ? <><HandHeart size={13}/> Volontario</> : 'A pagamento'}</span></div>
+      <span className="eyebrow">PROFILO DIMOSTRATIVO</span>
+      <h2>{person.name}</h2>
+      <p className="directory-specialty">{person.professione} · {person.specializzazione}</p>
+      <p className="directory-location"><MapPin size={16}/>{person.citta} ({person.provincia}), {person.regione}</p>
+      <div className="directory-card-footer"><button type="button" className="btn btn-outline btn-block" disabled>Contatto non disponibile <ArrowRight size={16}/></button></div>
+    </article>)}</div> : <div className="panel"><EmptyState icon={UsersRound} title="Nessun risultato" description="Prova a togliere un filtro o a scegliere una zona più ampia." action={<button type="button" className="btn btn-outline" onClick={() => setFiltri(FILTRI_VUOTI)}>Azzera filtri</button>}/></div>}
   </div>;
 }
