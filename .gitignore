@@ -14,3 +14,6 @@ coverage/
 *.log
 # File di sistema di macOS.
 .DS_Store
+
+# Note personali, fuori dal repo.
+DA_FARE_ALLA_FINE.md
