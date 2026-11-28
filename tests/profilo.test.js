@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cercaFarmaci, estraiAic, trovaPerAic, FARMACI_DEMO } from '../src/lib/farmaci.js';
 import { creaChiave, cifra, decifra } from '../src/lib/cifratura.js';
 import {
-  checklistDocumenti, codiceFiscaleValido, completezzaAnagrafica, erroreFile, htmlPerMedico,
+  RAPPORTI, checklistDocumenti, codiceFiscaleValido, completezzaAnagrafica, erroreFile, htmlPerMedico,
   MAX_BYTES, normalizzaInvito, normalizzaProfilo, normalizzaTerapia, parseOrari,
 } from '../src/lib/profilo.js';
 
@@ -131,6 +131,8 @@ describe('cerchio familiare (RF-04)', () => {
     assert.throws(() => normalizzaInvito({ nome: 'Luca', contatto: 'luca', permesso: 'lettura' }), /email o un numero/);
     assert.throws(() => normalizzaInvito({ nome: 'Luca', contatto: 'luca@esempio.it', permesso: 'admin' }), /permesso/);
     assert.throws(() => normalizzaInvito({ nome: ' ', contatto: 'luca@esempio.it', permesso: 'lettura' }), /nome/);
+    assert.ok(RAPPORTI.includes('Infermiere/a') && RAPPORTI.some((r) => r.startsWith('OSS')));
+    assert.equal(normalizzaInvito({ nome: 'Rosa', contatto: 'rosa@esempio.it', rapporto: 'OSS (operatore socio-sanitario)', permesso: 'terapie' }).rapporto, 'OSS (operatore socio-sanitario)');
   });
 });
 

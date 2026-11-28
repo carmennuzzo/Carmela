@@ -39,7 +39,7 @@ export default function CerchioTab({ recipient }) {
         </span>
       </li>)}
     </ul>
-    {!membri.length && <EmptyState icon={UsersRound} title="Non sei solo/a" description="Invita figli, nipoti o fratelli: ognuno con il proprio account e il permesso che scegli tu." />}
+    {!membri.length && <EmptyState icon={UsersRound} title="Non sei solo/a" description="Invita figli, nipoti o fratelli, ma anche l’infermiere o l’OSS che vi segue: ognuno con il proprio account e il permesso che scegli tu." />}
     {error && <div role="alert" className="form-error">{error}</div>}
     <dl className="permission-legend">{PERMESSI.map((p) => <div key={p.id}><dt>{p.label}</dt><dd>{p.hint}</dd></div>)}</dl>
     {open && <InvitoModal recipient={recipient} onClose={() => setOpen(false)} onSave={async (dati) => { await invitaFamiliare(recipient.id, dati); setOpen(false); }} />}
@@ -59,7 +59,7 @@ function InvitoModal({ recipient, onClose, onSave }) {
     <form className="simple-form" onSubmit={submit}>
       <label>Nome<input autoFocus required maxLength={70} value={form.nome} onChange={set('nome')} placeholder="Per esempio: Luca" /></label>
       <label>Email o telefono<input required maxLength={120} value={form.contatto} onChange={set('contatto')} autoComplete="off" /></label>
-      <label>Rapporto con {recipient.nickname}<select value={form.rapporto} onChange={set('rapporto')}><option value="">Scegli…</option>{RAPPORTI.map((r) => <option key={r}>{r}</option>)}</select></label>
+      <label>Chi è per {recipient.nickname}<select value={form.rapporto} onChange={set('rapporto')}><option value="">Scegli…</option>{RAPPORTI.map((r) => <option key={r}>{r}</option>)}</select></label>
       <fieldset className="form-group"><legend>Cosa potrà fare</legend>
         {PERMESSI.map((p) => <label key={p.id} className="radio-card"><input type="radio" name="permesso" value={p.id} checked={form.permesso === p.id} onChange={set('permesso')} /><span><strong>{p.label}</strong><small>{p.hint}</small></span></label>)}
       </fieldset>
