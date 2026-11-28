@@ -77,6 +77,10 @@ describe('anagrafica (RF-03)', () => {
     assert.throws(() => normalizzaProfilo({ isee_valore: '-5' }), /ISEE/);
     assert.throws(() => normalizzaProfilo({ invalidita_percentuale: '120' }), /0 a 100/);
     assert.throws(() => normalizzaProfilo({ legge104: 'boh' }), /104/);
+    assert.throws(() => normalizzaProfilo({ medico_telefono: 'chiamami' }), /numero del medico/);
+    assert.throws(() => normalizzaProfilo({ medico_email: 'studio' }), /email del medico/);
+    const medico = normalizzaProfilo({ medico_telefono: ' +39 0823 123456 ', medico_email: 'studio@esempio.it' });
+    assert.deepEqual([medico.medico_telefono, medico.medico_email], ['+39 0823 123456', 'studio@esempio.it']);
   });
 
   it('conta i campi chiave compilati', () => {

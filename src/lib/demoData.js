@@ -13,7 +13,7 @@ export const demoTasks = [
 // Profilo esteso (anagrafica, patologie, terapie, cerchio): tutto INVENTATO.
 export const demoProfili = {
   'demo-recipient-1': {
-    recipient_id: 'demo-recipient-1', codice_fiscale: '', comune: 'Caserta', medico_base: 'Dott.ssa Esempio',
+    recipient_id: 'demo-recipient-1', codice_fiscale: '', comune: 'Caserta', medico_base: 'Dott.ssa Esempio', medico_telefono: '0823 000000', medico_email: 'studio@esempio.example',
     convivenza: 'caregiver', capacita: 'capace', isee_valore: 14200, isee_anno: 2026,
     legge104: 'in_corso', invalidita_percentuale: null, accompagnamento: false,
   },

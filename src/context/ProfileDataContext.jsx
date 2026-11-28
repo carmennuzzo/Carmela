@@ -16,7 +16,7 @@ import { demoCerchio, demoPatologie, demoProfili, demoTerapie } from '../lib/dem
 
 const ProfileContext = createContext(null);
 
-const COLONNE_PROFILO = 'recipient_id,codice_fiscale,comune,medico_base,convivenza,capacita,isee_valore,isee_anno,legge104,invalidita_percentuale,accompagnamento';
+const COLONNE_PROFILO = 'recipient_id,codice_fiscale,comune,medico_base,medico_telefono,medico_email,convivenza,capacita,isee_valore,isee_anno,legge104,invalidita_percentuale,accompagnamento';
 const COLONNE_PATOLOGIA = 'id,recipient_id,nome,data_diagnosi,note,created_at';
 const COLONNE_TERAPIA = 'id,recipient_id,farmaco,principio_attivo,aic,dose,orari,indicazione,note,created_at';
 const COLONNE_CERCHIO = 'id,recipient_id,nome,contatto,rapporto,permesso,stato,created_at';

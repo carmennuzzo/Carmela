@@ -27,6 +27,8 @@ export const PROFILO_VUOTO = {
   codice_fiscale: '',
   comune: '',
   medico_base: '',
+  medico_telefono: '',
+  medico_email: '',
   convivenza: '',
   capacita: '',
   isee_valore: '',
@@ -66,10 +68,17 @@ export function normalizzaProfilo(input, { annoCorrente = new Date().getFullYear
   if (!CONVIVENZA.some((c) => c.id === p.convivenza)) throw new Error('Convivenza non valida.');
   if (p.capacita && !CAPACITA.some((c) => c.id === p.capacita)) throw new Error('Scelta sul consenso non valida.');
 
+  const telefono = String(p.medico_telefono ?? '').trim();
+  if (telefono && !/^\+?[0-9 ]{6,20}$/.test(telefono)) throw new Error('Il numero del medico non è valido: usa solo cifre e spazi.');
+  const email = String(p.medico_email ?? '').trim();
+  if (email && !EMAIL.test(email)) throw new Error("L'email del medico non è valida.");
+
   return {
     codice_fiscale: cf,
     comune: testo(p.comune, 80),
     medico_base: testo(p.medico_base, 90),
+    medico_telefono: telefono,
+    medico_email: email.slice(0, 120),
     convivenza: p.convivenza,
     capacita: p.capacita || '',
     isee_valore: isee,

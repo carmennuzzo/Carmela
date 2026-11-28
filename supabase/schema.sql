@@ -111,6 +111,8 @@ create table if not exists public.recipient_profiles (
     check (codice_fiscale = '' or codice_fiscale ~ '^[A-Z]{6}[0-9]{2}[A-EHLMPRST][0-9]{2}[A-Z][0-9]{3}[A-Z]$'),
   comune text not null default '' check (char_length(comune) <= 80),
   medico_base text not null default '' check (char_length(medico_base) <= 90),
+  medico_telefono text not null default '' check (medico_telefono = '' or medico_telefono ~ '^\+?[0-9 ]{6,20}$'),
+  medico_email text not null default '' check (char_length(medico_email) <= 120),
   convivenza text not null default '' check (convivenza in ('', 'solo', 'caregiver', 'famiglia', 'struttura')),
   capacita text not null default '' check (capacita in ('', 'capace', 'non_autonomo')),
   isee_valore numeric(10,2) check (isee_valore is null or isee_valore between 0 and 1000000),
@@ -122,6 +124,13 @@ create table if not exists public.recipient_profiles (
   constraint fk_profile_recipient_owner foreign key (recipient_id, caregiver_id)
     references public.care_recipients(id, caregiver_id) on delete cascade
 );
+
+-- Contatti del medico di base: aggiunti dopo, per i database già configurati.
+alter table public.recipient_profiles
+  add column if not exists medico_telefono text not null default ''
+    check (medico_telefono = '' or medico_telefono ~ '^\+?[0-9 ]{6,20}$'),
+  add column if not exists medico_email text not null default ''
+    check (char_length(medico_email) <= 120);
 
 create table if not exists public.recipient_conditions (
   id uuid primary key default gen_random_uuid(),

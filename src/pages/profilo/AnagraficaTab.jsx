@@ -30,7 +30,7 @@ export default function AnagraficaTab({ recipient }) {
     ['Dove vive', [profilo.comune, recipient.regione].filter(Boolean).join(', ') || null],
     ['Con chi vive', profilo.convivenza ? label(CONVIVENZA, profilo.convivenza) : null],
     ['Codice fiscale', profilo.codice_fiscale ? `${profilo.codice_fiscale.slice(0, 6)}••••••••••` : null],
-    ['Medico di base', profilo.medico_base],
+    ['Medico di base', [profilo.medico_base, profilo.medico_telefono && `tel. ${profilo.medico_telefono}`, profilo.medico_email].filter(Boolean).join(' · ') || null],
     ['ISEE', profilo.isee_valore != null ? `${euro(profilo.isee_valore)}${profilo.isee_anno ? ` (${profilo.isee_anno})` : ''}` : null],
     ['Decide da sola/o?', profilo.capacita ? label(CAPACITA, profilo.capacita) : null],
     ['Riconoscimenti', riconoscimenti.length ? riconoscimenti.join(' · ') : 'Nessuno indicato'],
@@ -84,6 +84,10 @@ function AnagraficaModal({ recipient, profilo, onClose, onSave }) {
       </fieldset>
       <fieldset className="form-group"><legend>Salute e pratiche</legend>
         <label>Medico di base<input maxLength={90} value={extra.medico_base} onChange={x('medico_base')} placeholder="Per esempio: Dott. Rossi" /></label>
+        <div className="form-row">
+          <label>Telefono del medico<input type="tel" inputMode="tel" maxLength={20} value={extra.medico_telefono} onChange={x('medico_telefono')} placeholder="0823 123456" /></label>
+          <label>Email del medico <small>(facoltativa)</small><input type="email" maxLength={120} value={extra.medico_email} onChange={x('medico_email')} placeholder="studio@esempio.it" /></label>
+        </div>
         <div className="form-row">
           <label>ISEE (€)<input inputMode="decimal" value={extra.isee_valore} onChange={x('isee_valore')} placeholder="14200" /></label>
           <label>Anno ISEE<input type="number" inputMode="numeric" value={extra.isee_anno} onChange={x('isee_anno')} placeholder={String(new Date().getFullYear())} /></label>
