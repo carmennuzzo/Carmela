@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, BookOpen, Heart, LockKeyhole, MessageCircle, ShieldAlert, Sparkles } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+import { demoAiResponse } from '../lib/demoData.js';
+import { supabase } from '../lib/supabase.js';
+import PageHeader from '../components/ui/PageHeader.jsx';
+
+// TEAM 3 owns /api/chat and retrieval. TEAM 1 owns only the view.
+// Local demo replies must NEVER be presented as live AI or real RAG.
+const suggested = [
+  'Dove trovo informazioni sulla Legge 104?',
+  'Come posso organizzare gli impegni?',
+  'Dove cercare servizi di assistenza?',
+];
+
+export default function CarmelinaPage() {
+  const { user, isLiveMode } = useAuth();
+  const [messages,setMessages] = useState([]);
+  const [draft,setDraft] = useState('');
+  const [busy,setBusy] = useState(false);
+  const endRef = useRef(null);
+  useEffect(() => { if(messages.length>1) endRef.current?.scrollIntoView({ behavior:'smooth', block:'end' }); },[messages,busy]);
+  async function send(text=draft) {
+    const question=text.trim();
+    if(!question || busy)return;
+    if(question.length>1200) return;
+    setDraft('');
+    setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'user',text:question,sources:[]}]);
+    setBusy(true);
+    try {
+      if(!isLiveMode) {
+        // Explicit demo stub: never infer a medical answer from personal information.
+        setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'assistant',text:demoAiResponse.reply,sources:demoAiResponse.sources,demo:true}]);
+      } else {
+        const {data:{session}}=await supabase.auth.getSession();
+        if(!session?.access_token) throw new Error('Sessione non disponibile. Accedi nuovamente.');
+        const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({question})});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok) throw new Error(data.error||'Carmelina non è disponibile.');
+        setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'assistant',text:data.reply,sources:data.sources||[]}]);
+      }
+    } catch (e) {
+      setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'assistant',text:`Non riesco a risponderti ora: ${e.message}`,sources:[]}]);
+    } finally {setBusy(false);}
+  }
+  return <div className="screen-enter ai-screen">
+    <PageHeader eyebrow="UN AIUTO A PORTATA DI DOMANDA" title="Parla con Carmelina" description="Informazioni e risorse, spiegate con parole semplici." aside={<span className="ai-mode"><span className="session-indicator"/>{user.isDemo?'Risposte demo':'RAG · beta'}</span>}/>
+    <div className="assistant-shell">
+      <div className="assistant-topline"><div className="assistant-identity"><span className="assistant-icon"><Heart size={20} fill="currentColor"/></span><div><strong>Carmelina</strong><small>La tua guida informativa</small></div></div><span className="assistant-hint"><LockKeyhole size={15}/> Non inserire dati personali</span></div>
+      <div className="assistant-history" role="log" aria-label="Conversazione con Carmelina" aria-live="polite">
+        {messages.length===0 && <div className="assistant-intro"><span className="assistant-large-icon"><Sparkles size={29}/></span><h2>Da dove cominciamo?</h2><p>Puoi chiedermi informazioni sui servizi, sulle agevolazioni e sull'organizzazione delle attività.</p></div>}
+        <div className="assistant-messages">{messages.map(m=><div key={m.id} className={`assistant-message ${m.role==='user'?'message-user':'message-ai'}`}>
+          {m.role==='assistant' && <span className="message-icon"><Heart size={15} fill="currentColor"/></span>}
+          <div className="message-stack"><div className="message-text">{m.text}</div>{m.sources?.length>0 && <div className="source-list"><BookOpen size={14}/><span>Fonti:</span>{m.sources.map((s,i)=>s.url?<a href={s.url} key={i} target="_blank" rel="noopener noreferrer">{s.title}</a>:<span key={i}>{s.title}</span>)}</div>}{m.demo && <span className="simulated-label">Risposta simulata · non è RAG</span>}</div>
+        </div>)}{busy && <div className="assistant-message message-ai"><span className="message-icon"><Sparkles size={16}/></span><div className="message-text thinking">Sto cercando le informazioni…</div></div>}<div ref={endRef}/></div>
+      </div>
+      <div className="assistant-compose-area">{messages.length===0 && <div className="suggestion-row">{suggested.map(s=><button type="button" className="suggestion" key={s} onClick={()=>send(s)} disabled={busy}>{s}</button>)}</div>}
+        <form className="assistant-compose" onSubmit={e=>{e.preventDefault();send();}}><input aria-label="Scrivi una domanda" placeholder="Scrivi una domanda…" maxLength={1200} value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit" disabled={busy||!draft.trim()} aria-label="Invia domanda"><ArrowUp size={19}/></button></form>
+        <p className="assistant-warning"><ShieldAlert size={14}/> Carmelina non fornisce diagnosi o indicazioni terapeutiche. Verifica le risposte sulle fonti ufficiali.</p>
+      </div>
+    </div>
+  </div>;
+}

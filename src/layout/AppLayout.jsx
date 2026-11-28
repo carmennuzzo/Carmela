@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { ArrowUpRight, CalendarDays, ChevronRight, House, LogOut, Menu, MessageCircle, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+import Brand from '../components/ui/Brand.jsx';
+
+// TEAM 1 owns only the shell and navigation. TEAM 2 owns AuthContext.
+// Purposefully few destinations: care first, discovery second.
+const primary = [
+  { id: 'dashboard', title: 'Home', icon: House },
+  { id: 'recipients', title: 'Assistiti', icon: UserRound },
+  { id: 'tasks', title: 'Attività', icon: CalendarDays },
+  { id: 'ai', title: 'Carmelina', icon: MessageCircle },
+];
+const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];
+const all = [...primary, ...secondary, { id: 'billing', title: 'Carmela Pro' }];
+
+export default function AppLayout({ currentPage, navigate, children }) {
+  const { user, signOut } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const go = (page) => {
+    navigate(page);
+    setSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  const initials = (user.name || 'C').trim().slice(0, 1).toUpperCase();
+  const currentLabel = all.find((item) => item.id === currentPage)?.title || 'Home';
+  return <div className="app-shell">
+    {sidebarOpen && <button className="nav-overlay" onClick={() => setSidebarOpen(false)} aria-label="Chiudi il menu" />}
+    <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`} aria-label="Navigazione">
+      <div className="sidebar-top">
+        <button className="brand-button" aria-label="Torna alla home" onClick={() => go('dashboard')}><Brand /></button>
+        <button className="icon-btn sidebar-close" aria-label="Chiudi il menu" onClick={() => setSidebarOpen(false)}><X size={20}/></button>
+      </div>
+      <div className="sidebar-group-label">IL TUO SPAZIO</div>
+      <nav className="side-nav" aria-label="Navigazione principale">
+        {primary.map(({ id, title, icon: Icon }) => <button key={id} type="button" className={`side-link ${currentPage === id ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`} onClick={() => go(id)} aria-current={currentPage === id ? 'page' : undefined}>
+          <Icon size={19} strokeWidth={1.85}/><span>{title}</span>{id === 'ai' && <span className="new-label">AI</span>}
+        </button>)}
+      </nav>
+      <div className="sidebar-group-label sidebar-second-label">ESPLORA</div>
+      <nav className="side-nav" aria-label="Altre risorse">
+        {secondary.map(({ id, title, icon: Icon }) => <button key={id} type="button" className={`side-link ${currentPage === id ? 'active' : ''}`} onClick={() => go(id)} aria-current={currentPage === id ? 'page' : undefined}><Icon size={19} strokeWidth={1.85}/><span>{title}</span></button>)}
+        {user.role === 'professional' && <button type="button" className={`side-link ${currentPage === 'billing' ? 'active' : ''}`} onClick={() => go('billing')}><ArrowUpRight size={19}/><span>Carmela Pro</span></button>}
+      </nav>
+      <div className="sidebar-spacer" />
+      <div className="side-support-note"><span className="support-note-icon"><ShieldCheck size={18}/></span><p><strong>La tua privacy conta.</strong><span>Usa dati fittizi in questa anteprima.</span></p></div>
+      <div className="sidebar-account"><span className="account-avatar">{initials}</span><div className="account-text"><strong>{user.name || 'Caregiver'}</strong><span>{user.isDemo ? 'Accesso dimostrativo' : (user.role === 'professional' ? 'Professionista' : 'Caregiver')}</span></div><button className="icon-btn signout-btn" type="button" onClick={signOut} title="Esci" aria-label="Esci"><LogOut size={18}/></button></div>
+    </aside>
+    <div className="workspace">
+      <header className="topbar"><div className="topbar-leading"><button className="icon-btn menu-toggle" aria-label="Apri menu" onClick={() => setSidebarOpen(true)}><Menu size={21}/></button><span className="breadcrumbs">Il tuo spazio <ChevronRight size={14}/> <strong>{currentLabel}</strong></span></div><div className="topbar-trailing"><span className="session-pill"><span className="session-indicator"/>{user.isDemo ? 'Demo' : 'Account attivo'}</span><span className="topbar-avatar" aria-label={`Utente ${user.name}`}>{initials}</span></div></header>
+      <main className="workspace-main" id="main-content">{children}</main>
+      <footer className="workspace-footer">Carmela · Prototipo Startup Weekend Caserta <span>Non è un servizio medico.</span></footer>
+    </div>
+  </div>;
+}
