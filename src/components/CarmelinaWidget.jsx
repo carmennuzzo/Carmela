@@ -4,8 +4,8 @@ import CarmelinaPage from '../pages/CarmelinaPage.jsx';
 import './carmelina-widget.css';
 
 // RF-09: Carmelina raggiungibile da ogni pagina, in due formati:
-// - 'piccola': riquadro in basso a destra (si apre dalla voce del menu e dai link nelle pagine);
-// - 'grande': a tutto schermo (si apre dal pulsante in basso a destra).
+// - 'grande': a tutto schermo (si apre dalla voce "Carmelina" del menu a sinistra);
+// - 'piccola': riquadro in basso a destra (si apre dal pulsante in basso a destra e dai link nelle pagine).
 // Il riquadro resta montato dopo la prima apertura: cambiando formato o chiudendo,
 // la conversazione non si perde.
 export default function CarmelinaWidget({ mode, onModeChange }) {
@@ -38,7 +38,7 @@ export default function CarmelinaWidget({ mode, onModeChange }) {
       <CarmelinaPage inPanel onClose={chiudi} extraActions={cambiaFormato} />
     </section>}
     {!grande && <button ref={fabRef} type="button" className={`carmelina-fab ${open ? 'is-open' : ''}`} aria-expanded={open} aria-controls="carmelina-panel"
-      onClick={() => onModeChange(open ? null : 'grande')} aria-label={open ? 'Chiudi Carmelina' : 'Apri Carmelina a tutto schermo'}>
+      onClick={() => onModeChange(open ? null : 'piccola')} aria-label={open ? 'Chiudi Carmelina' : 'Chiedi a Carmelina'}>
       {open ? <X size={24}/> : <MessageCircle size={24}/>}
       {!open && <span className="carmelina-fab-label">Chiedi a Carmelina</span>}
     </button>}

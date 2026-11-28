@@ -19,7 +19,7 @@ const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRo
 const connections = { id: 'connections', title: 'Collegamenti', icon: Link2 };
 const all = [connections, ...primary, ...secondary, { id: 'calendar', title: 'Calendario' }, { id: 'billing', title: 'Carmela Pro' }, { id: 'benvenuto', title: 'Benvenuto' }, { id: 'percorso', title: 'Percorso guidato' }];
 
-// Carmelina: la voce del menu apre il riquadro piccolo, il pulsante in basso a destra la apre a tutto schermo.
+// Carmelina: la voce del menu la apre a tutto schermo, il pulsante in basso a destra nel riquadro piccolo.
 export default function AppLayout({ currentPage, navigate, children, chatMode = null, onChatModeChange }) {
   const { user, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -43,7 +43,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
       <div className="sidebar-group-label">IL TUO SPAZIO</div>
       <nav className="side-nav" aria-label="Navigazione principale">
         {availablePrimary.map(({ id, title, icon: Icon }) => <button key={id} type="button" className={`side-link ${currentPage === id || (id === 'ai' && chatMode) ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`}
-          onClick={() => (id === 'ai' ? (setSidebarOpen(false), onChatModeChange(chatMode === 'piccola' ? null : 'piccola')) : go(id))}
+          onClick={() => (id === 'ai' ? (setSidebarOpen(false), onChatModeChange(chatMode === 'grande' ? null : 'grande')) : go(id))}
           aria-current={currentPage === id ? 'page' : undefined} aria-expanded={id === 'ai' ? Boolean(chatMode) : undefined} aria-controls={id === 'ai' ? 'carmelina-panel' : undefined}>
           <Icon size={19} strokeWidth={1.85}/><span>{title}</span>{id === 'ai' && <span className="new-label">AI</span>}
         </button>)}
