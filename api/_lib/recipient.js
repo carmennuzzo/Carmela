@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 // all'LLM arriva solo l'età approssimativa.
 export const CAMPI_PER_LLM = ['relationship', 'regione', 'anno_nascita'];
 
-import { REGIONI } from './regioni.js';
+import { REGIONI } from '../../shared/regioni.js';
 
 const errore = (status, message) => Object.assign(new Error(message), { status });
 

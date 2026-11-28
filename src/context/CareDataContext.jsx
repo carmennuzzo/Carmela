@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useAuth } from './AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
 import { demoRecipients, demoTasks } from '../lib/demoData.js';
-import { REGIONI } from '../../api/_lib/regioni.js';
+import { REGIONI } from '../../shared/regioni.js';
 
 // Colonne lette per gli assistiti. regione e anno_nascita: migrazione 202611280100.
 const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,created_at';

@@ -10,7 +10,7 @@
 // Solo domini istituzionali (DOMINI_UFFICIALI). Aggiorna `verificato_il` ogni
 // volta che ricontrolli una fonte.
 
-import { REGIONI } from '../../api/_lib/regioni.js';
+import { REGIONI } from '../../shared/regioni.js';
 
 const INPS = 'https://www.inps.it/it/it';
 

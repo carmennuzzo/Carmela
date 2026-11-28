@@ -4,7 +4,7 @@ import { useCareData } from '../context/CareDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import Modal from '../components/Modal.jsx';
-import { REGIONI } from '../../api/_lib/regioni.js';
+import { REGIONI } from '../../shared/regioni.js';
 
 const FORM_VUOTO = { nickname: '', relationship: '', regione: '', anno_nascita: '' };
 const etaDa = (anno) => (anno ? `${new Date().getFullYear() - anno} anni circa` : 'Non indicata');
