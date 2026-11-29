@@ -153,8 +153,8 @@ export default function HistoryPage({ navigate }) {
             title="Nessun assistito presente"
             description="Aggiungi prima un assistito per consultare ed esportare il suo storico."
             action={
-              <button type="button" className="btn btn-primary" onClick={() => navigate('recipients')}>
-                Vai agli assistiti <ArrowRight size={16} />
+              <button type="button" className="btn btn-primary" onClick={() => navigate('dashboard')}>
+                Vai alla Home <ArrowRight size={16} />
               </button>
             }
           />

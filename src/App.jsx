@@ -5,7 +5,6 @@ import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import AppLayout from './layout/AppLayout.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
-import RecipientsPage from './pages/RecipientsPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
@@ -18,7 +17,6 @@ import PercorsoPage from './pages/PercorsoPage.jsx';
 
 const screens = {
   dashboard: DashboardPage,
-  recipients: RecipientsPage,
   tasks: TasksPage,
   daily: TasksPage,
   calendar: CalendarPage,
@@ -55,10 +53,10 @@ export default function App() {
       : <LoginPage initialAudience={loginAudience} onBack={() => setPublicPage('landing')} />;
   }
   const professional = user.role === 'professional';
-  // I collegamenti sono l'area del paziente; per il caregiver stanno dentro Assistiti.
+  // Gli assistiti vivono dentro la Home; i collegamenti restano dedicati per il paziente.
   const pagina = user.role === 'patient' ? 'connections'
     : professional ? (['pro-area', 'billing', 'professionals'].includes(page) ? page : 'pro-area')
-    : page === 'connections' ? 'recipients'
+    : ['connections', 'recipients'].includes(page) ? 'dashboard'
     : ['benvenuto', 'percorso'].includes(page) && !percorsoAttivo ? 'dashboard' : page;
   // RF-08: al primo accesso il caregiver vede il benvenuto, finché non sceglie se iniziare.
   const currentPage = !professional && percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;

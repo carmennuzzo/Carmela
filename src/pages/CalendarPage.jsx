@@ -30,8 +30,8 @@ export default function CalendarPage({ navigate }) {
             title="Aggiungi prima un assistito"
             description="Per vedere e salvare visite mediche e scadenze aggiungi prima il profilo della persona che assisti."
             action={
-              <button type="button" className="btn btn-primary" onClick={() => navigate('recipients')}>
-                Vai agli assistiti <ArrowRight size={16} />
+              <button type="button" className="btn btn-primary" onClick={() => navigate('dashboard')}>
+                Vai alla Home <ArrowRight size={16} />
               </button>
             }
           />

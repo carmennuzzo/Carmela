@@ -363,8 +363,8 @@ export default function TasksPage({ navigate }) {
             title="Aggiungi prima un assistito"
             description="Per registrare farmaci, pasti e attività quotidiane aggiungi prima il profilo della persona che assisti."
             action={
-              <button type="button" className="btn btn-primary" onClick={() => navigate('recipients')}>
-                Vai agli assistiti <ArrowRight size={16} />
+              <button type="button" className="btn btn-primary" onClick={() => navigate('dashboard')}>
+                Vai alla Home <ArrowRight size={16} />
               </button>
             }
           />

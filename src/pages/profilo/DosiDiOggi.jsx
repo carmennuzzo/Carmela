@@ -29,7 +29,7 @@ export default function DosiDiOggi({ navigate }) {
   return <section className="panel doses-panel" aria-labelledby="dosi-titolo">
     <div className="panel-heading">
       <div><span className="eyebrow">FARMACI DI OGGI</span><h2 id="dosi-titolo">{fatte} di {totale} dosi segnate</h2></div>
-      <button type="button" className="text-link" onClick={() => navigate('recipients')}>Modifica le terapie</button>
+      <button type="button" className="text-link" onClick={() => navigate('dashboard')}>Gestisci in Home</button>
     </div>
     {fasce.map(({ orario, dosi }) => <div className="dose-slot" key={orario}>
       <time>{orario}</time>

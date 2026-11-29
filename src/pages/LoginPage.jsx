@@ -223,7 +223,7 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
                 resetFeedback();
               }}
             >
-              {isProView ? 'Registrati (Ordine / Albo)' : 'Registrati'}
+              Registrati
             </button>
           </div>
 

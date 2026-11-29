@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
-import DeleteProfileBanner from '../components/DeleteProfileBanner.jsx';
 import IosEmoji from '../components/ui/IosEmoji.jsx';
 import { REGIONI } from '../../shared/regioni.js';
 import {
@@ -508,7 +507,6 @@ export default function ProAreaPage({ navigate }) {
           </section>
         </div>
       </div>
-      <DeleteProfileBanner />
     </div>
   );
 }
