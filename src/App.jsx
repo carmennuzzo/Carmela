@@ -7,7 +7,6 @@ import AppLayout from './layout/AppLayout.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
-import HistoryPage from './pages/HistoryPage.jsx';
 import ProfessionalsPage from './pages/ProfessionalsPage.jsx';
 import ProAreaPage from './pages/ProAreaPage.jsx';
 import ConnectionsPage from './pages/ConnectionsPage.jsx';
@@ -21,7 +20,7 @@ const screens = {
   tasks: TasksPage,
   daily: TasksPage,
   calendar: CalendarPage,
-  history: HistoryPage,
+  history: TasksPage,
   professionals: ProfessionalsPage,
   'pro-area': ProAreaPage,
   billing: BillingPage,
@@ -67,7 +66,7 @@ export default function App() {
   const Screen = screens[currentPage] || DashboardPage;
   // RF-09: "ai" non è più una pagina, apre Carmelina in basso a destra.
   const navigate = (destinazione) => (destinazione === 'ai' ? setChatMode('piccola') : setPage(destinazione));
-  return <AppLayout currentPage={currentPage} navigate={navigate} chatMode={chatMode} onChatModeChange={setChatMode}>
-    <Screen key={`${user.id}-${currentPage}`} navigate={navigate} />
+  return <AppLayout currentPage={currentPage === 'history' ? 'tasks' : currentPage} navigate={navigate} chatMode={chatMode} onChatModeChange={setChatMode}>
+    <Screen key={`${user.id}-${currentPage}`} navigate={navigate} initialTab={currentPage === 'history' ? 'history' : 'today'} />
   </AppLayout>;
 }

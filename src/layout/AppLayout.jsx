@@ -7,7 +7,6 @@ import {
   ChevronRight,
   ChevronUp,
   ClipboardCheck,
-  Clock3,
   House,
   Link2,
   LockKeyhole,
@@ -37,9 +36,8 @@ import { loadProPreviewProfile } from '../lib/professionalProfile.js';
 const carmelina = { id: 'ai', title: 'Carmelina', icon: MessageCircle };
 const primary = [
   { id: 'dashboard', title: 'Home', icon: House },
-  { id: 'tasks', title: 'Registro', icon: ClipboardCheck },
+  { id: 'tasks', title: 'Registro e Storico', icon: ClipboardCheck },
   { id: 'calendar', title: 'Calendario', icon: CalendarDays },
-  { id: 'history', title: 'Storico & Report', icon: Clock3 },
   carmelina,
 ];
 // RF-20: i tutorial (per ora la Legge 104) stanno in Esplora, fuori dal limite di 5 voci principali.

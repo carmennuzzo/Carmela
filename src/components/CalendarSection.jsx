@@ -29,6 +29,12 @@ import IosEmoji from './ui/IosEmoji.jsx';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 
+const SHORT_FILTER_LABELS = {
+  visita: 'Visite',
+  scadenza: 'Scadenze',
+  task: 'Impegni',
+};
+
 function downloadIcsFile(filename, content) {
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -41,7 +47,7 @@ function downloadIcsFile(filename, content) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function CalendarSection({ activeRecipient }) {
+export default function CalendarSection({ activeRecipient, recipients = [], onSelectRecipient }) {
   const { user } = useAuth();
   const {
     tasks,
@@ -59,10 +65,10 @@ export default function CalendarSection({ activeRecipient }) {
   const [monthIndex, setMonthIndex] = useState(now.getMonth());
   const [selectedDay, setSelectedDay] = useState(today);
 
-  // Filters: default keeps calendar clean (visits, deadlines & one-off tasks) without cluttering with daily routines.
+  // Filters: calm and minimal — visits, deadlines & commitments by default, optional therapies pill
   const [typeFilter, setTypeFilter] = useState('all');
   const [includeTherapies, setIncludeTherapies] = useState(false);
-  const [includeAllRoutines, setIncludeAllRoutines] = useState(false);
+  const [showSyncDrawer, setShowSyncDrawer] = useState(false);
 
   // Inline creation card (never darkens background)
   const [composerOpen, setComposerOpen] = useState(false);
@@ -93,9 +99,9 @@ export default function CalendarSection({ activeRecipient }) {
         routines,
         typeFilter,
         includeTherapies,
-        includeAllRoutines,
+        includeAllRoutines: false,
       }),
-    [year, monthIndex, activeRecipient?.id, calendarEvents, tasks, routines, typeFilter, includeTherapies, includeAllRoutines]
+    [year, monthIndex, activeRecipient?.id, calendarEvents, tasks, routines, typeFilter, includeTherapies]
   );
 
   const selectedDayItems = itemsByDate.get(selectedDay) || [];
@@ -106,7 +112,10 @@ export default function CalendarSection({ activeRecipient }) {
   );
 
   const recipientTherapies = useMemo(
-    () => (activeRecipient ? routines.filter((r) => r.recipient_id === activeRecipient.id && r.category === 'terapia' && r.is_active !== false) : []),
+    () =>
+      activeRecipient
+        ? routines.filter((r) => r.recipient_id === activeRecipient.id && r.category === 'terapia' && r.is_active !== false)
+        : [],
     [routines, activeRecipient]
   );
 
@@ -115,7 +124,7 @@ export default function CalendarSection({ activeRecipient }) {
     return recipientEvents
       .filter((ev) => !ev.done && ev.event_date >= today)
       .sort((a, b) => `${a.event_date} ${a.event_time}`.localeCompare(`${b.event_date} ${b.event_time}`))
-      .slice(0, 6);
+      .slice(0, 4);
   }, [recipientEvents, activeRecipient, today]);
 
   function stepMonth(delta) {
@@ -144,7 +153,7 @@ export default function CalendarSection({ activeRecipient }) {
       responsible_name: user?.name || '',
       notes: '',
     });
-    setComposerOpen(true);
+    setComposerOpen((open) => (dateOverride ? true : !open));
   }
 
   async function submitEvent(event) {
@@ -164,7 +173,7 @@ export default function CalendarSection({ activeRecipient }) {
         setSelectedDay(created.event_date);
       }
       setComposerOpen(false);
-      setFeedback('Appuntamento aggiunto al calendario!');
+      setFeedback('Appuntamento aggiunto al calendario.');
     } catch (err) {
       setError(err.message || 'Impossibile salvare l’evento.');
     } finally {
@@ -194,44 +203,81 @@ export default function CalendarSection({ activeRecipient }) {
     downloadIcsFile(`carmela-calendario-${slug}.ics`, ics);
 
     if (platform === 'apple') {
-      setFeedback('📲 File .ics scaricato! Aprilo su iPhone, iPad o Mac per aggiungere tutti gli appuntamenti in Calendario Apple.');
+      setFeedback('File .ics scaricato: aprilo su iPhone, iPad o Mac per aggiungerlo al Calendario Apple.');
     } else if (platform === 'android') {
-      setFeedback('🤖 File .ics scaricato! Tocca il file dal telefono Android per importarlo in Google Calendar o Samsung Calendar.');
+      setFeedback('File .ics scaricato: toccalo su Android per importarlo in Google o Samsung Calendar.');
     } else {
       window.open('https://calendar.google.com/calendar/u/0/r/settings/export', '_blank', 'noopener,noreferrer');
-      setFeedback('📅 File .ics scaricato e pagina Importa di Google Calendar aperta: seleziona il file per importare tutto.');
+      setFeedback('File .ics scaricato e pagina Importa di Google Calendar aperta.');
     }
   }
 
   return (
     <div className="calendar-section-wrap">
-      {feedback && <div className="form-success" role="status">{feedback}</div>}
-      {error && <div className="form-error" role="alert">{error}</div>}
-
-      {/* RF-18: External Calendar Sync Banner (Google Calendar, Apple, Android) */}
-      <section className="panel sync-calendar-banner" aria-label="Collega al calendario del telefono o Google">
-        <div className="sync-banner-copy">
-          <span className="eyebrow">RF-18 · SINCRONIZZAZIONE ESTERNA</span>
-          <h2><IosEmoji symbol="📲" /> Collega il calendario al telefono o a Google</h2>
-          <p>
-            Esporta visite, scadenze{includeTherapies ? ' e terapie' : ''} con un clic su{' '}
-            <strong>Google Calendar</strong>, <strong>Apple (iPhone/Mac)</strong> o <strong>Android</strong>.
-          </p>
+      {/* Slim unified top bar: Assistito + Sync toggle + Primary CTA */}
+      <section className="panel register-toolbar" aria-label="Assistito e azioni calendario">
+        <div className="register-recipient-pills" role="group" aria-label="Seleziona assistito">
+          {recipients.map((person) => (
+            <button
+              key={person.id}
+              type="button"
+              className={`recipient-pill ${activeRecipient?.id === person.id ? 'active' : ''}`}
+              onClick={() => onSelectRecipient?.(person.id)}
+            >
+              <strong>{person.nickname}</strong>
+              {person.relationship && <span>{person.relationship}</span>}
+            </button>
+          ))}
         </div>
-        <div className="sync-banner-buttons">
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSyncPlatform('google')}>
-            <IosEmoji symbol="📅" /> Google Calendar <ExternalLink size={14} />
+
+        <div className="register-toolbar-right">
+          <button
+            type="button"
+            className={`btn btn-sm ${showSyncDrawer ? 'btn-subtle' : 'btn-outline'}`}
+            onClick={() => setShowSyncDrawer((v) => !v)}
+          >
+            <IosEmoji symbol="📲" /> Sincronizza
           </button>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSyncPlatform('apple')}>
-            <IosEmoji symbol="🍎" /> Apple (iPhone / Mac) <Download size={14} />
-          </button>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSyncPlatform('android')}>
-            <IosEmoji symbol="🤖" /> Android <Smartphone size={14} />
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled={!activeRecipient}
+            onClick={() => openNewEventComposer()}
+          >
+            {composerOpen ? <X size={15} /> : <Plus size={15} />} {composerOpen ? 'Chiudi' : 'Nuovo appuntamento'}
           </button>
         </div>
       </section>
 
-      {/* Inline bright composer — no dark modal */}
+      {feedback && <div className="form-success" role="status">{feedback}</div>}
+      {error && <div className="form-error" role="alert">{error}</div>}
+
+      {/* On-demand sync bar — stays tucked away until clicked */}
+      {showSyncDrawer && (
+        <section className="panel sync-calendar-banner" aria-label="Collega al calendario del telefono o Google">
+          <div className="sync-banner-copy">
+            <span className="eyebrow">COLLEGAMENTO ESTERNO</span>
+            <h2><IosEmoji symbol="📲" /> Esporta su Google, iPhone o Android</h2>
+            <p>
+              Porta visite e scadenze{includeTherapies ? ' (e terapie)' : ''} direttamente nell’app calendario che usi ogni
+              giorno.
+            </p>
+          </div>
+          <div className="sync-banner-buttons">
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSyncPlatform('google')}>
+              <IosEmoji symbol="📅" /> Google Calendar <ExternalLink size={14} />
+            </button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSyncPlatform('apple')}>
+              <IosEmoji symbol="🍎" /> Apple (iPhone / Mac) <Download size={14} />
+            </button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSyncPlatform('android')}>
+              <IosEmoji symbol="🤖" /> Android <Smartphone size={14} />
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Inline bright composer — no dark overlay */}
       {composerOpen && (
         <section className="panel inline-composer" aria-label="Nuova visita o scadenza">
           <div className="inline-composer-head">
@@ -245,35 +291,37 @@ export default function CalendarSection({ activeRecipient }) {
           </div>
 
           <form className="simple-form" onSubmit={submitEvent}>
-            <div className="choice-block">
-              <span className="choice-label">Che tipo di appuntamento è?</span>
-              <div className="emoji-chip-grid">
-                {CALENDAR_EVENT_TYPES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={`emoji-choice-btn ${form.event_type === t.id ? 'active' : ''}`}
-                    onClick={() => setForm({ ...form, event_type: t.id })}
-                  >
-                    <IosEmoji symbol={t.emoji} /> {t.label}
-                  </button>
-                ))}
+            <div className="two-col-fields">
+              <div className="choice-block">
+                <span className="choice-label">Tipo</span>
+                <div className="emoji-chip-grid">
+                  {CALENDAR_EVENT_TYPES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`emoji-choice-btn ${form.event_type === t.id ? 'active' : ''}`}
+                      onClick={() => setForm({ ...form, event_type: t.id })}
+                    >
+                      <IosEmoji symbol={t.emoji} /> {SHORT_FILTER_LABELS[t.id] || t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="choice-block">
-              <span className="choice-label">Quanto è urgente?</span>
-              <div className="emoji-chip-grid">
-                {PRIORITY_LEVELS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={`emoji-choice-btn priority-opt-${p.id} ${form.priority === p.id ? 'active' : ''}`}
-                    onClick={() => setForm({ ...form, priority: p.id })}
-                  >
-                    <IosEmoji symbol={p.emoji} /> {p.label}
-                  </button>
-                ))}
+              <div className="choice-block">
+                <span className="choice-label">Urgenza</span>
+                <div className="emoji-chip-grid">
+                  {PRIORITY_LEVELS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`emoji-choice-btn priority-opt-${p.id} ${form.priority === p.id ? 'active' : ''}`}
+                      onClick={() => setForm({ ...form, priority: p.id })}
+                    >
+                      <IosEmoji symbol={p.emoji} /> {p.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -319,7 +367,7 @@ export default function CalendarSection({ activeRecipient }) {
                 />
               </label>
               <label>
-                Responsabile (chi accompagna)
+                Chi accompagna
                 <input
                   list="cal-circle-people"
                   maxLength={80}
@@ -333,7 +381,7 @@ export default function CalendarSection({ activeRecipient }) {
                   maxLength={400}
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  placeholder="Es. Portare referti o stampa PDF"
+                  placeholder="Es. Portare referti o PDF"
                 />
               </label>
             </div>
@@ -356,63 +404,8 @@ export default function CalendarSection({ activeRecipient }) {
         </section>
       )}
 
-      {/* Easy-to-scan upcoming appointments strip with direct Add to Google Calendar */}
-      <section className="panel upcoming-strip" aria-label="Prossimi appuntamenti">
-        <div className="upcoming-strip-head">
-          <div>
-            <span className="eyebrow">A COLPO D’OCCHIO</span>
-            <h2><IosEmoji symbol="📌" /> Prossimi appuntamenti importanti</h2>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!activeRecipient}
-            onClick={() => openNewEventComposer(selectedDay)}
-          >
-            <Plus size={17} /> Aggiungi evento
-          </button>
-        </div>
-
-        {upcomingAppointments.length ? (
-          <div className="upcoming-cards-row">
-            {upcomingAppointments.map((ev) => {
-              const pInfo = priorityMeta(ev.priority);
-              return (
-                <article
-                  key={ev.id}
-                  className={`upcoming-card priority-row-${ev.priority || 'normal'}`}
-                >
-                  <button
-                    type="button"
-                    className="upcoming-card-body"
-                    onClick={() => setSelectedDay(ev.event_date)}
-                  >
-                    <div className="upcoming-card-top">
-                      <span>
-                        <IosEmoji symbol={eventTypeEmoji(ev.event_type)} /> {eventTypeLabel(ev.event_type)}
-                      </span>
-                      {ev.priority && ev.priority !== 'normal' && (
-                        <span className={`priority-badge priority-${ev.priority}`}>
-                          <IosEmoji symbol={pInfo.emoji} /> {pInfo.label}
-                        </span>
-                      )}
-                    </div>
-                    <strong>{ev.title}</strong>
-                    <small>
-                      <IosEmoji symbol="📅" /> {formatItalianDate(ev.event_date)}
-                      {ev.event_time ? <> · <IosEmoji symbol="🕒" /> {ev.event_time}</> : ''}
-                    </small>
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="quiet">Nessuna visita o scadenza imminente. Premi «Aggiungi evento» per aggiungerla.</p>
-        )}
-      </section>
-
-      <section className="panel task-panel register-panel">
+      {/* Primary Month Calendar Panel — immediately visible without scrolling past clutter */}
+      <section className="panel task-panel register-panel calendar-main-panel">
         <div className="calendar-topbar">
           <div className="calendar-month-nav">
             <button
@@ -437,22 +430,13 @@ export default function CalendarSection({ activeRecipient }) {
             </button>
           </div>
 
-          <div className="calendar-legend" aria-label="Legenda colori">
-            <span className="cal-badge cal-type-visita"><IosEmoji symbol="🩺" /> Visite</span>
-            <span className="cal-badge cal-type-scadenza"><IosEmoji symbol="⏰" /> Scadenze</span>
-            <span className="cal-badge cal-type-task"><IosEmoji symbol="📌" /> Impegni</span>
-            {includeTherapies && <span className="cal-badge cal-type-terapia"><IosEmoji symbol="💊" /> Terapie</span>}
-          </div>
-        </div>
-
-        <div className="calendar-controls">
           <div className="category-filter-row" role="group" aria-label="Filtra eventi del calendario">
             <button
               type="button"
               className={`filter-chip ${typeFilter === 'all' ? 'active' : ''}`}
               onClick={() => setTypeFilter('all')}
             >
-              Tutti gli appuntamenti
+              Tutti
             </button>
             {CALENDAR_EVENT_TYPES.map((t) => (
               <button
@@ -461,34 +445,17 @@ export default function CalendarSection({ activeRecipient }) {
                 className={`filter-chip ${typeFilter === t.id ? 'active' : ''}`}
                 onClick={() => setTypeFilter(t.id)}
               >
-                <IosEmoji symbol={t.emoji} /> {t.label}
+                <IosEmoji symbol={t.emoji} /> {SHORT_FILTER_LABELS[t.id] || t.label}
               </button>
             ))}
-          </div>
-
-          <div className="calendar-toggles">
-            <label className="calendar-toggle-label">
-              <input
-                type="checkbox"
-                checked={includeTherapies}
-                onChange={(e) => {
-                  setIncludeTherapies(e.target.checked);
-                  if (!e.target.checked) setIncludeAllRoutines(false);
-                }}
-              />
-              <span><IosEmoji symbol="💊" /> Mostra terapie quotidiane</span>
-            </label>
-            <label className="calendar-toggle-label">
-              <input
-                type="checkbox"
-                checked={includeAllRoutines}
-                onChange={(e) => {
-                  setIncludeAllRoutines(e.target.checked);
-                  if (e.target.checked) setIncludeTherapies(true);
-                }}
-              />
-              <span><IosEmoji symbol="🔁" /> Includi tutte le task del registro</span>
-            </label>
+            <button
+              type="button"
+              className={`filter-chip ${includeTherapies ? 'active' : ''}`}
+              aria-pressed={includeTherapies}
+              onClick={() => setIncludeTherapies((v) => !v)}
+            >
+              <IosEmoji symbol="💊" /> Terapie
+            </button>
           </div>
         </div>
 
@@ -506,16 +473,20 @@ export default function CalendarSection({ activeRecipient }) {
                 const items = itemsByDate.get(cell.isoDate) || [];
                 const isSelected = cell.isoDate === selectedDay;
                 const isToday = cell.isoDate === today;
+                const hasEvents = items.length > 0;
                 return (
                   <button
                     key={cell.isoDate}
                     type="button"
                     onClick={() => setSelectedDay(cell.isoDate)}
-                    className={`calendar-cell ${cell.inCurrentMonth ? '' : 'is-outside'} ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}`}
+                    className={`calendar-cell ${cell.inCurrentMonth ? '' : 'is-outside'} ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''} ${hasEvents ? 'has-events' : ''}`}
                     aria-pressed={isSelected}
                   >
-                    <span className="calendar-day-num">{cell.dayNumber}</span>
-                    {items.length > 0 && (
+                    <div className="calendar-cell-head">
+                      <span className="calendar-day-num">{cell.dayNumber}</span>
+                      {hasEvents && <span className="calendar-event-count">{items.length}</span>}
+                    </div>
+                    {hasEvents && (
                       <div className="calendar-cell-events">
                         {items.slice(0, 2).map((item) => (
                           <span key={item.id} className={`cal-pill cal-type-${item.event_type} ${item.done ? 'is-done' : ''}`}>
@@ -576,9 +547,7 @@ export default function CalendarSection({ activeRecipient }) {
                         </div>
                       )}
                       {item.responsible_name && (
-                        <div className="calendar-drawer-meta">
-                          Responsabile: {item.responsible_name}
-                        </div>
+                        <div className="calendar-drawer-meta">Responsabile: {item.responsible_name}</div>
                       )}
                       {item.notes && <p className="calendar-drawer-note">{item.notes}</p>}
                       {(item.source === 'calendar' || item.source === 'task') && (
@@ -605,6 +574,60 @@ export default function CalendarSection({ activeRecipient }) {
           </aside>
         </div>
       </section>
+
+      {/* Upcoming summary tucked neatly below the calendar */}
+      {upcomingAppointments.length > 0 && (
+        <section className="panel upcoming-strip" aria-label="Prossimi appuntamenti">
+          <div className="upcoming-strip-head">
+            <div>
+              <span className="eyebrow">IN PROGRAMMA</span>
+              <h2><IosEmoji symbol="📌" /> Prossimi appuntamenti</h2>
+            </div>
+          </div>
+          <div className="upcoming-cards-row">
+            {upcomingAppointments.map((ev) => {
+              const pInfo = priorityMeta(ev.priority);
+              return (
+                <article key={ev.id} className={`upcoming-card priority-row-${ev.priority || 'normal'}`}>
+                  <button
+                    type="button"
+                    className="upcoming-card-body"
+                    onClick={() => {
+                      const [y, m] = ev.event_date.split('-').map(Number);
+                      setYear(y);
+                      setMonthIndex(m - 1);
+                      setSelectedDay(ev.event_date);
+                    }}
+                  >
+                    <div className="upcoming-card-top">
+                      <span>
+                        <IosEmoji symbol={eventTypeEmoji(ev.event_type)} /> {SHORT_FILTER_LABELS[ev.event_type] || eventTypeLabel(ev.event_type)}
+                      </span>
+                      {ev.priority && ev.priority !== 'normal' && (
+                        <span className={`priority-badge priority-${ev.priority}`}>
+                          <IosEmoji symbol={pInfo.emoji} /> {pInfo.label}
+                        </span>
+                      )}
+                    </div>
+                    <strong>{ev.title}</strong>
+                    <small>
+                      <IosEmoji symbol="📅" /> {formatItalianDate(ev.event_date)}
+                      {ev.event_time ? (
+                        <>
+                          {' '}
+                          · <IosEmoji symbol="🕒" /> {ev.event_time}
+                        </>
+                      ) : (
+                        ''
+                      )}
+                    </small>
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
