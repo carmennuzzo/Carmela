@@ -142,6 +142,37 @@ export function CareDataProvider({ children }) {
     setTasks((items) => items.map((item) => item.id === task.id ? { ...item, done: !item.done } : item));
   }
 
+  async function updateTask(id, { title, due_at }) {
+    if (!user) throw new Error('Accesso richiesto');
+    if (!title?.trim() || !due_at) throw new Error('Compila titolo e data.');
+    const payload = { title: title.trim(), due_at: isLiveMode ? new Date(due_at).toISOString() : due_at };
+    if (!isLiveMode) {
+      let updated = null;
+      setTasks((items) => items.map((item) => {
+        if (item.id !== id) return item;
+        updated = { ...item, ...payload };
+        return updated;
+      }));
+      return updated;
+    }
+    const { data, error: dbError } = await supabase.from('care_tasks')
+      .update(payload).eq('id', id).select('id,title,recipient_id,due_at,done').single();
+    if (dbError) throw dbError;
+    setTasks((items) => items.map((item) => item.id === id ? data : item));
+    return data;
+  }
+
+  async function deleteTask(id) {
+    if (!user) throw new Error('Accesso richiesto');
+    if (!isLiveMode) {
+      setTasks((items) => items.filter((item) => item.id !== id));
+      return;
+    }
+    const { error: dbError } = await supabase.from('care_tasks').delete().eq('id', id);
+    if (dbError) throw dbError;
+    setTasks((items) => items.filter((item) => item.id !== id));
+  }
+
   async function addRoutine({ recipient_id, category, title, dosage_or_details, scheduled_time, responsible_name, assigned_to_name, priority }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!recipient_id || !title?.trim() || !scheduled_time || !responsible_name?.trim() || !assigned_to_name?.trim()) {
@@ -339,6 +370,46 @@ export function CareDataProvider({ children }) {
     setCalendarEvents((items) => items.map((item) => item.id === eventItem.id ? { ...item, done: nextDone } : item));
   }
 
+  async function updateCalendarEvent(id, { event_type, title, event_date, event_time, location, responsible_name, priority, notes }) {
+    if (!user) throw new Error('Accesso richiesto');
+    if (!title?.trim() || !event_date) throw new Error('Compila titolo e data.');
+    const payload = {
+      event_type: event_type || 'visita',
+      title: title.trim(),
+      event_date,
+      event_time: event_time || '',
+      location: (location || '').trim(),
+      responsible_name: (responsible_name || '').trim(),
+      priority: priority || 'normal',
+      notes: (notes || '').trim(),
+    };
+    if (!isLiveMode) {
+      let updated = null;
+      setCalendarEvents((items) => items.map((item) => {
+        if (item.id !== id) return item;
+        updated = { ...item, ...payload };
+        return updated;
+      }));
+      return updated;
+    }
+    const { data, error: dbError } = await supabase.from('care_calendar_events')
+      .update(payload).eq('id', id).select(COLONNE_CALENDARIO).single();
+    if (dbError) throw dbError;
+    setCalendarEvents((items) => items.map((item) => item.id === id ? data : item));
+    return data;
+  }
+
+  async function deleteCalendarEvent(id) {
+    if (!user) throw new Error('Accesso richiesto');
+    if (!isLiveMode) {
+      setCalendarEvents((items) => items.filter((item) => item.id !== id));
+      return;
+    }
+    const { error: dbError } = await supabase.from('care_calendar_events').delete().eq('id', id);
+    if (dbError) throw dbError;
+    setCalendarEvents((items) => items.filter((item) => item.id !== id));
+  }
+
   const circlePeople = useMemo(() => {
     const names = new Set();
     if (user?.name) names.add(user.name);
@@ -371,12 +442,16 @@ export function CareDataProvider({ children }) {
     updateRecipient,
     addTask,
     toggleTask,
+    updateTask,
+    deleteTask,
     addRoutine,
     toggleRoutineActive,
     recordDailyEntry,
     addAdHocLog,
     addCalendarEvent,
     toggleCalendarEventDone,
+    updateCalendarEvent,
+    deleteCalendarEvent,
   }), [recipients, tasks, routines, dailyLogs, calendarEvents, circlePeople, loading, error, registerNotice, reload]);
 
   return <CareContext.Provider value={value}>{children}</CareContext.Provider>;

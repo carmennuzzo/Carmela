@@ -9,8 +9,10 @@ import {
   Download,
   ExternalLink,
   MapPin,
+  Pencil,
   Plus,
   Smartphone,
+  Trash2,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -56,7 +58,11 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
     circlePeople,
     addCalendarEvent,
     toggleCalendarEventDone,
+    updateCalendarEvent,
+    deleteCalendarEvent,
     toggleTask,
+    updateTask,
+    deleteTask,
   } = useCareData();
 
   const today = todayIsoDate();
@@ -70,8 +76,10 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
   const [includeTherapies, setIncludeTherapies] = useState(false);
   const [showSyncDrawer, setShowSyncDrawer] = useState(false);
 
-  // Inline creation card (never darkens background)
+  // Inline creation / editing card (never darkens background)
   const [composerOpen, setComposerOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null); // null | { source: 'calendar' | 'task', id: string }
+  const [confirmDeleteId, setConfirmDeleteId] = useState('');
   const [form, setForm] = useState({
     event_type: 'visita',
     priority: 'normal',
@@ -140,9 +148,22 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
     setSelectedDay(todayIsoDate(t));
   }
 
+  function focusDateInCalendar(isoDate) {
+    if (!isoDate) return;
+    const [y, m] = isoDate.split('-').map(Number);
+    if (y && m) {
+      setYear(y);
+      setMonthIndex(m - 1);
+    }
+    setSelectedDay(isoDate);
+  }
+
   function openNewEventComposer(dateOverride) {
     setError('');
     setFeedback('');
+    setConfirmDeleteId('');
+    const shouldClose = !dateOverride && composerOpen && !editingItem;
+    setEditingItem(null);
     setForm({
       event_type: 'visita',
       priority: 'normal',
@@ -153,7 +174,47 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
       responsible_name: user?.name || '',
       notes: '',
     });
-    setComposerOpen((open) => (dateOverride ? true : !open));
+    setComposerOpen(!shouldClose);
+  }
+
+  function openEditComposer(item, dateOverride) {
+    setError('');
+    setFeedback('');
+    setConfirmDeleteId('');
+    const raw = item.raw || item;
+    if (item.source === 'task') {
+      const dueDate = raw.due_at ? String(raw.due_at).slice(0, 10) : dateOverride || selectedDay;
+      const dueTime = raw.due_at && String(raw.due_at).includes('T')
+        ? String(raw.due_at).split('T')[1].slice(0, 5)
+        : item.time || '09:00';
+      setEditingItem({ source: 'task', id: raw.id });
+      setForm({
+        event_type: 'task',
+        priority: 'normal',
+        title: raw.title || item.title || '',
+        event_date: dueDate,
+        event_time: dueTime,
+        location: '',
+        responsible_name: '',
+        notes: '',
+      });
+    } else {
+      setEditingItem({ source: 'calendar', id: raw.id });
+      setForm({
+        event_type: raw.event_type || 'visita',
+        priority: raw.priority || 'normal',
+        title: raw.title || '',
+        event_date: raw.event_date || dateOverride || selectedDay,
+        event_time: raw.event_time || '',
+        location: raw.location || '',
+        responsible_name: raw.responsible_name || '',
+        notes: raw.notes || '',
+      });
+    }
+    setComposerOpen(true);
+    setTimeout(() => {
+      document.getElementById('cal-composer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 30);
   }
 
   async function submitEvent(event) {
@@ -162,20 +223,50 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
     setBusy(true);
     setError('');
     try {
-      const created = await addCalendarEvent({
-        ...form,
-        recipient_id: activeRecipient.id,
-      });
-      if (created?.event_date) {
-        const [y, m] = created.event_date.split('-').map(Number);
-        setYear(y);
-        setMonthIndex(m - 1);
-        setSelectedDay(created.event_date);
+      if (editingItem?.source === 'task') {
+        const dueAt = `${form.event_date}T${form.event_time || '09:00'}:00`;
+        await updateTask(editingItem.id, { title: form.title, due_at: dueAt });
+        focusDateInCalendar(form.event_date);
+        setFeedback('Impegno aggiornato in calendario.');
+      } else if (editingItem?.source === 'calendar') {
+        const updated = await updateCalendarEvent(editingItem.id, form);
+        focusDateInCalendar(updated?.event_date || form.event_date);
+        setFeedback('Appuntamento modificato.');
+      } else {
+        const created = await addCalendarEvent({
+          ...form,
+          recipient_id: activeRecipient.id,
+        });
+        focusDateInCalendar(created?.event_date || form.event_date);
+        setFeedback('Appuntamento aggiunto al calendario.');
       }
+      setEditingItem(null);
       setComposerOpen(false);
-      setFeedback('Appuntamento aggiunto al calendario.');
     } catch (err) {
       setError(err.message || 'Impossibile salvare l’evento.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteItem(item) {
+    const targetId = item.raw?.id || item.id;
+    setBusy(true);
+    setError('');
+    try {
+      if (item.source === 'task') {
+        await deleteTask(targetId);
+      } else {
+        await deleteCalendarEvent(targetId);
+      }
+      if (editingItem?.id === targetId) {
+        setEditingItem(null);
+        setComposerOpen(false);
+      }
+      setConfirmDeleteId('');
+      setFeedback('Elemento rimosso dal calendario.');
+    } catch (err) {
+      setError(err.message || 'Impossibile eliminare l’evento.');
     } finally {
       setBusy(false);
     }
@@ -212,6 +303,8 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
     }
   }
 
+  const isEditingTask = editingItem?.source === 'task';
+
   return (
     <div className="calendar-section-wrap">
       {/* Slim unified top bar: Assistito + Sync toggle + Primary CTA */}
@@ -244,7 +337,8 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
             disabled={!activeRecipient}
             onClick={() => openNewEventComposer()}
           >
-            {composerOpen ? <X size={15} /> : <Plus size={15} />} {composerOpen ? 'Chiudi' : 'Nuovo appuntamento'}
+            {composerOpen && !editingItem ? <X size={15} /> : <Plus size={15} />}{' '}
+            {composerOpen && !editingItem ? 'Chiudi' : 'Nuovo appuntamento'}
           </button>
         </div>
       </section>
@@ -277,57 +371,73 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
         </section>
       )}
 
-      {/* Inline bright composer — no dark overlay */}
+      {/* Inline bright composer (create or edit) — no dark overlay */}
       {composerOpen && (
-        <section className="panel inline-composer" aria-label="Nuova visita o scadenza">
+        <section id="cal-composer" className="panel inline-composer" aria-label={editingItem ? 'Modifica evento' : 'Nuova visita o scadenza'}>
           <div className="inline-composer-head">
             <div>
-              <span className="eyebrow">AGGIUNGI IN CALENDARIO</span>
-              <h2><IosEmoji symbol="📅" /> Nuovo appuntamento per {activeRecipient?.nickname}</h2>
+              <span className="eyebrow">{editingItem ? 'MODIFICA IN CALENDARIO' : 'AGGIUNGI IN CALENDARIO'}</span>
+              <h2>
+                <IosEmoji symbol={editingItem ? '📝' : '📅'} />{' '}
+                {isEditingTask
+                  ? `Modifica impegno per ${activeRecipient?.nickname}`
+                  : editingItem
+                    ? `Modifica appuntamento per ${activeRecipient?.nickname}`
+                    : `Nuovo appuntamento per ${activeRecipient?.nickname}`}
+              </h2>
             </div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setComposerOpen(false)}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                setComposerOpen(false);
+                setEditingItem(null);
+              }}
+            >
               <X size={16} /> Chiudi
             </button>
           </div>
 
           <form className="simple-form" onSubmit={submitEvent}>
-            <div className="two-col-fields">
-              <div className="choice-block">
-                <span className="choice-label">Tipo</span>
-                <div className="emoji-chip-grid">
-                  {CALENDAR_EVENT_TYPES.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      className={`emoji-choice-btn ${form.event_type === t.id ? 'active' : ''}`}
-                      onClick={() => setForm({ ...form, event_type: t.id })}
-                    >
-                      <IosEmoji symbol={t.emoji} /> {SHORT_FILTER_LABELS[t.id] || t.label}
-                    </button>
-                  ))}
+            {!isEditingTask && (
+              <div className="two-col-fields">
+                <div className="choice-block">
+                  <span className="choice-label">Tipo</span>
+                  <div className="emoji-chip-grid">
+                    {CALENDAR_EVENT_TYPES.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        className={`emoji-choice-btn ${form.event_type === t.id ? 'active' : ''}`}
+                        onClick={() => setForm({ ...form, event_type: t.id })}
+                      >
+                        <IosEmoji symbol={t.emoji} /> {SHORT_FILTER_LABELS[t.id] || t.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <div className="choice-block">
-                <span className="choice-label">Urgenza</span>
-                <div className="emoji-chip-grid">
-                  {PRIORITY_LEVELS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      className={`emoji-choice-btn priority-opt-${p.id} ${form.priority === p.id ? 'active' : ''}`}
-                      onClick={() => setForm({ ...form, priority: p.id })}
-                    >
-                      <IosEmoji symbol={p.emoji} /> {p.label}
-                    </button>
-                  ))}
+                <div className="choice-block">
+                  <span className="choice-label">Urgenza</span>
+                  <div className="emoji-chip-grid">
+                    {PRIORITY_LEVELS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={`emoji-choice-btn priority-opt-${p.id} ${form.priority === p.id ? 'active' : ''}`}
+                        onClick={() => setForm({ ...form, priority: p.id })}
+                      >
+                        <IosEmoji symbol={p.emoji} /> {p.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <div className="three-col-fields">
               <label>
-                Titolo visita o scadenza
+                {isEditingTask ? 'Titolo impegno' : 'Titolo visita o scadenza'}
                 <input
                   autoFocus
                   required
@@ -356,35 +466,37 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
               </label>
             </div>
 
-            <div className="three-col-fields">
-              <label>
-                Luogo <small>(facoltativo)</small>
-                <input
-                  maxLength={140}
-                  value={form.location}
-                  onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  placeholder="Es. Ospedale / Patronato"
-                />
-              </label>
-              <label>
-                Chi accompagna
-                <input
-                  list="cal-circle-people"
-                  maxLength={80}
-                  value={form.responsible_name}
-                  onChange={(e) => setForm({ ...form, responsible_name: e.target.value })}
-                />
-              </label>
-              <label>
-                Note <small>(facoltativo)</small>
-                <input
-                  maxLength={400}
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  placeholder="Es. Portare referti o PDF"
-                />
-              </label>
-            </div>
+            {!isEditingTask && (
+              <div className="three-col-fields">
+                <label>
+                  Luogo <small>(facoltativo)</small>
+                  <input
+                    maxLength={140}
+                    value={form.location}
+                    onChange={(e) => setForm({ ...form, location: e.target.value })}
+                    placeholder="Es. Ospedale / Patronato"
+                  />
+                </label>
+                <label>
+                  Chi accompagna
+                  <input
+                    list="cal-circle-people"
+                    maxLength={80}
+                    value={form.responsible_name}
+                    onChange={(e) => setForm({ ...form, responsible_name: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Note <small>(facoltativo)</small>
+                  <input
+                    maxLength={400}
+                    value={form.notes}
+                    onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                    placeholder="Es. Portare referti o PDF"
+                  />
+                </label>
+              </div>
+            )}
 
             <datalist id="cal-circle-people">
               {circlePeople.map((person) => (
@@ -393,11 +505,18 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
             </datalist>
 
             <div className="modal-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setComposerOpen(false)}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  setComposerOpen(false);
+                  setEditingItem(null);
+                }}
+              >
                 Annulla
               </button>
               <button type="submit" className="btn btn-primary" disabled={busy}>
-                {busy ? 'Salvataggio…' : 'Salva in calendario'} <ArrowRight size={16} />
+                {busy ? 'Salvataggio…' : editingItem ? 'Salva modifiche' : 'Salva in calendario'} <ArrowRight size={16} />
               </button>
             </div>
           </form>
@@ -523,6 +642,10 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
               <div className="calendar-drawer-list">
                 {selectedDayItems.map((item) => {
                   const pInfo = item.priority && item.priority !== 'normal' ? priorityMeta(item.priority) : null;
+                  const canModify = item.source === 'calendar' || item.source === 'task';
+                  const itemRawId = item.raw?.id || item.id;
+                  const isConfirmingDelete = confirmDeleteId === itemRawId;
+
                   return (
                     <article key={item.id} className={`calendar-drawer-item ${item.done ? 'is-done' : ''}`}>
                       <div className="calendar-drawer-item-top">
@@ -550,7 +673,8 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
                         <div className="calendar-drawer-meta">Responsabile: {item.responsible_name}</div>
                       )}
                       {item.notes && <p className="calendar-drawer-note">{item.notes}</p>}
-                      {(item.source === 'calendar' || item.source === 'task') && (
+
+                      {canModify && (
                         <div className="calendar-drawer-actions">
                           <button
                             type="button"
@@ -559,6 +683,42 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
                           >
                             <Check size={14} /> {item.done ? 'Completato' : 'Completato?'}
                           </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => openEditComposer(item, selectedDay)}
+                          >
+                            <Pencil size={13} /> Modifica
+                          </button>
+                          {!isConfirmingDelete ? (
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              aria-label={`Elimina ${item.title}`}
+                              title="Elimina evento"
+                              onClick={() => setConfirmDeleteId(itemRawId)}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          ) : (
+                            <div className="inline-check-actions">
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                disabled={busy}
+                                onClick={() => handleDeleteItem(item)}
+                              >
+                                Elimina
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                onClick={() => setConfirmDeleteId('')}
+                              >
+                                Annulla
+                              </button>
+                            </div>
+                          )}
                         </div>
                       )}
                     </article>
@@ -592,12 +752,7 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
                   <button
                     type="button"
                     className="upcoming-card-body"
-                    onClick={() => {
-                      const [y, m] = ev.event_date.split('-').map(Number);
-                      setYear(y);
-                      setMonthIndex(m - 1);
-                      setSelectedDay(ev.event_date);
-                    }}
+                    onClick={() => focusDateInCalendar(ev.event_date)}
                   >
                     <div className="upcoming-card-top">
                       <span>
@@ -622,6 +777,18 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
                       )}
                     </small>
                   </button>
+                  <div className="upcoming-card-footer">
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => {
+                        focusDateInCalendar(ev.event_date);
+                        openEditComposer({ source: 'calendar', raw: ev, ...ev }, ev.event_date);
+                      }}
+                    >
+                      <Pencil size={13} /> Modifica
+                    </button>
+                  </div>
                 </article>
               );
             })}
