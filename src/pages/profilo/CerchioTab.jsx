@@ -6,14 +6,16 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useProfileData } from '../../context/ProfileDataContext.jsx';
 import { PERMESSI, RAPPORTI } from '../../lib/profilo.js';
 
-const STATI = { invitato: 'Invito inviato', attivo: 'Nel cerchio', revocato: 'Accesso revocato' };
+const STATI = { invitato: 'In attesa che accetti', attivo: 'Nel cerchio', rifiutato: 'Invito rifiutato', revocato: 'Accesso chiuso' };
 const VUOTO = { nome: '', contatto: '', rapporto: '', permesso: 'lettura' };
 
 // RF-04 / UC-06: più account seguono lo stesso assistito con permessi diversi.
+// Solo il caregiver principale vede questa scheda (RecipientsPage). L'invito va
+// all'account con quell'email; il permesso vale da quando il familiare accetta.
 export default function CerchioTab({ recipient }) {
   const { user } = useAuth();
   const { cerchio, invitaFamiliare, cambiaPermesso, rimuoviFamiliare } = useProfileData();
-  const membri = cerchio.filter((m) => m.recipient_id === recipient.id);
+  const membri = cerchio.filter((m) => m.recipient_id === recipient.id && m.stato !== 'revocato');
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
 
@@ -55,10 +57,10 @@ function InvitoModal({ recipient, onClose, onSave }) {
     e.preventDefault(); setBusy(true); setError('');
     try { await onSave(form); } catch (err) { setError(err.message || 'Invito non riuscito.'); } finally { setBusy(false); }
   }
-  return <Modal title="Invita un familiare" subtitle={`Riceverà un link per creare il suo account e seguire ${recipient.nickname}.`} onClose={onClose}>
+  return <Modal title="Invita un familiare" subtitle={`Serve il suo account Carmela da caregiver: troverà l’invito nella sua area e potrà accettarlo per seguire ${recipient.nickname}.`} onClose={onClose}>
     <form className="simple-form" onSubmit={submit}>
       <label>Nome<input autoFocus required maxLength={70} value={form.nome} onChange={set('nome')} placeholder="Per esempio: Luca" /></label>
-      <label>Email o telefono<input required maxLength={120} value={form.contatto} onChange={set('contatto')} autoComplete="off" /></label>
+      <label>Email del suo account Carmela<input required type="email" maxLength={120} value={form.contatto} onChange={set('contatto')} autoComplete="off" spellCheck={false} /></label>
       <label>Chi è per {recipient.nickname}<select value={form.rapporto} onChange={set('rapporto')}><option value="">Scegli…</option>{RAPPORTI.map((r) => <option key={r}>{r}</option>)}</select></label>
       <fieldset className="form-group"><legend>Cosa potrà fare</legend>
         {PERMESSI.map((p) => <label key={p.id} className="radio-card"><input type="radio" name="permesso" value={p.id} checked={form.permesso === p.id} onChange={set('permesso')} /><span><strong>{p.label}</strong><small>{p.hint}</small></span></label>)}

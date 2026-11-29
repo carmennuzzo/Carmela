@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from './context/AuthContext.jsx';
 import { usePercorso } from './context/PercorsoContext.jsx';
+import { useCareData } from './context/CareDataContext.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import AppLayout from './layout/AppLayout.jsx';
@@ -14,6 +15,7 @@ import BillingPage from './pages/BillingPage.jsx';
 import BenvenutoPage from './pages/BenvenutoPage.jsx';
 import PercorsoPage from './pages/PercorsoPage.jsx';
 import GuidePage from './pages/GuidePage.jsx';
+import AccountPage from './pages/AccountPage.jsx';
 
 const screens = {
   dashboard: DashboardPage,
@@ -29,12 +31,14 @@ const screens = {
   percorso: PercorsoPage,
   guide: GuidePage,
   'guide-104': (props) => <GuidePage {...props} tutorial="legge104" />,
+  account: AccountPage,
 };
 
 // TEAM 1 — deliberately simple internal routing for hackathon; later migrate to React Router.
 export default function App() {
   const { user, loading } = useAuth();
   const { attivo: percorsoAttivo, percorso } = usePercorso();
+  const { pronto: careReady } = useCareData();
   const [publicPage, setPublicPage] = useState('landing');
   const [loginAudience, setLoginAudience] = useState('family');
   const [page, setPage] = useState('dashboard');
@@ -48,7 +52,8 @@ export default function App() {
       setPage('dashboard');
     }
   }, [user?.id, user?.role]);
-  if (loading) return <div className="fullscreen-loader" role="status">Caricamento Carmela…</div>;
+  // Si aspettano anche gli assistiti: da loro dipendono benvenuto e percorso guidato.
+  if (loading || (user && !careReady)) return <div className="fullscreen-loader" role="status">Caricamento Carmela…</div>;
   if (!user) {
     return publicPage === 'landing'
       ? <LandingPage onStart={(audience = 'family') => { setLoginAudience(audience); setPublicPage('login'); }} />
@@ -57,15 +62,21 @@ export default function App() {
   const professional = user.role === 'professional';
   // Gli assistiti vivono dentro la Home; i collegamenti restano dedicati per il paziente,
   // che può aprire anche i tutorial.
-  const pagina = user.role === 'patient' ? (['guide', 'guide-104'].includes(page) ? page : 'connections')
-    : professional ? (['pro-area', 'billing', 'professionals'].includes(page) ? page : 'pro-area')
+  const pagina = user.role === 'patient' ? (['guide', 'guide-104', 'account'].includes(page) ? page : 'connections')
+    : professional ? (['pro-area', 'billing', 'professionals', 'account'].includes(page) ? page : 'pro-area')
     : ['connections', 'recipients'].includes(page) ? 'dashboard'
     : ['benvenuto', 'percorso'].includes(page) && !percorsoAttivo ? 'dashboard' : page;
   // RF-08: al primo accesso il caregiver vede il benvenuto, finché non sceglie se iniziare.
   const currentPage = !professional && percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;
   const Screen = screens[currentPage] || DashboardPage;
   // RF-09: "ai" non è più una pagina, apre Carmelina in basso a destra.
-  const navigate = (destinazione) => (destinazione === 'ai' ? setChatMode('piccola') : setPage(destinazione));
+  // Cambiando pagina Carmelina a tutto schermo si chiude, altrimenti la pagina nuova
+  // resterebbe nascosta sotto; il riquadro piccolo invece resta aperto.
+  const navigate = (destinazione) => {
+    if (destinazione === 'ai') return setChatMode('piccola');
+    setPage(destinazione);
+    setChatMode((modo) => (modo === 'grande' ? null : modo));
+  };
   return <AppLayout currentPage={currentPage === 'history' ? 'tasks' : currentPage} navigate={navigate} chatMode={chatMode} onChatModeChange={setChatMode}>
     <Screen key={`${user.id}-${currentPage}`} navigate={navigate} initialTab={currentPage === 'history' ? 'history' : 'today'} />
   </AppLayout>;

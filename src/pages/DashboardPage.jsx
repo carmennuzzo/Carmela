@@ -5,6 +5,7 @@ import { useCareData } from '../context/CareDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import ProssimoPasso from '../components/ProssimoPasso.jsx';
+import InvitiCerchio from '../components/InvitiCerchio.jsx';
 import RecipientsPage from './RecipientsPage.jsx';
 import { buildDayEntries, todayIsoDate } from '../lib/dailyRegister.js';
 
@@ -43,6 +44,7 @@ export default function DashboardPage({ navigate }) {
     <PageHeader eyebrow={dayLabel(today).toUpperCase()} title={<>{greeting()}, {firstName}<span className="hello-dot">.</span></>} description="Le cose importanti di oggi, tutte in un posto." />
     {user.isDemo && <div className="demo-banner"><span><Sparkles size={16}/></span><p><strong>Stai esplorando una demo.</strong> Le informazioni sono inventate e non vengono salvate online.</p></div>}
     <ProssimoPasso navigate={navigate} />
+    {!user.isDemo && <InvitiCerchio />}
     {(error || toggleError) && <div className="form-error" role="alert">{error || toggleError}</div>}
     <section className="today-grid" aria-label="La tua giornata">
       <div className="today-main panel">

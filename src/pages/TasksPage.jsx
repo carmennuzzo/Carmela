@@ -27,6 +27,7 @@ import {
   REGISTER_CATEGORIES,
   buildDayEntries,
   categoryEmoji,
+  descriviFirma,
   formatTimeFromIso,
   priorityMeta,
   shiftIsoDate,
@@ -55,10 +56,10 @@ function PriorityBadge({ priority }) {
 function buildCalmSubtitle(entry) {
   const parts = [];
   if (entry.dosage_or_details) parts.push(entry.dosage_or_details);
-  if (entry.status !== 'pending' && entry.completed_by_name) {
+  if (entry.status !== 'pending' && (entry.completed_by_name || entry.performed_by_name)) {
     const verb = entry.status === 'done' ? 'Svolta da' : 'Segnalata da';
     const when = entry.completed_at ? ` alle ${formatTimeFromIso(entry.completed_at)}` : '';
-    parts.push(`${verb} ${entry.completed_by_name}${when}`);
+    parts.push(`${verb} ${descriviFirma(entry)}${when}`);
   } else {
     if (entry.assigned_to_name) parts.push(`Assegnata a ${entry.assigned_to_name}`);
     if (entry.responsible_name && entry.responsible_name !== entry.assigned_to_name) {
@@ -87,6 +88,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
     toggleRoutineActive,
     recordDailyEntry,
     addAdHocLog,
+    puoSu,
   } = useCareData();
 
   const today = todayIsoDate();
@@ -113,7 +115,8 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
 
   // Inline row completion confirmation
   const [activeCheckKey, setActiveCheckKey] = useState('');
-  const [checkForm, setCheckForm] = useState({ status: 'done', completed_by_name: '', notes: '' });
+  // Chi registra firma con il proprio account; "svolta da" serve solo se l'ha fatto un altro.
+  const [checkForm, setCheckForm] = useState({ status: 'done', performed_by_name: '', notes: '' });
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -127,6 +130,9 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
     () => recipients.find((r) => r.id === selectedRecipientId) || recipients[0] || null,
     [recipients, selectedRecipientId]
   );
+  // Cerchio familiare (src/lib/accesso.js): 'terapie' registra, 'completo' pianifica.
+  const puoRegistrare = Boolean(activeRecipient) && puoSu(activeRecipient.id, 'terapie');
+  const puoPianificare = Boolean(activeRecipient) && puoSu(activeRecipient.id, 'completo');
 
   const allDayEntries = useMemo(
     () =>
@@ -172,7 +178,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
   function toggleComposer() {
     setError('');
     setFeedback('');
-    setRepeatEveryDay(true);
+    setRepeatEveryDay(puoPianificare);
     setNewForm({
       category: 'terapia',
       priority: 'normal',
@@ -196,7 +202,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
     setActiveCheckKey(entry.key);
     setCheckForm({
       status: initialStatus,
-      completed_by_name: entry.completed_by_name || entry.assigned_to_name || user?.name || '',
+      performed_by_name: entry.performed_by_name || '',
       notes: entry.notes || '',
     });
   }
@@ -209,7 +215,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
       await recordDailyEntry({
         entry,
         status: checkForm.status,
-        completed_by_name: checkForm.completed_by_name,
+        performed_by_name: checkForm.performed_by_name,
         notes: checkForm.notes,
       });
       setActiveCheckKey('');
@@ -229,7 +235,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
       await recordDailyEntry({
         entry,
         status: 'pending',
-        completed_by_name: '',
+        performed_by_name: '',
         notes: entry.notes || '',
       });
       setActiveCheckKey('');
@@ -283,7 +289,6 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
           responsible_name: newForm.responsible_name,
           assigned_to_name: newForm.assigned_to_name,
           status: 'pending',
-          completed_by_name: '',
           notes: newForm.dosage_or_details,
         });
         setFeedback('Attività aggiunta al registro di oggi!');
@@ -308,7 +313,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
         description="Le attività della giornata di un assistito, lo storico completo e il report esportabile per il medico."
         action={
           activeTab === 'today' ? (
-            <button type="button" className="btn btn-primary" disabled={!recipients.length} onClick={toggleComposer}>
+            <button type="button" className="btn btn-primary" disabled={!puoRegistrare} onClick={toggleComposer}>
               {composerOpen ? <X size={17} /> : <Plus size={17} />}{' '}
               {composerOpen ? 'Chiudi' : 'Aggiungi attività'}
             </button>
@@ -470,6 +475,8 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                           <button
                             type="button"
                             className={`emoji-choice-btn ${repeatEveryDay ? 'active' : ''}`}
+                            disabled={!puoPianificare}
+                            title={puoPianificare ? undefined : 'Solo con il permesso completo'}
                             onClick={() => setRepeatEveryDay(true)}
                           >
                             <IosEmoji symbol="🔁" /> Tutti i giorni
@@ -647,15 +654,12 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                               <form className="inline-check-panel" onSubmit={(e) => submitInlineCheck(e, entry)}>
                                 <div className="inline-check-grid">
                                   <label>
-                                    {checkForm.status === 'done'
-                                      ? <><IosEmoji symbol="👤" /> Chi l’ha svolta?</>
-                                      : <><IosEmoji symbol="👤" /> Chi segnala?</>}
+                                    <><IosEmoji symbol="👤" /> Svolta da <small>(se non sei tu: resta firmata col tuo account)</small></>
                                     <input
-                                      required
                                       list="circle-people-list"
                                       maxLength={80}
-                                      value={checkForm.completed_by_name}
-                                      onChange={(e) => setCheckForm({ ...checkForm, completed_by_name: e.target.value })}
+                                      value={checkForm.performed_by_name}
+                                      onChange={(e) => setCheckForm({ ...checkForm, performed_by_name: e.target.value })}
                                     />
                                   </label>
                                   <label>
@@ -688,7 +692,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                             )}
                           </div>
 
-                          <div className="register-simple-actions">
+                          {puoRegistrare && <div className="register-simple-actions">
                             {entry.status === 'pending' ? (
                               <>
                                 <button
@@ -729,7 +733,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                                 )}
                               </>
                             )}
-                          </div>
+                          </div>}
                         </article>
                       );
                     })}
@@ -740,7 +744,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                     title="Nessuna attività per questa vista"
                     description="Prova a cambiare filtro o premi «Aggiungi attività»."
                     action={
-                      <button type="button" className="btn btn-primary" onClick={toggleComposer}>
+                      <button type="button" className="btn btn-primary" disabled={!puoRegistrare} onClick={toggleComposer}>
                         <Plus size={16} /> Aggiungi attività
                       </button>
                     }
@@ -802,13 +806,13 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                             </p>
                           </div>
                           <div className="register-simple-actions">
-                            <button
+                            {puoPianificare && <button
                               type="button"
                               className="btn btn-outline btn-sm"
                               onClick={() => toggleRoutineActive(routine)}
                             >
                               {routine.is_active === false ? 'Riattiva' : 'Metti in pausa'}
-                            </button>
+                            </button>}
                           </div>
                         </div>
                       ))}

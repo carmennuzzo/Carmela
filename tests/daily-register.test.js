@@ -5,6 +5,7 @@ import {
   buildMedicalSummary,
   buildPrintableReportHtml,
   categoryEmoji,
+  descriviFirma,
   exportMedicalCsv,
   exportMedicalJson,
   filterHistoryLogs,
@@ -170,5 +171,30 @@ describe('registro quotidiano', () => {
     assert.equal(priorityMeta('urgent').emoji, '🚨');
     assert.equal(priorityMeta('important').emoji, '🟠');
     assert.equal(priorityMeta('normal').emoji, '🟢');
+  });
+});
+
+describe('firma delle voci del registro', () => {
+  it('voce da fare: nessuna firma', () => {
+    assert.equal(descriviFirma({ status: 'pending', completed_by_name: 'Maria', performed_by_name: 'Rosa' }), '');
+  });
+  it('svolta da chi la registra: un nome solo', () => {
+    assert.equal(descriviFirma({ status: 'done', completed_by_name: 'Maria', performed_by_name: '' }), 'Maria');
+    assert.equal(descriviFirma({ status: 'done', completed_by_name: 'Maria', performed_by_name: ' Maria ' }), 'Maria');
+  });
+  it('svolta da un’altra persona: compaiono entrambe, chi ha svolto e l’account', () => {
+    assert.equal(descriviFirma({ status: 'missed', completed_by_name: 'Maria', performed_by_name: 'Rosa (badante)' }),
+      'Rosa (badante) (registrata da Maria)');
+  });
+  it('voci vecchie o demo senza account: resta il nome dichiarato, altrimenti un trattino', () => {
+    assert.equal(descriviFirma({ status: 'done', completed_by_name: '', performed_by_name: 'Marco' }), 'Marco');
+    assert.equal(descriviFirma({ status: 'done' }), '—');
+  });
+  it('nel CSV chi ha svolto e l’account stanno in due colonne', () => {
+    const csv = exportMedicalCsv({ allLogs: [{ log_date: '2026-11-29', title: 'Pranzo', category: 'alimentazione',
+      status: 'done', completed_by_name: 'Maria', performed_by_name: 'Rosa', completed_at: null }] });
+    const [header, riga] = csv.replace('\uFEFF', '').split('\r\n').map((r) => r.split(';'));
+    assert.equal(riga[header.indexOf('"Svolta da"')], '"Rosa"');
+    assert.equal(riga[header.indexOf('"Registrata da (account)"')], '"Maria"');
   });
 });

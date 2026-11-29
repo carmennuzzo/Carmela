@@ -66,7 +66,7 @@
 .tutorial-card { display: flex; align-items: center; gap: 18px; width: 100%; padding: 22px 24px; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: var(--shadow); color: var(--ink); text-align: left; transition: border-color .15s, transform .15s; }
 .tutorial-card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .tutorial-card > svg { color: var(--primary); flex-shrink: 0; }
-.tutorial-card-icon { width: 62px; height: 62px; flex-shrink: 0; border-radius: 18px; display: grid; place-items: center; background: #eaf3ed; color: var(--primary); }
+.tutorial-card-img { width: 220px; height: auto; flex-shrink: 0; border-radius: 14px; background: #fff; border: 1px solid var(--line); clip-path: inset(0 0 0 3px round 14px); } /* l’immagine originale ha una linea scura sul bordo sinistro */
 .tutorial-card-body { flex: 1; display: grid; gap: 5px; min-width: 0; }
 .tutorial-card-body strong { font-size: 19px; letter-spacing: -.03em; }
 .tutorial-card-body > span { font-size: 14px; color: #5f6e66; line-height: 1.5; }
@@ -110,6 +110,9 @@
 .guide-contacts a { font-weight: 750; color: var(--primary-dark); }
 
 @media (max-width: 760px) {
+  .tutorial-card { flex-direction: column; align-items: stretch; text-align: left; }
+  .tutorial-card-img { width: 100%; }
+  .tutorial-card > svg { display: none; }
   .guide-choice { padding: 22px 16px; }
   .guide-choice-buttons, .guide-tips { grid-template-columns: 1fr; }
   .guide-choice-btn { min-height: 0; padding: 22px 16px; }

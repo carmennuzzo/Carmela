@@ -5,10 +5,11 @@
 ## Già presente nel codice
 
 - Supabase Auth per registrazione/login; sessione JWT gestita dalla libreria.
-- Autorizzazione record a livello di database: RLS `caregiver_id = auth.uid()`.
+- Autorizzazione record a livello di database: RLS basata su `my_recipient_ids(livello)` (proprietario, cerchio familiare con permesso `lettura`/`terapie`/`completo`, paziente collegato in sola lettura); FK composte `(recipient_id, caregiver_id)` e `caregiver_id` impostato dal database.
 - Il trigger di registrazione assegna `patient` o `caregiver`. I ruoli privilegiati sono assegnati tramite operazioni amministrative.
-- Gli inviti scadono dopo 48 ore. Il database conserva il solo hash del codice e lo elimina quando viene usato o annullato. Le funzioni del database controllano il ruolo, l’identità e lo stato della richiesta.
-- L’approvazione rende visibile il nome di profilo alle due parti fino alla revoca. Il database registra i tempi di creazione, apertura, decisione e chiusura.
+- Collegamento paziente e cerchio familiare per email: la richiesta va all’account con email confermata e ruolo giusto, e l’accesso parte solo quando il destinatario accetta; si revoca in ogni momento. Le ricerche per email sono limitate a 20 l’ora per account, contro la scoperta di chi è iscritto. Le funzioni del database controllano ruolo, identità e stato.
+- L’approvazione rende visibile il nome di profilo alle due parti fino alla revoca. Il database registra i tempi di creazione, decisione e chiusura.
+- Registro firmato dal database: account, nome e ora di chi segna una voce li scrive un trigger, non il browser; “svolto da” resta un’indicazione dichiarata.
 - Concessioni di update sui profili limitate alla colonna `full_name`, non `role`.
 - Check lato server del JWT prima di `/api/chat` e `/api/checkout`.
 - Segreti lato server. `.env.local` ignorato da Git; `VITE_` è pubblico.

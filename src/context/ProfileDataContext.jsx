@@ -7,6 +7,7 @@ import {
   TIPI_DOCUMENTO,
 } from '../lib/profilo.js';
 import { demoCerchio, demoPatologie, demoProfili, demoTerapie } from '../lib/demoData.js';
+import { erroreDb } from '../lib/accesso.js';
 
 // Profilo esteso dell'assistito: anagrafica, patologie, terapie, documenti, cerchio familiare.
 // DEMO: stato React in memoria, nulla esce dal browser.
@@ -65,8 +66,8 @@ export function ProfileDataProvider({ children }) {
     const dati = normalizzaProfilo(input);
     if (isLiveMode) {
       const { data, error: e } = await supabase.from('recipient_profiles')
-        .upsert({ recipient_id: recipientId, caregiver_id: user.id, ...dati }).select(COLONNE_PROFILO).single();
-      if (e) throw e;
+        .upsert({ recipient_id: recipientId, ...dati }).select(COLONNE_PROFILO).single();
+      if (e) throw erroreDb(e);
       setProfili((m) => ({ ...m, [recipientId]: data }));
       return data;
     }
@@ -78,8 +79,8 @@ export function ProfileDataProvider({ children }) {
   async function inserisci(tabella, colonne, setter, recipientId, dati) {
     if (isLiveMode) {
       const { data, error: e } = await supabase.from(tabella)
-        .insert({ caregiver_id: user.id, recipient_id: recipientId, ...dati }).select(colonne).single();
-      if (e) throw e;
+        .insert({ recipient_id: recipientId, ...dati }).select(colonne).single();
+      if (e) throw erroreDb(e);
       setter((items) => [...items, data]);
       return data;
     }
@@ -90,7 +91,7 @@ export function ProfileDataProvider({ children }) {
   async function aggiorna(tabella, colonne, setter, id, dati) {
     if (isLiveMode) {
       const { data, error: e } = await supabase.from(tabella).update(dati).eq('id', id).select(colonne).single();
-      if (e) throw e;
+      if (e) throw erroreDb(e);
       setter((items) => items.map((i) => (i.id === id ? data : i)));
       return data;
     }
@@ -99,7 +100,7 @@ export function ProfileDataProvider({ children }) {
   async function rimuovi(tabella, setter, id) {
     if (isLiveMode) {
       const { error: e } = await supabase.from(tabella).delete().eq('id', id);
-      if (e) throw e;
+      if (e) throw erroreDb(e);
     }
     setter((items) => items.filter((i) => i.id !== id));
   }
@@ -116,8 +117,22 @@ export function ProfileDataProvider({ children }) {
   const modificaTerapia = (id, input) => aggiorna('recipient_therapies', COLONNE_TERAPIA, setTerapie, id, normalizzaTerapia(input));
   const rimuoviTerapia = (id) => rimuovi('recipient_therapies', setTerapie, id);
 
-  // In demo l'invito resta "invitato"; in live l'invio dell'email è un TODO del backend (UC-06).
-  const invitaFamiliare = (recipientId, input) => inserisci('care_circle_invites', COLONNE_CERCHIO, setCerchio, recipientId, { ...normalizzaInvito(input), stato: 'invitato' });
+  // UC-06: l'invito va all'account Carmela con quell'email e compare nella sua area;
+  // l'accesso parte quando il familiare accetta. In demo resta "invitato".
+  async function invitaFamiliare(recipientId, input) {
+    const invito = normalizzaInvito(input);
+    if (!isLiveMode) return inserisci('care_circle_invites', COLONNE_CERCHIO, setCerchio, recipientId, { ...invito, stato: 'invitato' });
+    const { data: id, error: e } = await supabase.rpc('invite_circle_member', {
+      target_recipient: recipientId, member_email: invito.contatto, member_name: invito.nome,
+      relation: invito.rapporto, access_level: invito.permesso,
+    });
+    if (e) throw erroreDb(e);
+    if (!id) throw new Error('Nessun account caregiver con email confermata a questo indirizzo. Chiedi al familiare di registrarsi su Carmela come caregiver, poi riprova.');
+    const { data, error: e2 } = await supabase.from('care_circle_invites').select(COLONNE_CERCHIO).eq('id', id).single();
+    if (e2) throw erroreDb(e2);
+    setCerchio((items) => [...items, data]);
+    return data;
+  }
   const cambiaPermesso = (id, permesso) => aggiorna('care_circle_invites', COLONNE_CERCHIO, setCerchio, id, { permesso });
   const rimuoviFamiliare = (id) => rimuovi('care_circle_invites', setCerchio, id);
 

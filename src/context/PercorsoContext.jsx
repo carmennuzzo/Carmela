@@ -15,7 +15,7 @@ const chiave = (userId) => `carmela:percorso:${userId}`;
 
 export function PercorsoProvider({ children }) {
   const { user } = useAuth();
-  const { recipients } = useCareData();
+  const { recipients, accessoDi } = useCareData();
   const { profiloDi, patologie, documenti, cerchio } = useProfileData();
   const [percorso, setPercorso] = useState(PERCORSO_INIZIALE);
   const persistente = Boolean(user && !user.isDemo);
@@ -36,8 +36,12 @@ export function PercorsoProvider({ children }) {
   }
 
   // Il percorso segue la prima persona aggiunta (quella del passo 1): la più vecchia
-  // per data di creazione; a parità di data, la prima dell'elenco.
-  const recipient = recipients.reduce((primo, r) => (!primo || r.created_at < primo.created_at ? r : primo), null);
+  // per data di creazione; a parità di data, la prima dell'elenco. Contano solo gli
+  // assistiti propri: quelli condivisi da un cerchio familiare li completa il
+  // caregiver principale, e chi segue soltanto assistiti altrui non ha il percorso.
+  const propri = recipients.filter((r) => accessoDi(r.id) === 'proprietario');
+  const soloCondivisi = recipients.length > 0 && propri.length === 0;
+  const recipient = propri.reduce((primo, r) => (!primo || r.created_at < primo.created_at ? r : primo), null);
   const stato = useMemo(() => statoPercorso(passiCompletati({
     recipient, profilo: recipient ? profiloDi(recipient.id) : null,
     patologie, documenti, cerchio, bonusVisto: percorso.bonusVisto,
@@ -46,7 +50,7 @@ export function PercorsoProvider({ children }) {
   const value = {
     percorso, stato, recipient,
     // Il percorso guidato riguarda chi gestisce un assistito: pazienti e professionisti hanno un'area propria.
-    attivo: user?.role === 'caregiver',
+    attivo: user?.role === 'caregiver' && !soloCondivisi,
     segnaBenvenuto: () => aggiorna(() => ({ benvenutoVisto: true })),
     vaiAlPasso: (i) => aggiorna(() => ({ passoCorrente: indiceValido(i) })),
     salta: (id) => aggiorna((a) => ({ saltati: a.saltati.includes(id) ? a.saltati : [...a.saltati, id] })),
