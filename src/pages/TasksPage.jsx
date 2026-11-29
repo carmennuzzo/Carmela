@@ -78,7 +78,7 @@ function buildCalmSubtitle(entry) {
  * Registro attività semplificato e diretto con Storico & Report integrato.
  */
 export default function TasksPage({ navigate, initialTab = 'today' }) {
-  const { user } = useAuth();
+  const { user, isLiveMode } = useAuth();
   const {
     recipients,
     tasks,
@@ -895,10 +895,10 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
             </>
           )}
 
-          <div className="privacy-line">
+          {!isLiveMode && <div className="privacy-line">
             <LockKeyhole size={17} />
             <span>In modalità demo i dati restano nella sessione corrente; in produzione sono salvati sul tuo profilo privato.</span>
-          </div>
+          </div>}
         </>
       )}
 

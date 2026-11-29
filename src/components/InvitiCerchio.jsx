@@ -31,6 +31,8 @@ export default function InvitiCerchio() {
   }, [carica]);
 
   async function rispondi(id, action) {
+    // Uscire per sbaglio toglie l'accesso (e, per il caregiver collegato, il collegamento).
+    if (action === 'leave' && !window.confirm('Vuoi davvero lasciare la cerchia? Non vedrai più questo profilo finché non ti invitano di nuovo.')) return;
     setBusy(true);
     setError('');
     try {

@@ -472,6 +472,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 920px) {
   .app-shell { grid-template-columns: 1fr; }
   .sidebar { position: fixed; left: 0; top: 0; width: 255px; transform: translateX(-105%); transition: transform .24s ease; box-shadow: 20px 0 60px rgba(18,30,27,.08); }
+  /* Sul telefono il menu è più alto dello schermo: scorre da solo, e 100dvh tiene
+     conto della barra del browser (100vh la supera). */
+  .sidebar { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
   .sidebar.sidebar-open { transform: translateX(0); }
   .sidebar-close, .menu-toggle { display: inline-grid; }
   .nav-overlay { position: fixed; inset: 0; display: block; background: rgba(25,42,37,.28); border: 0; z-index: 25; }
@@ -997,3 +1000,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 /* Home senza il riquadro degli assistiti; pagina Assistiti senza il selettore interno */
 .today-grid.today-grid-solo { grid-template-columns: 1fr; }
 .recipient-layout.recipient-layout-solo { grid-template-columns: 1fr; }
+
+/* Telefono stretto: intestazione su una riga (la pagina corrente si accorcia con i
+   puntini) e senza la pill "Account attivo"; pulsante di Carmelina più piccolo. */
+@media (max-width: 480px) {
+  .breadcrumbs { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .breadcrumbs strong { overflow: hidden; text-overflow: ellipsis; }
+  .session-pill { display: none; }
+}
+@media (max-width: 700px) {
+  button.carmelina-fab { min-height: 48px; min-width: 48px; padding: 0 12px; }
+}

@@ -971,7 +971,7 @@ declare
   invite_id uuid;
 begin
   if not public.e_mio_assistito(target_recipient) then
-    raise exception 'Puoi invitare persone solo nel cerchio dei profili di cui sei proprietario, con email confermata.';
+    raise exception 'Puoi invitare persone solo nella cerchia dei profili di cui sei proprietario, con email confermata.';
   end if;
   if access_level is null or access_level not in ('completo', 'terapie', 'lettura') then
     raise exception 'Permesso non valido.';
@@ -993,7 +993,7 @@ begin
   returning id into invite_id;
   return invite_id;
 exception when unique_violation then
-  raise exception 'Questa persona è già nel cerchio o ha un invito in attesa.';
+  raise exception 'Questa persona è già nella cerchia o ha un invito in attesa.';
 end;
 $$;
 

@@ -63,6 +63,13 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
 
   // Il nome mostrato si aggiorna quando lo modifichi dalla pagina "Il tuo profilo".
   useEffect(() => { setPersonalProfile(loadPersonalProfile(user)); }, [user]);
+  // Con il menu aperto sul telefono la pagina sotto non scorre.
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const prima = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prima; };
+  }, [sidebarOpen]);
   useEffect(() => {
     const aggiorna = (e) => setPersonalProfile(e.detail);
     window.addEventListener(EVENTO_PROFILO, aggiorna);
