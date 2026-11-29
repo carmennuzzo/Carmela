@@ -13,13 +13,18 @@ describe('account demo nella pagina di login', () => {
       assert.deepEqual(accountDemo(p, 'professional'), []);
     }
   });
-  it('ogni account compare in una sola area, e le due aree insieme li coprono tutti', () => {
-    const family = accountDemo('pw-demo', 'family');
-    const pro = accountDemo('pw-demo', 'professional');
-    assert.deepEqual([...family, ...pro].map((a) => a.email).sort(), ACCOUNT_DEMO.map((a) => a.email).sort());
-    assert.ok(family.every((a) => a.ruolo !== 'professional'));
-    assert.ok(pro.every((a) => a.ruolo === 'professional'));
-    assert.ok([...family, ...pro].every((a) => a.password === 'pw-demo'));
+  it('in ogni scheda ci sono tutti gli account, prima quelli della scheda', () => {
+    const tutte = ACCOUNT_DEMO.map((a) => a.email).sort();
+    for (const area of ['family', 'professional']) {
+      const lista = accountDemo('pw-demo', area);
+      assert.deepEqual(lista.map((a) => a.email).sort(), tutte);
+      assert.ok(lista.every((a) => a.password === 'pw-demo'));
+      // gli account dell'area scelta vengono prima di tutti gli altri
+      const primoAltro = lista.findIndex((a) => a.area !== area);
+      assert.ok(primoAltro > 0 && lista.slice(primoAltro).every((a) => a.area !== area));
+    }
+    assert.equal(accountDemo('pw-demo', 'family').at(-1).ruolo, 'professional');
+    assert.equal(accountDemo('pw-demo', 'professional')[0].ruolo, 'professional');
   });
   it('la password si usa senza gli spazi copiati per sbaglio', () => {
     assert.equal(accountDemo('  pw-demo \n', 'family')[0].password, 'pw-demo');
