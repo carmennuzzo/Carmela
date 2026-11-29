@@ -68,7 +68,13 @@ export default function App() {
   const currentPage = !professional && percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;
   const Screen = screens[currentPage] || DashboardPage;
   // RF-09: "ai" non è più una pagina, apre Carmelina in basso a destra.
-  const navigate = (destinazione) => (destinazione === 'ai' ? setChatMode('piccola') : setPage(destinazione));
+  // Cambiando pagina Carmelina a tutto schermo si chiude, altrimenti la pagina nuova
+  // resterebbe nascosta sotto; il riquadro piccolo invece resta aperto.
+  const navigate = (destinazione) => {
+    if (destinazione === 'ai') return setChatMode('piccola');
+    setPage(destinazione);
+    setChatMode((modo) => (modo === 'grande' ? null : modo));
+  };
   return <AppLayout currentPage={currentPage === 'history' ? 'tasks' : currentPage} navigate={navigate} chatMode={chatMode} onChatModeChange={setChatMode}>
     <Screen key={`${user.id}-${currentPage}`} navigate={navigate} initialTab={currentPage === 'history' ? 'history' : 'today'} />
   </AppLayout>;

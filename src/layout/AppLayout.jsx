@@ -167,6 +167,8 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
       : 'Caregiver familiare';
   const proInfo = professional ? loadProPreviewProfile(shownName) : null;
   const recipientNames = recipients.map((r) => r.nickname).filter(Boolean);
+  // Con Carmelina a tutto schermo la pagina sotto non si vede: nel menu resta evidenziata solo lei.
+  const evidenziata = (id) => (chatMode === 'grande' ? id === 'ai' : attiva(currentPage, id) || (id === 'ai' && Boolean(chatMode)));
 
   return (
     <div className="app-shell">
@@ -192,7 +194,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
             <button
               key={id}
               type="button"
-              className={`side-link ${attiva(currentPage, id) || (id === 'ai' && chatMode) ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`}
+              className={`side-link ${evidenziata(id) ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`}
               onClick={() =>
                 id === 'ai'
                   ? (setSidebarOpen(false), setAccountMenuOpen(false), onChatModeChange(chatMode === 'grande' ? null : 'grande'))
@@ -216,7 +218,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
                 <button
                   key={id}
                   type="button"
-                  className={`side-link ${attiva(currentPage, id) ? 'active' : ''}`}
+                  className={`side-link ${evidenziata(id) ? 'active' : ''}`}
                   onClick={() => go(id)}
                   aria-current={currentPage === id ? 'page' : undefined}
                 >

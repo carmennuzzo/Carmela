@@ -13,6 +13,12 @@
 .ai-panel-content .assistant-message { max-width: 100%; }
 /* Formato grande: a tutto schermo, con la conversazione centrata e leggibile. */
 .carmelina-panel.is-full { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; z-index: 90; background: var(--bg); }
+/* Su desktop la sidebar è una colonna fissa: a tutto schermo Carmelina occupa solo
+   l'area dei contenuti, così il menu resta visibile e usabile. Sotto i 920px la
+   sidebar è un pannello a scomparsa e Carmelina torna a coprire tutto. */
+@media (min-width: 921px) {
+  .carmelina-panel.is-full { left: var(--sidebar-w, 246px); width: auto; border-left: 1px solid #ebefeb; }
+}
 .carmelina-panel.is-full .ai-panel-content { max-width: 960px; margin: 0 auto; padding: 24px; }
 .carmelina-panel.is-full .assistant-shell { border: 1px solid #e6ece8; border-radius: 20px; box-shadow: var(--shadow); }
 .carmelina-panel.is-full .assistant-history { padding: 26px 28px 13px; }
