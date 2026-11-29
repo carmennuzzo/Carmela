@@ -384,6 +384,21 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .demo-login { padding-top: 25px; margin-top: 24px; border-top: 1px solid #eef1ed; display: grid; gap: 11px; }
 .demo-login > span { font-size: 12px; text-align: center; color: #889990; }
 .demo-login small { color: #a3afa5; text-align: center; font-size: 10px; }
+/* Account demo pronti all'uso (solo con VITE_DEMO_PASSWORD impostata). */
+.demo-accounts { margin-top: 22px; padding: 16px; border: 1px dashed #b9cfc0; border-radius: 16px; background: #f6faf7; display: grid; gap: 10px; }
+.demo-accounts-title { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #668e78; }
+.demo-accounts > small { color: #94a49a; font-size: 11px; }
+.demo-account { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; background: white; border: 1px solid #e3ece5; border-radius: 12px; }
+.demo-account-info { display: grid; gap: 3px; min-width: 0; }
+.demo-account-info strong { font-size: 14px; }
+.demo-account-info > small { color: #7d8f83; font-size: 12px; }
+.demo-account-info dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 6px 0 0; font-size: 12px; }
+.demo-account-info dt { color: #94a49a; }
+.demo-account-info dd { margin: 0; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.demo-account-info code { font-size: 12px; overflow-wrap: anywhere; }
+.demo-copy { border: 0; background: none; color: #7d9c88; padding: 2px; cursor: pointer; display: inline-grid; place-items: center; }
+.demo-copy:hover { color: #4f7a62; }
+@media (max-width: 480px) { .demo-account { flex-direction: column; align-items: stretch; } }
 .auth-safe-note { display: flex; align-items: center; gap: 8px; color: #94a49a; font-size: 11px; margin-top: 25px; }
 .auth-form-footer { color: #a2aea6; font-size: 11px; margin-top: auto; }
 .auth-visual-side { background: #eaf3ed; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 50px; }

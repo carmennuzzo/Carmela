@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Copy,
   Heart,
   HelpCircle,
   LockKeyhole,
@@ -22,6 +23,7 @@ import {
   saveProPreviewProfile,
   validateProRegistration,
 } from '../lib/professionalProfile.js';
+import { accountDemo } from '../lib/demoAccounts.js';
 
 // TEAM 1 visual only. TEAM 2 owns AuthContext (JWT, session and Supabase).
 export default function LoginPage({ onBack, initialAudience = 'family' }) {
@@ -52,6 +54,27 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
 
   const isProView = audience === 'professional';
   const isDedicatedProEntry = initialAudience === 'professional' && isProView;
+  // Account di prova pronti per la demo: compaiono solo se è impostata VITE_DEMO_PASSWORD.
+  const accountPronti = isLiveMode && mode === 'login'
+    ? accountDemo(import.meta.env.VITE_DEMO_PASSWORD, isProView ? 'professional' : 'family')
+    : [];
+
+  async function entraConDemo(account) {
+    resetFeedback();
+    setValues((v) => ({ ...v, email: account.email, password: account.password }));
+    setBusy(true);
+    try {
+      await signIn(account.email, account.password);
+    } catch (err) {
+      setError(err.message || 'Accesso demo non riuscito.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function copia(testo) {
+    navigator.clipboard?.writeText(testo).catch(() => {});
+  }
 
   function resetFeedback() {
     setError('');
@@ -525,6 +548,40 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
               <ArrowRight size={17} />
             </button>
           </form>
+
+          {accountPronti.length > 0 && (
+            <div className="demo-accounts" aria-label="Account demo">
+              <span className="demo-accounts-title">Account demo pronti all’uso</span>
+              {accountPronti.map((account) => (
+                <div className="demo-account" key={account.email}>
+                  <div className="demo-account-info">
+                    <strong>{account.etichetta}</strong>
+                    <small>{account.descrizione}</small>
+                    <dl>
+                      <dt>Email</dt>
+                      <dd>
+                        <code>{account.email}</code>
+                        <button type="button" className="demo-copy" onClick={() => copia(account.email)} aria-label={`Copia email ${account.etichetta}`}>
+                          <Copy size={13} />
+                        </button>
+                      </dd>
+                      <dt>Password</dt>
+                      <dd>
+                        <code>{account.password}</code>
+                        <button type="button" className="demo-copy" onClick={() => copia(account.password)} aria-label={`Copia password ${account.etichetta}`}>
+                          <Copy size={13} />
+                        </button>
+                      </dd>
+                    </dl>
+                  </div>
+                  <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => entraConDemo(account)}>
+                    Entra <ArrowRight size={15} />
+                  </button>
+                </div>
+              ))}
+              <small>Solo dati inventati. Account condivisi: non inserire dati personali.</small>
+            </div>
+          )}
 
           {!isLiveMode && (
             <div className="demo-login">
