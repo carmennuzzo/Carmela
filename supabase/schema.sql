@@ -7,9 +7,10 @@
 --
 -- Contenuto:
 --   1. tabelle: profili e ruoli, assistiti, attività, professionisti, collegamenti
---      caregiver ↔ paziente, profilo esteso dell'assistito
+--      caregiver ↔ paziente, profilo esteso dell'assistito, registro quotidiano,
+--      calendario
 --   2. sicurezza: RLS su ogni tabella, permessi minimi, policy
---   3. funzioni: profilo alla registrazione, inviti e collegamenti
+--   3. funzioni: profilo alla registrazione, inviti e collegamenti, elimina account
 --   4. (facoltativo) nome e ruolo degli utenti di prova
 --
 -- ATTENZIONE: patologie, terapie e profilo esteso sono dati sanitari (art. 9
@@ -177,6 +178,97 @@ create table if not exists public.care_circle_invites (
 );
 create index if not exists idx_circle_owner on public.care_circle_invites(caregiver_id, recipient_id);
 
+-- Registro quotidiano: le routine fisse (terapia, pasti, igiene…) e, per ogni
+-- giorno, cosa è stato fatto, da chi e quando. Lo storico va nell'export medico.
+create table if not exists public.daily_routines (
+  id uuid primary key default gen_random_uuid(),
+  caregiver_id uuid not null references public.profiles(id) on delete cascade,
+  recipient_id uuid not null,
+  category text not null default 'task'
+    check (category in ('terapia', 'alimentazione', 'igiene', 'visita', 'task')),
+  title text not null check (char_length(trim(title)) between 1 and 140),
+  dosage_or_details text not null default '' check (char_length(dosage_or_details) <= 240),
+  scheduled_time text not null check (scheduled_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  responsible_name text not null check (char_length(trim(responsible_name)) between 1 and 80),
+  assigned_to_name text not null check (char_length(trim(assigned_to_name)) between 1 and 80),
+  priority text not null default 'normal' check (priority in ('normal', 'important', 'urgent')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  constraint fk_routine_recipient_owner foreign key (recipient_id, caregiver_id)
+    references public.care_recipients(id, caregiver_id) on delete cascade
+);
+create index if not exists daily_routines_recipient_idx
+  on public.daily_routines(caregiver_id, recipient_id, scheduled_time);
+
+create table if not exists public.daily_activity_logs (
+  id uuid primary key default gen_random_uuid(),
+  caregiver_id uuid not null references public.profiles(id) on delete cascade,
+  recipient_id uuid not null,
+  routine_id uuid references public.daily_routines(id) on delete set null,
+  log_date date not null,
+  category text not null default 'task'
+    check (category in ('terapia', 'alimentazione', 'igiene', 'visita', 'task')),
+  title text not null check (char_length(trim(title)) between 1 and 140),
+  dosage_or_details text not null default '' check (char_length(dosage_or_details) <= 240),
+  scheduled_time text not null default '' check (scheduled_time = '' or scheduled_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  responsible_name text not null default '' check (char_length(responsible_name) <= 80),
+  assigned_to_name text not null default '' check (char_length(assigned_to_name) <= 80),
+  priority text not null default 'normal' check (priority in ('normal', 'important', 'urgent')),
+  status text not null default 'done' check (status in ('pending', 'done', 'missed')),
+  completed_by_name text not null default '' check (char_length(completed_by_name) <= 80),
+  completed_at timestamptz,
+  notes text not null default '' check (char_length(notes) <= 500),
+  created_at timestamptz not null default now(),
+  constraint fk_log_recipient_owner foreign key (recipient_id, caregiver_id)
+    references public.care_recipients(id, caregiver_id) on delete cascade
+);
+create index if not exists daily_activity_logs_recipient_date_idx
+  on public.daily_activity_logs(caregiver_id, recipient_id, log_date desc);
+create unique index if not exists daily_activity_logs_routine_date_idx
+  on public.daily_activity_logs(routine_id, log_date)
+  where routine_id is not null;
+
+-- Calendario: visite, scadenze e promemoria con data.
+create table if not exists public.care_calendar_events (
+  id uuid primary key default gen_random_uuid(),
+  caregiver_id uuid not null references public.profiles(id) on delete cascade,
+  recipient_id uuid not null,
+  event_type text not null default 'visita' check (event_type in ('visita', 'scadenza', 'task')),
+  title text not null check (char_length(trim(title)) between 1 and 140),
+  event_date date not null,
+  event_time text not null default '' check (event_time = '' or event_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  location text not null default '' check (char_length(location) <= 140),
+  responsible_name text not null default '' check (char_length(responsible_name) <= 80),
+  notes text not null default '' check (char_length(notes) <= 400),
+  priority text not null default 'normal' check (priority in ('normal', 'important', 'urgent')),
+  done boolean not null default false,
+  created_at timestamptz not null default now(),
+  constraint fk_event_recipient_owner foreign key (recipient_id, caregiver_id)
+    references public.care_recipients(id, caregiver_id) on delete cascade
+);
+create index if not exists care_calendar_events_recipient_date_idx
+  on public.care_calendar_events(caregiver_id, recipient_id, event_date);
+
+-- Database creati con le vecchie migrazioni: lì le tre tabelle hanno solo la FK
+-- semplice su recipient_id e il controllo "assistito mio" stava nelle policy.
+-- Si aggiunge la FK composta al posto di quella semplice, così le policy restano
+-- uguali a quelle delle altre tabelle.
+do $$
+declare
+  coppia text[];
+begin
+  foreach coppia slice 1 in array array[
+    ['daily_routines', 'fk_routine_recipient_owner'],
+    ['daily_activity_logs', 'fk_log_recipient_owner'],
+    ['care_calendar_events', 'fk_event_recipient_owner']] loop
+    if not exists (select 1 from pg_constraint where conname = coppia[2]) then
+      execute format('alter table public.%I add constraint %I foreign key (recipient_id, caregiver_id)
+        references public.care_recipients(id, caregiver_id) on delete cascade', coppia[1], coppia[2]);
+    end if;
+    execute format('alter table public.%I drop constraint if exists %I', coppia[1], coppia[1] || '_recipient_id_fkey');
+  end loop;
+end $$;
+
 -- -----------------------------------------------------------------------------
 -- 2. Sicurezza: RLS, permessi minimi, policy
 -- -----------------------------------------------------------------------------
@@ -190,10 +282,14 @@ alter table public.recipient_profiles enable row level security;
 alter table public.recipient_conditions enable row level security;
 alter table public.recipient_therapies enable row level security;
 alter table public.care_circle_invites enable row level security;
+alter table public.daily_routines enable row level security;
+alter table public.daily_activity_logs enable row level security;
+alter table public.care_calendar_events enable row level security;
 
 revoke all on public.profiles, public.care_recipients, public.care_tasks, public.professionals,
   public.care_connections, public.recipient_profiles, public.recipient_conditions,
-  public.recipient_therapies, public.care_circle_invites
+  public.recipient_therapies, public.care_circle_invites, public.daily_routines,
+  public.daily_activity_logs, public.care_calendar_events
   from public, anon, authenticated;
 
 -- Sui profili si legge il proprio e si modifica solo il nome: niente escalation di ruolo.
@@ -202,7 +298,8 @@ grant update (full_name) on public.profiles to authenticated;
 grant select on public.professionals to anon, authenticated;
 grant select, insert, update, delete on public.care_recipients, public.care_tasks,
   public.recipient_profiles, public.recipient_conditions, public.recipient_therapies,
-  public.care_circle_invites to authenticated;
+  public.care_circle_invites, public.daily_routines, public.daily_activity_logs,
+  public.care_calendar_events to authenticated;
 -- care_connections: nessun accesso diretto, solo tramite le funzioni della sezione 3.
 
 drop policy if exists profiles_select_own on public.profiles;
@@ -223,7 +320,8 @@ do $$
 declare t text;
 begin
   foreach t in array array['care_recipients', 'care_tasks', 'recipient_profiles',
-                           'recipient_conditions', 'recipient_therapies', 'care_circle_invites'] loop
+                           'recipient_conditions', 'recipient_therapies', 'care_circle_invites',
+                           'daily_routines', 'daily_activity_logs', 'care_calendar_events'] loop
     execute format('drop policy if exists %1$s_owner on public.%1$s', t);
     execute format('create policy %1$s_owner on public.%1$s for all to authenticated
       using (caregiver_id = (select auth.uid())) with check (caregiver_id = (select auth.uid()))', t);
@@ -245,6 +343,10 @@ drop policy if exists tasks_insert_own on public.care_tasks;
 drop policy if exists tasks_update_own on public.care_tasks;
 drop policy if exists tasks_delete_own on public.care_tasks;
 drop policy if exists tasks_account_role on public.care_tasks;
+drop policy if exists daily_routines_owner_all on public.daily_routines;
+drop policy if exists daily_logs_owner_all on public.daily_activity_logs;
+drop policy if exists daily_logs_account_role on public.daily_activity_logs;
+drop policy if exists care_calendar_events_owner_all on public.care_calendar_events;
 
 -- -----------------------------------------------------------------------------
 -- 3. Funzioni
@@ -373,10 +475,35 @@ as $$
   order by c.created_at desc;
 $$;
 
+-- RF-06: l'utente cancella il proprio account e tutti i dati collegati.
+create or replace function public.delete_my_account()
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  actor uuid := auth.uid();
+begin
+  if actor is null then
+    raise exception 'Accesso richiesto.';
+  end if;
+
+  delete from public.care_calendar_events where caregiver_id = actor;
+  delete from public.daily_activity_logs where caregiver_id = actor;
+  delete from public.daily_routines where caregiver_id = actor;
+  delete from public.care_tasks where caregiver_id = actor;
+  delete from public.care_recipients where caregiver_id = actor;
+  delete from public.care_connections where caregiver_id = actor or patient_id = actor;
+  delete from public.profiles where id = actor;
+  delete from auth.users where id = actor;
+end;
+$$;
+
 revoke execute on function public.create_care_invite(), public.claim_care_invite(uuid),
-  public.update_care_connection(uuid, text), public.list_care_connections() from public, anon, authenticated;
+  public.update_care_connection(uuid, text), public.list_care_connections(),
+  public.delete_my_account() from public, anon, authenticated;
 grant execute on function public.create_care_invite(), public.claim_care_invite(uuid),
-  public.update_care_connection(uuid, text), public.list_care_connections() to authenticated;
+  public.update_care_connection(uuid, text), public.list_care_connections(),
+  public.delete_my_account() to authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 4. (Facoltativo) Utenti di prova: nome e ruolo.

@@ -71,7 +71,7 @@ export function CareDataProvider({ children }) {
       setTasks(taskResult.data || []);
     }
     if (routineResult.error || logResult.error || calendarResult.error) {
-      setRegisterNotice('Applica le migrazioni 202611280200_daily_register.sql e 202611280300_calendar_events.sql su Supabase per salvare registro e calendario nel database.');
+      setRegisterNotice('Esegui supabase/schema.sql su Supabase per salvare registro e calendario nel database.');
       setRoutines(routineResult.data || []);
       setDailyLogs(logResult.data || []);
       setCalendarEvents(calendarResult.data || []);
