@@ -114,7 +114,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
               className={`side-link ${evidenziata(id) ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`}
               onClick={() =>
                 id === 'ai'
-                  ? (setSidebarOpen(false), setAccountMenuOpen(false), onChatModeChange(chatMode === 'grande' ? null : 'grande'))
+                  ? (setSidebarOpen(false), onChatModeChange(chatMode === 'grande' ? null : 'grande'))
                   : go(id)
               }
               aria-current={currentPage === id ? 'page' : undefined}
