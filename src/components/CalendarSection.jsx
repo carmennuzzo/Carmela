@@ -23,7 +23,7 @@ import {
   eventTypeLabel,
   monthTitle,
 } from '../lib/calendar.js';
-import { buildGoogleCalendarUrl, buildIcsContent } from '../lib/calendarSync.js';
+import { buildIcsContent } from '../lib/calendarSync.js';
 import { PRIORITY_LEVELS, formatItalianDate, priorityMeta, todayIsoDate } from '../lib/dailyRegister.js';
 import IosEmoji from './ui/IosEmoji.jsx';
 
@@ -203,23 +203,6 @@ export default function CalendarSection({ activeRecipient }) {
     }
   }
 
-  function handleDownloadSingleIcs(item, dateStr) {
-    const ics = buildIcsContent([
-      {
-        id: item.id,
-        event_type: item.event_type,
-        title: item.title,
-        event_date: dateStr,
-        event_time: item.time,
-        location: item.location,
-        responsible_name: item.responsible_name,
-        notes: item.notes,
-      },
-    ]);
-    downloadIcsFile(`carmela-evento-${dateStr}.ics`, ics);
-    setFeedback('Evento .ics scaricato per Apple / Android.');
-  }
-
   return (
     <div className="calendar-section-wrap">
       {feedback && <div className="form-success" role="status">{feedback}</div>}
@@ -394,7 +377,6 @@ export default function CalendarSection({ activeRecipient }) {
           <div className="upcoming-cards-row">
             {upcomingAppointments.map((ev) => {
               const pInfo = priorityMeta(ev.priority);
-              const googleUrl = buildGoogleCalendarUrl(ev);
               return (
                 <article
                   key={ev.id}
@@ -421,28 +403,6 @@ export default function CalendarSection({ activeRecipient }) {
                       {ev.event_time ? <> · <IosEmoji symbol="🕒" /> {ev.event_time}</> : ''}
                     </small>
                   </button>
-                  <div className="upcoming-card-sync">
-                    <a
-                      href={googleUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-subtle btn-sm"
-                    >
-                      <IosEmoji symbol="📅" /> + Google
-                    </a>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() =>
-                        handleDownloadSingleIcs(
-                          { ...ev, time: ev.event_time },
-                          ev.event_date
-                        )
-                      }
-                    >
-                      <IosEmoji symbol="📲" /> .ics
-                    </button>
-                  </div>
                 </article>
               );
             })}
@@ -592,15 +552,6 @@ export default function CalendarSection({ activeRecipient }) {
               <div className="calendar-drawer-list">
                 {selectedDayItems.map((item) => {
                   const pInfo = item.priority && item.priority !== 'normal' ? priorityMeta(item.priority) : null;
-                  const googleUrl = buildGoogleCalendarUrl({
-                    event_type: item.event_type,
-                    title: item.title,
-                    event_date: selectedDay,
-                    event_time: item.time,
-                    location: item.location,
-                    responsible_name: item.responsible_name,
-                    notes: item.notes,
-                  });
                   return (
                     <article key={item.id} className={`calendar-drawer-item ${item.done ? 'is-done' : ''}`}>
                       <div className="calendar-drawer-item-top">
@@ -630,8 +581,8 @@ export default function CalendarSection({ activeRecipient }) {
                         </div>
                       )}
                       {item.notes && <p className="calendar-drawer-note">{item.notes}</p>}
-                      <div className="calendar-drawer-actions">
-                        {(item.source === 'calendar' || item.source === 'task') && (
+                      {(item.source === 'calendar' || item.source === 'task') && (
+                        <div className="calendar-drawer-actions">
                           <button
                             type="button"
                             className={`btn btn-sm ${item.done ? 'btn-primary' : 'btn-subtle'}`}
@@ -639,23 +590,8 @@ export default function CalendarSection({ activeRecipient }) {
                           >
                             <Check size={14} /> {item.done ? 'Completato' : 'Completato?'}
                           </button>
-                        )}
-                        <a
-                          href={googleUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-outline btn-sm"
-                        >
-                          <IosEmoji symbol="📅" /> Google
-                        </a>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => handleDownloadSingleIcs(item, selectedDay)}
-                        >
-                          <IosEmoji symbol="📲" /> .ics
-                        </button>
-                      </div>
+                        </div>
+                      )}
                     </article>
                   );
                 })}
