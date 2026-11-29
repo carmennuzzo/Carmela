@@ -197,7 +197,7 @@ export const PERMESSI = [
 ];
 
 // Nel cerchio entrano anche le figure che assistono ogni giorno, non solo i familiari.
-export const RAPPORTI = ['Figlio/a', 'Nipote', 'Fratello/Sorella', 'Coniuge', 'Genero/Nuora', 'Amico/a', 'Infermiere/a', 'OSS (operatore socio-sanitario)', 'Altro'];
+export const RAPPORTI = ['Figlio/a', 'Nipote', 'Fratello/Sorella', 'Coniuge', 'Genero/Nuora', 'Amico/a', 'Infermiere/a', 'Altro'];
 
 export function etichettaPermesso(id) {
   return PERMESSI.find((p) => p.id === id)?.label || id;

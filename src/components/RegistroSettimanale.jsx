@@ -182,7 +182,7 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
           <li><Persona nome={user.name} piccola /><p><strong>{user.name}</strong> <span>{ruoloMio}</span></p></li>
           {persone.map((p) => <li key={p.id}><Persona nome={p.nome} piccola /><p><strong>{p.nome}</strong> <span>{p.ruolo}</span></p></li>)}
         </ul>
-        {proprietario && <button type="button" className="text-link" onClick={() => (onInvita ? onInvita() : navigate('recipients', recipient.id))}>+ Invita un infermiere o un OSS</button>}
+        {proprietario && <button type="button" className="text-link" onClick={() => (onInvita ? onInvita() : navigate('recipients', recipient.id))}>+ Invita un familiare o un infermiere</button>}
       </section>
     </div>
   </div>;

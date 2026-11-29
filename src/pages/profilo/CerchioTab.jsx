@@ -41,7 +41,7 @@ export default function CerchioTab({ recipient }) {
         </span>
       </li>)}
     </ul>
-    {!membri.length && <EmptyState icon={UsersRound} title="Non sei solo/a" description="Invita figli, nipoti o fratelli, ma anche l’infermiere o l’OSS che vi segue: ognuno con il proprio account e il permesso che scegli tu." />}
+    {!membri.length && <EmptyState icon={UsersRound} title="Non sei solo/a" description="Invita figli, nipoti o fratelli, ma anche l’infermiere che vi segue: ognuno con il proprio account e il permesso che scegli tu." />}
     {error && <div role="alert" className="form-error">{error}</div>}
     <dl className="permission-legend">{PERMESSI.map((p) => <div key={p.id}><dt>{p.label}</dt><dd>{p.hint}</dd></div>)}</dl>
     {open && <InvitoModal recipient={recipient} onClose={() => setOpen(false)} onSave={async (dati) => { await invitaFamiliare(recipient.id, dati); setOpen(false); }} />}

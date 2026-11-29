@@ -132,8 +132,8 @@ describe('cerchio familiare (RF-04)', () => {
     assert.throws(() => normalizzaInvito({ nome: 'Luca', contatto: 'luca', permesso: 'lettura' }), /email/);
     assert.throws(() => normalizzaInvito({ nome: 'Luca', contatto: 'luca@esempio.it', permesso: 'admin' }), /permesso/);
     assert.throws(() => normalizzaInvito({ nome: ' ', contatto: 'luca@esempio.it', permesso: 'lettura' }), /nome/);
-    assert.ok(RAPPORTI.includes('Infermiere/a') && RAPPORTI.some((r) => r.startsWith('OSS')));
-    assert.equal(normalizzaInvito({ nome: 'Rosa', contatto: 'rosa@esempio.it', rapporto: 'OSS (operatore socio-sanitario)', permesso: 'terapie' }).rapporto, 'OSS (operatore socio-sanitario)');
+    assert.ok(RAPPORTI.includes('Infermiere/a') && !RAPPORTI.some((r) => r.startsWith('OSS')));
+    assert.equal(normalizzaInvito({ nome: 'Rosa', contatto: 'rosa@esempio.it', rapporto: 'Infermiere/a', permesso: 'terapie' }).rapporto, 'Infermiere/a');
   });
 });
 
