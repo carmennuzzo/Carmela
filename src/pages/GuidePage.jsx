@@ -49,6 +49,10 @@ function Tutorial104({ navigate }) {
     <PageHeader eyebrow="TUTORIAL · LEGGE 104" title={g.titolo} description={g.sottotitolo}
       aside={<span className="guide-updated"><Clock3 size={14}/> Aggiornata al {g.aggiornataAl}</span>} />
 
+    <figure className="guide-hero">
+      <img src={g.immagine.src} alt={g.immagine.alt} width="932" height="620" />
+    </figure>
+
     {!formato && <section className="panel guide-choice" aria-labelledby="guida-scelta">
       <h2 id="guida-scelta">Come preferisci seguire la guida?</h2>
       <p>Il contenuto è lo stesso: scegli il modo più comodo per te. Puoi cambiare in qualsiasi momento.</p>

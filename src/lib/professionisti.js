@@ -2,8 +2,8 @@
 // e costo (a pagamento / volontario). Funzioni pure, usate dalla pagina e dai test.
 
 export const PROFESSIONI = [
-  'Medico', 'Psicologo', 'Infermiere', 'OSS', 'Fisioterapista',
-  'Assistente sociale', 'Esperto welfare', 'Avvocato',
+  'Medico', 'Psicologo', 'Infermiere', 'Fisioterapista',
+  'Assistente sociale', 'Esperto welfare',
 ];
 
 export const COSTI = [

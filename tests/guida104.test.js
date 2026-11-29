@@ -63,4 +63,9 @@ describe('guida Legge 104 Campania (RF-20)', () => {
     assert.equal(GUIDA_104.contattiInps.fisso, '803 164');
     assert.ok(VIDEO_104[4].trascrizione.includes('803 164'));
   });
+
+  it('ha l’immagine di copertina con un testo alternativo', () => {
+    assert.ok(existsSync(`public${GUIDA_104.immagine.src}`));
+    assert.ok(GUIDA_104.immagine.alt.length > 20);
+  });
 });

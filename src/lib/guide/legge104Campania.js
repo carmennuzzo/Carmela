@@ -10,6 +10,10 @@ export const GUIDA_104 = {
   sottotitolo: 'Una guida passo dopo passo per l’assistito e per chi lo assiste.',
   aggiornataAl: '28 novembre 2026',
   baseNormativa: 'Informazioni ufficiali INPS e riforma della disabilità (D.Lgs. 62/2024)',
+  immagine: {
+    src: '/img/tutorial/legge104.webp',
+    alt: 'Una figlia abbraccia il padre anziano in sedia a rotelle accanto a una cartellina con scritto Legge 104, una lista di controllo, un calendario e un certificato medico.',
+  },
   notaNazionale: 'Secondo l’INPS, dal 1° gennaio 2027 la nuova procedura entrerà in vigore in tutta Italia.',
 
   province: [
