@@ -244,7 +244,6 @@ export const demoProfessionals = [
     avatarUrl: '/avatars/doctor-male.svg',
     ordine: 'Ordine Psicologi Campania · NA-6504',
   }),
-  pro(3, 'Elena P.', 'OSS', 'Assistenza domiciliare', 'Aversa', 'Caserta', 'Campania', false),
   pro(4, 'Marco D.', 'Medico', 'Geriatria', 'Salerno', 'Salerno', 'Campania', false, {
     avatarUrl: '/avatars/doctor-male.svg',
     ordine: 'Ordine Medici FNOMCeO · CE-04821',
@@ -262,7 +261,6 @@ export const demoProfessionals = [
     avatarUrl: '/avatars/doctor-female.svg',
     ordine: 'OPI Avellino · AV-2190',
   }),
-  pro(8, 'Luca F.', 'Avvocato', 'Amministrazione di sostegno', 'Roma', 'Roma', 'Lazio', false),
   pro(9, 'Chiara B.', 'Assistente sociale', 'Servizi del Comune e ASL', 'Latina', 'Latina', 'Lazio', true),
   pro(10, 'Davide C.', 'Medico', 'Medicina palliativa', 'Roma', 'Roma', 'Lazio', true, {
     avatarUrl: '/avatars/doctor-male.svg',
@@ -270,7 +268,6 @@ export const demoProfessionals = [
   }),
   pro(11, 'Francesca T.', 'Psicologo', 'Demenze e Alzheimer', 'Milano', 'Milano', 'Lombardia', false),
   pro(12, 'Roberto N.', 'Infermiere', 'Assistenza notturna', 'Bari', 'Bari', 'Puglia', false),
-  pro(13, 'Marta G.', 'OSS', 'Igiene e mobilizzazione', 'Palermo', 'Palermo', 'Sicilia', true),
 ];
 
 // The demo assistant is a local script, NOT a generative model nor genuine RAG.

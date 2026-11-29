@@ -1,11 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { FILTRI_VUOTI, filtraProfessionisti, filtriAttivi, provinceDisponibili } from '../src/lib/professionisti.js';
+import { demoProfessionals } from '../src/lib/demoData.js';
+import { PROFESSIONI, FILTRI_VUOTI, filtraProfessionisti, filtriAttivi, provinceDisponibili } from '../src/lib/professionisti.js';
 
 const P = [
   { id: 1, name: 'Anna V.', professione: 'Psicologo', specializzazione: 'Alzheimer', citta: 'Caserta', provincia: 'Caserta', regione: 'Campania', volontario: true },
   { id: 2, name: 'Marco D.', professione: 'Medico', specializzazione: 'Geriatria', citta: 'Salerno', provincia: 'Salerno', regione: 'Campania', volontario: false },
-  { id: 3, name: 'Luca F.', professione: 'Avvocato', specializzazione: 'Tutela', citta: 'Roma', provincia: 'Roma', regione: 'Lazio', volontario: false },
+  { id: 3, name: 'Luca F.', professione: 'Assistente sociale', specializzazione: 'Servizi ASL', citta: 'Roma', provincia: 'Roma', regione: 'Lazio', volontario: false },
   { id: 4, name: 'Elena P.', professione: 'Psicologo', specializzazione: 'Caregiver', citta: 'Aversa', provincia: 'Caserta', regione: 'Campania', volontario: false },
 ];
 const ids = (r) => r.map((p) => p.id);
@@ -45,5 +46,12 @@ describe('ricerca professionisti (RF-23)', () => {
   it('conta i filtri attivi', () => {
     assert.equal(filtriAttivi(FILTRI_VUOTI), 0);
     assert.equal(filtriAttivi(f({ regione: 'Lazio', costo: 'volontario' })), 2);
+  });
+
+  it('avvocati e OSS non sono tra le professioni cercabili', () => {
+    for (const tolta of ['Avvocato', 'OSS']) {
+      assert.ok(!PROFESSIONI.includes(tolta), tolta);
+      assert.ok(!demoProfessionals.some((p) => p.professione === tolta), tolta);
+    }
   });
 });
