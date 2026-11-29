@@ -11,10 +11,12 @@ import {
   MessageCircle,
   ShieldCheck,
   Stethoscope,
+  UserRound,
   UsersRound,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCareData } from '../context/CareDataContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
 import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
 import { EVENTO_PROFILO, loadPersonalProfile } from '../lib/profiloPersonale.js';
@@ -25,6 +27,7 @@ import { EVENTO_PROFILO, loadPersonalProfile } from '../lib/profiloPersonale.js'
 const carmelina = { id: 'ai', title: 'Carmelina', icon: MessageCircle };
 const primary = [
   { id: 'dashboard', title: 'Home', icon: House },
+  { id: 'recipients', title: 'Assistiti', icon: UserRound },
   { id: 'tasks', title: 'Registro e Storico', icon: ClipboardCheck },
   { id: 'calendar', title: 'Calendario', icon: CalendarDays },
   carmelina,
@@ -52,8 +55,9 @@ const all = [
 ];
 
 // Carmelina: la voce del menu la apre a tutto schermo, il pulsante in basso a destra nel riquadro piccolo.
-export default function AppLayout({ currentPage, navigate, children, chatMode = null, onChatModeChange }) {
+export default function AppLayout({ currentPage, navigate, children, chatMode = null, onChatModeChange, recipientFocus = null }) {
   const { user, signOut } = useAuth();
+  const { recipients } = useCareData();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [personalProfile, setPersonalProfile] = useState(() => loadPersonalProfile(user));
 
@@ -65,8 +69,8 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
     return () => window.removeEventListener(EVENTO_PROFILO, aggiorna);
   }, []);
 
-  const go = (page) => {
-    navigate(page);
+  const go = (page, recipientId) => {
+    navigate(page, recipientId);
     setSidebarOpen(false);
     if (page !== 'ai') window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -109,7 +113,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
         </div>
         <div className="sidebar-group-label">IL TUO SPAZIO</div>
         <nav className="side-nav" aria-label="Navigazione principale">
-          {availablePrimary.map(({ id, title, icon: Icon }) => (
+          {availablePrimary.map(({ id, title: titolo, icon: Icon }) => { const title = patient && id === 'recipients' ? 'Profilo di cura' : titolo; return (
             <button
               key={id}
               type="button"
@@ -117,7 +121,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
               onClick={() =>
                 id === 'ai'
                   ? (setSidebarOpen(false), onChatModeChange(chatMode === 'grande' ? null : 'grande'))
-                  : go(id)
+                  : go(id, id === 'recipients' ? recipientFocus || recipients[0]?.id : undefined)
               }
               aria-current={currentPage === id ? 'page' : undefined}
               aria-expanded={id === 'ai' ? Boolean(chatMode) : undefined}
@@ -127,8 +131,28 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
               <span>{title}</span>
               {id === 'ai' && <span className="new-label">AI</span>}
             </button>
-          ))}
+          ); })}
         </nav>
+        {!professional && !patient && recipients.length > 0 && (
+          <>
+            {/* Gli assistiti a portata di clic: aprono la loro scheda nella pagina Assistiti.
+                Il paziente non ne ha bisogno: il suo profilo è la voce "Profilo di cura". */}
+            <div className="sidebar-group-label sidebar-second-label">LE PERSONE CHE SEGUI</div>
+            <nav className="side-nav side-people" aria-label="Le persone che segui">
+              {recipients.map((r, i) => {
+                const aperto = currentPage === 'recipients' && (recipientFocus ? recipientFocus === r.id : i === 0) && chatMode !== 'grande';
+                return (
+                  <button key={r.id} type="button" className={`side-person ${aperto ? 'active' : ''}`}
+                    onClick={() => go('recipients', r.id)} aria-current={aperto ? 'page' : undefined}>
+                    <span className={`side-person-avatar avatar-shade-${i % 4}`}>{r.nickname?.charAt(0).toUpperCase() || 'A'}</span>
+                    <span className="side-person-name">{r.nickname}</span>
+                    {r.relationship && <small>{r.relationship}</small>}
+                  </button>
+                );
+              })}
+            </nav>
+          </>
+        )}
         {!professional && (
           <>
             <div className="sidebar-group-label sidebar-second-label">ESPLORA</div>

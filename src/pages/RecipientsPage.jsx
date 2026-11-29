@@ -119,16 +119,19 @@ export default function RecipientsPage({
 
   return <div className={embedded ? 'embedded-recipients' : 'screen-enter'}>
     {!embedded && (
-      <PageHeader eyebrow="LE PERSONE AL CENTRO" title="I tuoi assistiti" description="Tutto quello che serve sapere su chi accompagni, in un posto solo." action={<button className="btn btn-primary" type="button" onClick={() => setOpen(true)}><Plus size={17}/> Aggiungi assistito</button>}/>
+      <PageHeader eyebrow={paziente ? 'LA TUA CURA' : 'LE PERSONE AL CENTRO'} title={paziente ? 'Il tuo profilo di cura' : 'I tuoi assistiti'}
+        description={paziente ? 'Terapie, patologie, documenti e le persone che ti aiutano, in un posto solo.' : 'Tutto quello che serve sapere su chi accompagni, in un posto solo. Scegli la persona dal menu a sinistra.'}
+        action={paziente ? null : <button className="btn btn-primary" type="button" onClick={() => setOpen(true)}><Plus size={17}/> Aggiungi assistito</button>}/>
     )}
     {profileData.error && <div className="form-error" role="alert">{profileData.error}</div>}
-    {showWorkspace && (recipients.length === 0 ? (!embedded && <div className="panel"><EmptyState icon={Heart} title="Da chi iniziamo?" description="Aggiungi un soprannome e la relazione con la persona assistita." action={<button className="btn btn-primary" onClick={() => setOpen(true)}>Aggiungi assistito <Plus size={16}/></button>}/></div>) : <div className="recipient-layout">
-      <aside className="panel recipient-selector">
+    {showWorkspace && (recipients.length === 0 ? (!embedded && <div className="panel"><EmptyState icon={Heart} title="Da chi iniziamo?" description="Aggiungi un soprannome e la relazione con la persona assistita." action={<button className="btn btn-primary" onClick={() => setOpen(true)}>Aggiungi assistito <Plus size={16}/></button>}/></div>) : <div className={`recipient-layout ${embedded ? '' : 'recipient-layout-solo'}`}>
+      {/* Nella pagina Assistiti la persona si sceglie dalla sidebar ("Le persone che segui"). */}
+      {embedded && <aside className="panel recipient-selector">
         <div className="panel-heading"><h2>Le tue persone</h2><span className="count-pill">{recipients.length}</span></div>
         <div className="recipient-selector-list">{recipients.map((p, i) => <button type="button" key={p.id} onClick={() => selectPerson(p.id)} className={`recipient-choice ${selected?.id === p.id ? 'chosen' : ''}`} aria-current={selected?.id === p.id ? 'true' : undefined}><span className={`letter-avatar avatar-shade-${i % 4}`}>{p.nickname?.charAt(0).toUpperCase()}</span><span><strong>{p.nickname}</strong><small>{p.relationship || 'Assistito'}</small></span><ArrowRight size={16}/></button>)}</div>
         {!paziente && <button className="text-link" onClick={() => setOpen(true)}><Plus size={15}/> Aggiungi persona</button>}
         <button className="text-link" onClick={() => document.getElementById('collegamenti-titolo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Link2 size={15}/> {paziente ? 'I tuoi caregiver' : 'Collegati a un paziente'}</button>
-      </aside>
+      </aside>}
 
       <div className="recipient-content">
         <div className="panel recipient-profile">

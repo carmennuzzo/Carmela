@@ -984,3 +984,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .delete-confirm-box.is-compact .calendar-toggle-label { font-size: 11.5px; }
 .upcoming-card-footer { margin-top: 2px; border-top: 1px solid #eff3f0; padding-top: 8px; display: flex; justify-content: flex-end; }
 .upcoming-card-footer .text-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+
+/* Sidebar: le persone che segui (aprono la loro scheda nella pagina Assistiti) */
+.side-people { gap: 3px; }
+.side-person { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; text-align: left; font-size: 13.5px; font-weight: 600; color: #3f4f55; background: transparent; border: 1px solid transparent; border-radius: 12px; }
+.side-person:hover { background: #f4f8f6; }
+.side-person.active { background: #ebf3ee; color: #315e56; font-weight: 730; }
+.side-person-avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 12px; font-weight: 750; }
+.side-person-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-person small { color: #8a9a96; font-size: 11.5px; font-weight: 600; }
+.side-person.active small { color: #4f7a6d; }
+/* Home senza il riquadro degli assistiti; pagina Assistiti senza il selettore interno */
+.today-grid.today-grid-solo { grid-template-columns: 1fr; }
+.recipient-layout.recipient-layout-solo { grid-template-columns: 1fr; }
