@@ -1,4 +1,4 @@
-/* Filtri di "Trova supporto" (RF-23). */
+/* Filtri della pagina "Professionisti" (RF-23). */
 .pro-filters { padding: 22px 24px 16px; margin-bottom: 22px; }
 .pro-filters .directory-search { max-width: none; margin-bottom: 16px; }
 .pro-filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 14px; align-items: end; }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Pencil, ShieldAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, Pencil, ShieldAlert } from 'lucide-react';
 import Modal from '../../components/Modal.jsx';
 import { useCareData } from '../../context/CareDataContext.jsx';
 import { useProfileData } from '../../context/ProfileDataContext.jsx';
@@ -11,7 +11,7 @@ const euro = (v) => v == null ? null : Number(v).toLocaleString('it-IT', { style
 
 // RF-03: anagrafica con codice fiscale, età, regione e città, rapporto, medico di base,
 // ISEE e riconoscimenti già ottenuti. RF-05/RF-38: capacità di dare il consenso.
-export default function AnagraficaTab({ recipient }) {
+export default function AnagraficaTab({ recipient, navigate }) {
   const { updateRecipient } = useCareData();
   const { profiloDi, salvaProfilo } = useProfileData();
   const profilo = profiloDi(recipient.id);
@@ -44,6 +44,9 @@ export default function AnagraficaTab({ recipient }) {
     <dl className="facts-grid">
       {fatti.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v ? '' : 'is-empty'}>{v || 'Da compilare'}</dd></div>)}
     </dl>
+    {navigate && ['no', 'in_corso'].includes(profilo.legge104) && <div className="inline-banner guide-link-banner"><BookOpen size={18}/>
+      <span>{profilo.legge104 === 'in_corso' ? 'Domanda della Legge 104 in corso: controlla i prossimi passi.' : 'La Legge 104 non è ancora riconosciuta: ecco come si chiede, passo per passo.'}</span>
+      <button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('guide-104')}>Tutorial Legge 104 <ArrowRight size={15}/></button></div>}
     {profilo.capacita === 'non_autonomo' && <div className="inline-banner warn-banner"><ShieldAlert size={18}/><span>Rappresenti {recipient.nickname}: carica la nomina o la delega nella scheda <strong>Documenti</strong>.</span></div>}
     {open && <AnagraficaModal recipient={recipient} profilo={profilo} onClose={() => setOpen(false)}
       onSave={async (base, extra) => { normalizzaProfilo(extra); await updateRecipient(recipient.id, base); await salvaProfilo(recipient.id, extra); setOpen(false); }} />}

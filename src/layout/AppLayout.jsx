@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
+  BookOpen,
   CalendarDays,
   Check,
   ChevronRight,
@@ -39,7 +40,11 @@ const primary = [
   { id: 'calendar', title: 'Calendario', icon: CalendarDays },
   carmelina,
 ];
-const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];
+// RF-20: i tutorial (per ora la Legge 104) stanno in Esplora, fuori dal limite di 5 voci principali.
+const guida = { id: 'guide', title: 'Tutorial', icon: BookOpen };
+const secondary = [guida, { id: 'professionals', title: 'Professionisti', icon: UsersRound }];
+// Una voce resta evidenziata anche nelle sue sottopagine (es. 'guide-104' sotto 'guide').
+const attiva = (currentPage, id) => currentPage === id || currentPage.startsWith(`${id}-`);
 const proPrimary = [
   { id: 'pro-area', title: 'Area professionista', icon: Stethoscope },
   { id: 'professionals', title: 'Elenco pubblico', icon: UsersRound },
@@ -53,6 +58,7 @@ const all = [
   { id: 'billing', title: 'Carmela Pro' },
   { id: 'benvenuto', title: 'Benvenuto' },
   { id: 'percorso', title: 'Percorso guidato' },
+  { id: 'guide-104', title: 'Tutorial Legge 104' },
 ];
 
 function loadPersonalProfile(user) {
@@ -143,7 +149,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
 
   const patient = user.role === 'patient';
   const professional = user.role === 'professional';
-  const availablePrimary = patient ? [connections, carmelina] : professional ? proPrimary : primary;
+  const availablePrimary = patient ? [connections, guida, carmelina] : professional ? proPrimary : primary;
   const shownName = personalProfile.displayName || user.name || 'Caregiver';
   const initials = shownName.trim().slice(0, 1).toUpperCase();
   const currentLabel = all.find((item) => item.id === currentPage)?.title || 'Home';
@@ -186,7 +192,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
             <button
               key={id}
               type="button"
-              className={`side-link ${currentPage === id || (id === 'ai' && chatMode) ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`}
+              className={`side-link ${attiva(currentPage, id) || (id === 'ai' && chatMode) ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`}
               onClick={() =>
                 id === 'ai'
                   ? (setSidebarOpen(false), setAccountMenuOpen(false), onChatModeChange(chatMode === 'grande' ? null : 'grande'))
@@ -210,7 +216,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
                 <button
                   key={id}
                   type="button"
-                  className={`side-link ${currentPage === id ? 'active' : ''}`}
+                  className={`side-link ${attiva(currentPage, id) ? 'active' : ''}`}
                   onClick={() => go(id)}
                   aria-current={currentPage === id ? 'page' : undefined}
                 >

@@ -61,12 +61,12 @@ export default function PercorsoPage({ navigate }) {
     </nav>
 
     <section className="guided-body" aria-live="polite">
-      {passo.id === 'profilo' && (recipient ? <AnagraficaTab recipient={recipient} /> : <NuovoAssistito />)}
+      {passo.id === 'profilo' && (recipient ? <AnagraficaTab recipient={recipient} navigate={navigate} /> : <NuovoAssistito />)}
       {passo.id !== 'profilo' && passo.id !== 'bonus' && !recipient && <div className="inline-banner"><Heart size={18}/><span>Prima di questo passo aggiungi la persona che assisti.</span><button type="button" className="text-link" onClick={() => vaiAlPasso(0)}>Vai al passo 1</button></div>}
       {passo.id === 'salute' && recipient && <div className="profile-stack"><PatologieTab recipient={recipient} /><TerapieTab recipient={recipient} onExport={esporta} /></div>}
-      {passo.id === 'documenti' && recipient && <DocumentiTab recipient={recipient} />}
+      {passo.id === 'documenti' && recipient && <DocumentiTab recipient={recipient} navigate={navigate} />}
       {passo.id === 'famiglia' && recipient && <CerchioTab recipient={recipient} />}
-      {passo.id === 'bonus' && <PassoBonus stato={stato} recipient={recipient} onCarmelina={() => { segnaBonus(); navigate('ai'); }} onHome={() => { segnaBonus(); navigate('dashboard'); }} />}
+      {passo.id === 'bonus' && <PassoBonus stato={stato} recipient={recipient} onCarmelina={() => { segnaBonus(); navigate('ai'); }} onHome={() => { segnaBonus(); navigate('dashboard'); }} onGuida={() => { segnaBonus(); navigate('guide-104'); }} />}
       {exportError && <div role="alert" className="form-error">{exportError}</div>}
     </section>
 
@@ -109,7 +109,7 @@ function NuovoAssistito() {
 
 // Ultimo passo (UC-02 passo 4). La pagina "Bonus e diritti" (RF-11) non esiste ancora:
 // per ora si passa la mano a Carmelina, che legge regione ed età dell'assistito.
-function PassoBonus({ stato, recipient, onCarmelina, onHome }) {
+function PassoBonus({ stato, recipient, onCarmelina, onHome, onGuida }) {
   const mancanti = stato.passi.filter((p) => p.id !== 'bonus' && !p.fatto);
   return <div className="panel profile-tab bonus-step">
     <span className="bonus-icon"><MessageCircle size={30} strokeWidth={1.5}/></span>
@@ -118,6 +118,7 @@ function PassoBonus({ stato, recipient, onCarmelina, onHome }) {
     {mancanti.length > 0 && <p className="quiet">Più informazioni inserisci, più precise saranno le risposte. Mancano ancora: {mancanti.map((p) => p.titolo.toLowerCase()).join(', ')}.</p>}
     <div className="welcome-actions">
       <button type="button" className="btn btn-primary btn-lg" onClick={onCarmelina}>Chiedi a Carmelina <ArrowRight size={18}/></button>
+      <button type="button" className="btn btn-outline" onClick={onGuida}>Tutorial Legge 104</button>
       <button type="button" className="btn btn-link" onClick={onHome}>Vai alla home</button>
     </div>
   </div>;
