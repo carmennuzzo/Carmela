@@ -131,7 +131,8 @@ export function CollegamentiSezione({ recipientId = null }) {
           <div>
             <strong>{patient
               ? `${connection.other_name || 'Un caregiver'}${connection.recipient_name ? ` · ti segue come «${connection.recipient_name}»` : ''}`
-              : `${connection.recipient_name || 'Assistito'}${connection.other_name ? ` · ${connection.other_name}` : ''}`}</strong>
+              : [connection.recipient_name || 'Assistito', connection.other_name]
+                .filter((nome, i, nomi) => nome && nomi.indexOf(nome) === i).join(' · ')}</strong>
             <p>{statuses[connection.status] || connection.status}</p>
             <small>{new Date(connection.created_at).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' })}</small>
           </div>

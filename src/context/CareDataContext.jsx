@@ -39,6 +39,10 @@ export function CareDataProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [registerNotice, setRegisterNotice] = useState('');
+  // Utente di cui sono arrivati i dati almeno una volta: finché non coincide con
+  // quello collegato, pronto è false (App mostra il caricamento invece di decidere
+  // pagine come il benvenuto su un elenco di assistiti ancora vuoto).
+  const [caricatoPer, setCaricatoPer] = useState(null);
 
   const reload = useCallback(async () => {
     if (!user) {
@@ -49,6 +53,7 @@ export function CareDataProvider({ children }) {
       setCalendarEvents([]);
       setAccessi({});
       setRegisterNotice('');
+      setCaricatoPer(null);
       return;
     }
     if (!isLiveMode) {
@@ -59,19 +64,29 @@ export function CareDataProvider({ children }) {
       setDailyLogs(demoDailyLogs);
       setCalendarEvents(demoCalendarEvents);
       setRegisterNotice('');
+      setCaricatoPer(user.id);
       return;
     }
     setLoading(true);
     setError('');
     setRegisterNotice('');
-    const [recipientResult, taskResult, routineResult, logResult, calendarResult, accessResult] = await Promise.all([
+    let risultati;
+    try {
+      risultati = await Promise.all([
       supabase.from('care_recipients').select(COLONNE_ASSISTITO).order('created_at', { ascending: false }),
       supabase.from('care_tasks').select('id,recipient_id,title,due_at,done').order('due_at', { ascending: true }),
       supabase.from('daily_routines').select(COLONNE_ROUTINE).order('scheduled_time', { ascending: true }),
       supabase.from('daily_activity_logs').select(COLONNE_LOG).order('log_date', { ascending: false }),
       supabase.from('care_calendar_events').select(COLONNE_CALENDARIO).order('event_date', { ascending: true }),
       supabase.rpc('my_recipient_access'),
-    ]);
+      ]);
+    } catch {
+      setError('Impossibile caricare i dati: controlla la connessione e riprova.');
+      setLoading(false);
+      setCaricatoPer(user.id);
+      return;
+    }
+    const [recipientResult, taskResult, routineResult, logResult, calendarResult, accessResult] = risultati;
     setAccessi(Object.fromEntries((accessResult.data || []).map((a) => [a.recipient_id, { access: a.access, owner_name: a.owner_name }])));
     if (recipientResult.error || taskResult.error) {
       setError(recipientResult.error?.message || taskResult.error?.message || 'Impossibile caricare i dati.');
@@ -90,6 +105,7 @@ export function CareDataProvider({ children }) {
       setCalendarEvents(calendarResult.data || []);
     }
     setLoading(false);
+    setCaricatoPer(user.id);
   }, [user?.id, isLiveMode]);
 
   useEffect(() => { reload(); }, [reload]);
@@ -373,7 +389,10 @@ export function CareDataProvider({ children }) {
   /** Nome del caregiver principale, per gli assistiti condivisi. */
   const proprietarioDi = useCallback((recipientId) => accessi[recipientId]?.owner_name || '', [accessi]);
 
+  const pronto = Boolean(user) && caricatoPer === user.id;
+
   const value = useMemo(() => ({
+    pronto,
     recipients,
     accessoDi,
     puoSu,
@@ -397,7 +416,7 @@ export function CareDataProvider({ children }) {
     addAdHocLog,
     addCalendarEvent,
     toggleCalendarEventDone,
-  }), [recipients, tasks, routines, dailyLogs, calendarEvents, circlePeople, loading, error, registerNotice, reload, accessoDi, puoSu, proprietarioDi]);
+  }), [pronto, recipients, tasks, routines, dailyLogs, calendarEvents, circlePeople, loading, error, registerNotice, reload, accessoDi, puoSu, proprietarioDi]);
 
   return <CareContext.Provider value={value}>{children}</CareContext.Provider>;
 }

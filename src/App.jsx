@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from './context/AuthContext.jsx';
 import { usePercorso } from './context/PercorsoContext.jsx';
+import { useCareData } from './context/CareDataContext.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import AppLayout from './layout/AppLayout.jsx';
@@ -35,6 +36,7 @@ const screens = {
 export default function App() {
   const { user, loading } = useAuth();
   const { attivo: percorsoAttivo, percorso } = usePercorso();
+  const { pronto: careReady } = useCareData();
   const [publicPage, setPublicPage] = useState('landing');
   const [loginAudience, setLoginAudience] = useState('family');
   const [page, setPage] = useState('dashboard');
@@ -48,7 +50,8 @@ export default function App() {
       setPage('dashboard');
     }
   }, [user?.id, user?.role]);
-  if (loading) return <div className="fullscreen-loader" role="status">Caricamento Carmela…</div>;
+  // Si aspettano anche gli assistiti: da loro dipendono benvenuto e percorso guidato.
+  if (loading || (user && !careReady)) return <div className="fullscreen-loader" role="status">Caricamento Carmela…</div>;
   if (!user) {
     return publicPage === 'landing'
       ? <LandingPage onStart={(audience = 'family') => { setLoginAudience(audience); setPublicPage('login'); }} />

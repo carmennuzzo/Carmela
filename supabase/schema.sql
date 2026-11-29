@@ -763,9 +763,10 @@ begin
 end;
 $$;
 
--- Elenco dei propri collegamenti. Il paziente vede il nome del caregiver da
--- quando riceve la richiesta; il caregiver vede il nome del paziente solo dopo
--- l'approvazione. recipient_name è il soprannome dato dal caregiver.
+-- Elenco dei propri collegamenti. Il paziente vede sempre il nome del caregiver
+-- che gli ha scritto (anche dopo revoca o rifiuto, per sapere di chi si tratta);
+-- il caregiver vede il nome del paziente solo mentre il collegamento è attivo.
+-- recipient_name è il soprannome dato dal caregiver.
 drop function if exists public.list_care_connections();
 create function public.list_care_connections()
 returns table (id uuid, status text, other_name text, recipient_id uuid, recipient_name text, created_at timestamptz)
@@ -773,7 +774,7 @@ language sql stable security definer set search_path = ''
 as $$
   select c.id,
     c.status,
-    case when c.status = 'approved' or (c.patient_id = auth.uid() and c.status = 'pending')
+    case when c.status = 'approved' or c.patient_id = auth.uid()
       then p.full_name end,
     c.recipient_id,
     r.nickname,
