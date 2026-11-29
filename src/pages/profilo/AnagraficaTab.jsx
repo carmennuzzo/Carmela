@@ -12,7 +12,9 @@ const euro = (v) => v == null ? null : Number(v).toLocaleString('it-IT', { style
 
 // RF-03: anagrafica con codice fiscale, età, regione e città, rapporto, medico di base,
 // ISEE e riconoscimenti già ottenuti. RF-05/RF-38: capacità di dare il consenso.
-export default function AnagraficaTab({ recipient, navigate }) {
+// Nel percorso guidato (inline) il modulo è già aperto e si scrive subito;
+// nella scheda dell'assistito si legge e si apre con "Modifica".
+export default function AnagraficaTab({ recipient, navigate, inline = false }) {
   const { updateRecipient, puoSu, relazioneDi } = useCareData();
   // Per il paziente il profilo è il suo: niente "rapporto con te".
   const perSe = relazioneDi(recipient.id) === 'se stesso';
@@ -20,6 +22,8 @@ export default function AnagraficaTab({ recipient, navigate }) {
   const modificabile = puoSu(recipient.id, 'completo');
   const profilo = profiloDi(recipient.id);
   const [open, setOpen] = useState(false);
+  const [salvato, setSalvato] = useState(false);
+  const salva = async (base, extra) => { normalizzaProfilo(extra); await updateRecipient(recipient.id, base); await salvaProfilo(recipient.id, extra); };
 
   const riconoscimenti = [
     profilo.legge104 !== 'no' && `Legge 104: ${label(LEGGE_104, profilo.legge104).toLowerCase()}`,
@@ -41,6 +45,15 @@ export default function AnagraficaTab({ recipient, navigate }) {
     ['Riconoscimenti', riconoscimenti.length ? riconoscimenti.join(' · ') : 'Nessuno indicato'],
   ];
 
+  if (inline && modificabile) return <div className="panel profile-tab">
+    <div className="panel-heading">
+      <div><span className="eyebrow">ANAGRAFICA</span><h2>Chi è {recipient.nickname}</h2><p className="quiet">Compila quello che sai: puoi completare dopo.</p></div>
+    </div>
+    <AnagraficaForm recipient={recipient} profilo={profilo} perSe={perSe} submitLabel="Salva"
+      onChange={() => setSalvato(false)} onSave={async (base, extra) => { await salva(base, extra); setSalvato(true); }} />
+    {salvato && <div className="form-success" role="status">Dati salvati. Puoi andare avanti.</div>}
+  </div>;
+
   return <div className="panel profile-tab">
     <div className="panel-heading">
       <div><span className="eyebrow">ANAGRAFICA</span><h2>Chi è {recipient.nickname}</h2></div>
@@ -54,11 +67,17 @@ export default function AnagraficaTab({ recipient, navigate }) {
       <button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('guide-104')}>Tutorial Legge 104 <ArrowRight size={15}/></button></div>}
     {profilo.capacita === 'non_autonomo' && <div className="inline-banner warn-banner"><ShieldAlert size={18}/><span>Rappresenti {recipient.nickname}: carica la nomina o la delega nella scheda <strong>Documenti</strong>.</span></div>}
     {open && <AnagraficaModal recipient={recipient} profilo={profilo} perSe={perSe} onClose={() => setOpen(false)}
-      onSave={async (base, extra) => { normalizzaProfilo(extra); await updateRecipient(recipient.id, base); await salvaProfilo(recipient.id, extra); setOpen(false); }} />}
+      onSave={async (base, extra) => { await salva(base, extra); setOpen(false); }} />}
   </div>;
 }
 
 function AnagraficaModal({ recipient, profilo, perSe, onClose, onSave }) {
+  return <Modal title="Anagrafica" subtitle="Compila quello che sai: puoi completare dopo." onClose={onClose}>
+    <AnagraficaForm autoFocus recipient={recipient} profilo={profilo} perSe={perSe} onCancel={onClose} onSave={onSave} />
+  </Modal>;
+}
+
+function AnagraficaForm({ recipient, profilo, perSe, onSave, onCancel, onChange, autoFocus = false, submitLabel = 'Salva' }) {
   const [base, setBase] = useState({
     nickname: recipient.nickname || '', relationship: recipient.relationship || '',
     regione: recipient.regione || '', anno_nascita: recipient.anno_nascita ?? '', sesso: recipient.sesso || '',
@@ -69,24 +88,23 @@ function AnagraficaModal({ recipient, profilo, perSe, onClose, onSave }) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const b = (k) => (e) => setBase({ ...base, [k]: e.target.value });
-  const x = (k) => (e) => setExtra({ ...extra, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const b = (k) => (e) => { onChange?.(); setBase({ ...base, [k]: e.target.value }); };
+  const x = (k) => (e) => { onChange?.(); setExtra({ ...extra, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); };
 
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError('');
     try { await onSave(base, extra); } catch (err) { setError(err.message || 'Salvataggio non riuscito.'); } finally { setBusy(false); }
   }
 
-  return <Modal title="Anagrafica" subtitle="Compila quello che sai: puoi completare dopo." onClose={onClose}>
-    <form className="simple-form" onSubmit={submit}>
+  return <form className="simple-form" onSubmit={submit}>
       <fieldset className="form-group"><legend>Chi è</legend>
-        <label>Nome o soprannome<input autoFocus required maxLength={70} value={base.nickname} onChange={b('nickname')} /></label>
+        <label>Nome o soprannome<input autoFocus={autoFocus} required maxLength={70} value={base.nickname} onChange={b('nickname')} /></label>
         {!perSe && <label>Rapporto con te<input maxLength={70} value={base.relationship} onChange={b('relationship')} placeholder="Per esempio: Padre" /></label>}
         <div className="form-row">
           <label>Anno di nascita<input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={base.anno_nascita} onChange={b('anno_nascita')} /></label>
           <label>Sesso <small>(per il ritratto)</small><select value={base.sesso} onChange={b('sesso')}><option value="">Non indicato</option>{SESSI_ASSISTITO.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
         </div>
-        <label>Codice fiscale <small>(serve per le pratiche; resta nel profilo)</small><input maxLength={16} value={extra.codice_fiscale} onChange={(e) => setExtra({ ...extra, codice_fiscale: e.target.value.toUpperCase() })} autoComplete="off" spellCheck={false} /></label>
+        <label>Codice fiscale <small>(serve per le pratiche; resta nel profilo)</small><input maxLength={16} value={extra.codice_fiscale} onChange={(e) => { onChange?.(); setExtra({ ...extra, codice_fiscale: e.target.value.toUpperCase() }); }} autoComplete="off" spellCheck={false} /></label>
       </fieldset>
       <fieldset className="form-group"><legend>Dove vive</legend>
         <label>Regione<select value={base.regione} onChange={b('regione')}><option value="">Non indicata</option>{REGIONI.map((r) => <option key={r}>{r}</option>)}</select></label>
@@ -112,7 +130,6 @@ function AnagraficaModal({ recipient, profilo, perSe, onClose, onSave }) {
       </fieldset>
       <p className="privacy-footnote"><ShieldAlert size={16}/> Prototipo: usa solo dati inventati.</p>
       {error && <div role="alert" className="form-error">{error}</div>}
-      <div className="modal-actions"><button className="btn btn-outline" type="button" onClick={onClose}>Annulla</button><button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Salvataggio…' : 'Salva'} <ArrowRight size={16}/></button></div>
-    </form>
-  </Modal>;
+      <div className="modal-actions">{onCancel && <button className="btn btn-outline" type="button" onClick={onCancel}>Annulla</button>}<button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Salvataggio…' : submitLabel} <ArrowRight size={16}/></button></div>
+    </form>;
 }
