@@ -49,7 +49,7 @@ const all = [
   ...primary,
   ...proPrimary,
   ...secondary,
-  { id: 'billing', title: 'Carmela Pro' },
+  { id: 'billing', title: 'Abbonamento' },
   { id: 'benvenuto', title: 'Benvenuto' },
   { id: 'percorso', title: 'Percorso guidato' },
   { id: 'guide-104', title: 'Tutorial Legge 104' },
@@ -190,7 +190,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
                 onClick={() => go('billing')}
               >
                 <ArrowUpRight size={19} />
-                <span>Carmela Pro</span>
+                <span>Abbonamento</span>
               </button>
             </nav>
           </>

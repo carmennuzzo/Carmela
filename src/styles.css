@@ -438,6 +438,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .billing-story { max-width: 445px; padding: 30px 0; }
 .billing-story h2 { font-size: 34px; line-height: 1.2; letter-spacing: -.05em; margin: 4px 0 18px; }
 .billing-story p { color: var(--text); font-size: 14px; line-height: 1.85; }
+.billing-steps { margin: 18px 0 0; padding-left: 20px; display: grid; gap: 10px; color: var(--text); font-size: 14px; line-height: 1.6; }
+.plan-benefits > span > span { display: grid; gap: 2px; }
+.plan-benefits small { margin: 0 !important; text-align: left !important; font-size: 12px !important; color: #84948b !important; }
+.plan-benefits .is-later { color: #8c9a91; }
+.plan-benefits .is-later svg { color: #b6a075; }
 .plan-card { padding: 34px; }
 .plan-card h2 { font-size: 25px; letter-spacing: -.05em; margin: 13px 0; }
 .plan-price { font-size: 22px !important; color: #375d5e !important; font-weight: 730; margin: 8px 0 !important; }
