@@ -25,7 +25,7 @@ const SCHEDE = [
   { id: 'patologie', label: 'Patologie', icon: Stethoscope, Component: PatologieTab },
   { id: 'terapie', label: 'Terapie', icon: Pill, Component: TerapieTab },
   { id: 'documenti', label: 'Documenti', icon: FileText, Component: DocumentiTab },
-  { id: 'cerchio', label: 'Cerchio familiare', icon: UsersRound, Component: CerchioTab },
+  { id: 'cerchio', label: 'Cerchia familiare', icon: UsersRound, Component: CerchioTab },
 ];
 
 /** RNF-32: un solo "prossimo passo", nell'ordine del percorso guidato (RF-08). */

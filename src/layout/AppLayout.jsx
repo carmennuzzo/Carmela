@@ -29,7 +29,7 @@ const carmelina = { id: 'ai', title: 'Carmelina', icon: MessageCircle };
 const primary = [
   { id: 'dashboard', title: 'Home', icon: House },
   { id: 'recipients', title: 'Assistiti', icon: UserRound },
-  { id: 'tasks', title: 'Registro e Storico', icon: ClipboardCheck },
+  { id: 'tasks', title: 'Registro e storico', icon: ClipboardCheck },
   { id: 'calendar', title: 'Calendario', icon: CalendarDays },
   carmelina,
 ];

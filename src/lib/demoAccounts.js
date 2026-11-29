@@ -8,7 +8,7 @@
 export const ACCOUNT_DEMO = [
   { ruolo: 'caregiver', area: 'family', etichetta: 'Caregiver', descrizione: 'Maria, assiste il papà Antonio e la zia Lucia', email: 'caregiver@carmela.test' },
   { ruolo: 'patient', area: 'family', etichetta: 'Paziente', descrizione: 'Antonio, gestisce il suo profilo; Maria e Luca lo aiutano', email: 'paziente@carmela.test' },
-  { ruolo: 'caregiver', area: 'family', etichetta: 'Familiare', descrizione: 'Luca, figlio di Antonio, nel suo cerchio', email: 'familiare@carmela.test' },
+  { ruolo: 'caregiver', area: 'family', etichetta: 'Familiare', descrizione: 'Luca, figlio di Antonio, nella sua cerchia', email: 'familiare@carmela.test' },
   { ruolo: 'professional', area: 'professional', etichetta: 'Dottore', descrizione: 'Dott. Marco D., area professionisti', email: 'medico@carmela.test' },
 ];
 

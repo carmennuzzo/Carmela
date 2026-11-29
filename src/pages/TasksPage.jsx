@@ -314,7 +314,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
     <div className="screen-enter">
       <PageHeader
         eyebrow="REGISTRO E STORICO · RF-16 / RF-17"
-        title="Registro e Storico"
+        title="Registro e storico"
         description="Le attività della giornata di un assistito, lo storico completo e il report esportabile per il medico."
         action={
           activeTab !== 'history' ? (

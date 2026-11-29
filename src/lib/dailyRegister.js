@@ -330,7 +330,7 @@ export function buildPrintableReportHtml(summary) {
 <body>
   <div class="header">
     <div>
-      <h1>Riepilogo Quotidiano per il Medico</h1>
+      <h1>Riepilogo quotidiano per il medico</h1>
       <div class="meta"><strong>Assistito:</strong> ${recipientName}${relationship ? ` (${relationship})` : ''} · <strong>Periodo:</strong> ${periodLabel}</div>
     </div>
     <div class="meta">Generato da Carmela il ${generatedLabel}</div>

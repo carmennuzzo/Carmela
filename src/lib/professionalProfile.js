@@ -7,11 +7,11 @@ export const ORDINI_PROFESSIONALI = [
   'Ordine TSRM e PSTRP (Fisioterapisti e Riabilitazione)',
   'Ordine degli Assistenti Sociali (CNOAS)',
   'Ordine degli Avvocati (CNF)',
-  'Altro Albo o Elenco professionale',
+  'Altro albo o elenco professionale',
 ];
 
 export const PRO_CATEGORIES = [
-  'Medico Chirurgo',
+  'Medico chirurgo',
   'Odontoiatra',
   'Psicologo / Psicoterapeuta',
   'Infermiere',
@@ -39,7 +39,7 @@ export const DEFAULT_PRO_AVATARS = [
 
 export const DEFAULT_PRO_PROFILE = {
   displayName: 'Dott. Marco D.',
-  categoria: 'Medico Chirurgo',
+  categoria: 'Medico chirurgo',
   professione: 'Geriatria',
   ordine: ORDINI_PROFESSIONALI[0],
   provinciaOrdine: 'Caserta',
@@ -136,6 +136,12 @@ export function validateProRegistration(fields = {}) {
   return '';
 }
 
+// Etichette salvate prima del passaggio al sentence case: tornano alla voce attuale dell'elenco.
+const VECCHIE_ETICHETTE = {
+  'Medico Chirurgo': 'Medico chirurgo',
+  'Altro Albo o Elenco professionale': 'Altro albo o elenco professionale',
+};
+
 export function loadProPreviewProfile(fallbackName) {
   const base = {
     ...DEFAULT_PRO_PROFILE,
@@ -150,6 +156,8 @@ export function loadProPreviewProfile(fallbackName) {
     return {
       ...base,
       ...parsed,
+      ...(VECCHIE_ETICHETTE[parsed.categoria] ? { categoria: VECCHIE_ETICHETTE[parsed.categoria] } : {}),
+      ...(VECCHIE_ETICHETTE[parsed.ordine] ? { ordine: VECCHIE_ETICHETTE[parsed.ordine] } : {}),
       avatarUrl: parsed.avatarUrl === '' ? '' : sanitizeAvatarSrc(parsed.avatarUrl) || base.avatarUrl,
     };
   } catch {

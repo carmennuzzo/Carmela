@@ -41,7 +41,7 @@ describe('profilo e verifica professionista (stile MioDottore PRO)', () => {
   it('richiede i dati di iscrizione all’Ordine nella registrazione medico', () => {
     const base = {
       name: 'Dott. Marco Rossi',
-      categoria: 'Medico Chirurgo',
+      categoria: 'Medico chirurgo',
       specializzazione: 'Geriatria',
       ordine: ORDINI_PROFESSIONALI[0],
       provinciaOrdine: 'Caserta',

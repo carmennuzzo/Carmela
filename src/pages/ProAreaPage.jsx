@@ -122,7 +122,7 @@ export default function ProAreaPage({ navigate }) {
         <div className="inline-banner">
           <ShieldAlert size={18} />
           <span>
-            Stai esplorando l’anteprima dell’<strong>Area Professionista</strong> con dati dimostrativi modificabili
+            Stai esplorando l’anteprima dell’<strong>Area professionista</strong> con dati dimostrativi modificabili
             localmente.
           </span>
         </div>

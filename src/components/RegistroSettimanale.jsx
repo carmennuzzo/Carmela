@@ -52,7 +52,7 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
   const proprietario = accesso === 'proprietario';
   const persone = proprietario
     ? cerchio.filter((m) => m.recipient_id === recipient.id && ['attivo', 'invitato'].includes(m.stato))
-      .map((m) => ({ id: m.id, nome: m.nome, ruolo: m.stato === 'invitato' ? 'invito in attesa' : m.rapporto || 'nel cerchio' }))
+      .map((m) => ({ id: m.id, nome: m.nome, ruolo: m.stato === 'invitato' ? 'invito in attesa' : m.rapporto || 'nella cerchia' }))
     : [{ id: 'proprietario', nome: proprietarioDi(recipient.id) || 'Caregiver principale', ruolo: 'proprietario del profilo' }];
   const ruoloMio = proprietario ? (user.role === 'patient' ? 'il profilo è tuo' : 'caregiver · tu') : `${(ETICHETTE_ACCESSO[accesso] || '').toLowerCase()} · tu`;
 
@@ -142,15 +142,15 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
     </section>
 
     <div className="griglia-sotto">
-      <section className="panel griglia-note" aria-label="Note dal cerchio di oggi">
-        <div className="griglia-sotto-testa"><h3>Note dal cerchio · oggi</h3><button type="button" className="text-link" onClick={onVediStorico}>Vedi storico</button></div>
+      <section className="panel griglia-note" aria-label="Note dalla cerchia di oggi">
+        <div className="griglia-sotto-testa"><h3>Note dalla cerchia · oggi</h3><button type="button" className="text-link" onClick={onVediStorico}>Vedi storico</button></div>
         {note.length ? <ul>{note.map((n) => <li key={n.id}>
           <Persona nome={n.chi} piccola />
           <p><strong>{n.chi}{n.ora ? ` · ${n.ora}` : ''}</strong> — {n.titolo}: {n.nota}</p>
         </li>)}</ul> : <p className="quiet">Ancora nessuna nota oggi.</p>}
       </section>
-      <section className="panel griglia-cerchio" aria-label="Cerchio di cura">
-        <h3>Cerchio di cura</h3>
+      <section className="panel griglia-cerchio" aria-label="Cerchia di cura">
+        <h3>Cerchia di cura</h3>
         <ul>
           <li><Persona nome={user.name} piccola /><p><strong>{user.name}</strong> <span>{ruoloMio}</span></p></li>
           {persone.map((p) => <li key={p.id}><Persona nome={p.nome} piccola /><p><strong>{p.nome}</strong> <span>{p.ruolo}</span></p></li>)}

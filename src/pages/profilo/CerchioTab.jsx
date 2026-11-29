@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useProfileData } from '../../context/ProfileDataContext.jsx';
 import { PERMESSI, RAPPORTI } from '../../lib/profilo.js';
 
-const STATI = { invitato: 'In attesa che accetti', attivo: 'Nel cerchio', rifiutato: 'Invito rifiutato', revocato: 'Accesso chiuso' };
+const STATI = { invitato: 'In attesa che accetti', attivo: 'Nella cerchia', rifiutato: 'Invito rifiutato', revocato: 'Accesso chiuso' };
 const VUOTO = { nome: '', contatto: '', rapporto: '', permesso: 'lettura' };
 
 // RF-04 / UC-06: più account seguono lo stesso assistito con permessi diversi.
@@ -21,7 +21,7 @@ export default function CerchioTab({ recipient }) {
 
   return <div className="panel profile-tab">
     <div className="panel-heading">
-      <div><span className="eyebrow">CERCHIO FAMILIARE</span><h2>Chi si prende cura di {recipient.nickname}</h2></div>
+      <div><span className="eyebrow">CERCHIA FAMILIARE</span><h2>Chi si prende cura di {recipient.nickname}</h2></div>
       <button className="btn btn-primary btn-sm" type="button" onClick={() => setOpen(true)}><UserPlus size={15}/> Invita un familiare</button>
     </div>
     <ul className="item-list">
@@ -37,7 +37,7 @@ export default function CerchioTab({ recipient }) {
           <select id={`perm-${m.id}`} className="compact-select" value={m.permesso} onChange={(e) => cambiaPermesso(m.id, e.target.value).catch((err) => setError(err.message))}>
             {PERMESSI.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
-          <button className="icon-btn" type="button" aria-label={`Rimuovi ${m.nome} dal cerchio`} onClick={() => rimuoviFamiliare(m.id).catch((err) => setError(err.message))}><Trash2 size={16}/></button>
+          <button className="icon-btn" type="button" aria-label={`Rimuovi ${m.nome} dalla cerchia`} onClick={() => rimuoviFamiliare(m.id).catch((err) => setError(err.message))}><Trash2 size={16}/></button>
         </span>
       </li>)}
     </ul>

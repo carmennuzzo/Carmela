@@ -99,7 +99,7 @@ export function prossimoEvento(eventi = [], recipientId, tipo, oggi) {
     .sort((a, b) => `${a.event_date} ${a.event_time || '99:99'}`.localeCompare(`${b.event_date} ${b.event_time || '99:99'}`))[0] || null;
 }
 
-/** "Note dal cerchio" di un giorno: le voci registrate con una nota, in ordine di ora. */
+/** "Note dalla cerchia" di un giorno: le voci registrate con una nota, in ordine di ora. */
 export function noteDelGiorno(logs = [], recipientId, data) {
   return logs
     .filter((l) => l.recipient_id === recipientId && l.log_date === data && l.status !== 'pending' && (l.notes || '').trim())
