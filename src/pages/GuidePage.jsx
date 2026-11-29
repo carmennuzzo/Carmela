@@ -26,7 +26,7 @@ function ElencoTutorial({ navigate }) {
     <PageHeader eyebrow="UN PASSO ALLA VOLTA" title="Tutorial" description="Guide pratiche sulle pratiche burocratiche, in video e in testo." />
     <div className="tutorial-list">
       <button type="button" className="tutorial-card" onClick={() => navigate('guide-104')}>
-        <span className="tutorial-card-icon"><PlayCircle size={30} strokeWidth={1.5}/></span>
+        <img className="tutorial-card-img" src={g.immagine.src} alt={g.immagine.alt} width="932" height="620" />
         <span className="tutorial-card-body">
           <strong>Tutorial Legge 104</strong>
           <span>{g.titolo}: documenti, medico, domanda, visita e agevolazioni.</span>
@@ -48,10 +48,6 @@ function Tutorial104({ navigate }) {
     <button type="button" className="text-link guide-back" onClick={() => navigate('guide')}><ArrowLeft size={15}/> Tutti i tutorial</button>
     <PageHeader eyebrow="TUTORIAL · LEGGE 104" title={g.titolo} description={g.sottotitolo}
       aside={<span className="guide-updated"><Clock3 size={14}/> Aggiornata al {g.aggiornataAl}</span>} />
-
-    <figure className="guide-hero">
-      <img src={g.immagine.src} alt={g.immagine.alt} width="932" height="620" />
-    </figure>
 
     {!formato && <section className="panel guide-choice" aria-labelledby="guida-scelta">
       <h2 id="guida-scelta">Come preferisci seguire la guida?</h2>
