@@ -19,6 +19,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
 import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
+import UserAvatar from '../components/ui/UserAvatar.jsx';
 import { EVENTO_PROFILO, loadPersonalProfile } from '../lib/profiloPersonale.js';
 
 // TEAM 1 owns only the shell and navigation. TEAM 2 owns AuthContext.
@@ -88,7 +89,6 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
   const availablePrimary = patient ? [...primary.filter((v) => v !== carmelina), connections, carmelina]
     : professional ? proPrimary : primary;
   const shownName = personalProfile.displayName || user.name || 'Caregiver';
-  const initials = shownName.trim().slice(0, 1).toUpperCase();
   const currentLabel = all.find((item) => item.id === currentPage)?.title || 'Home';
   const roleLabel = user.isDemo
     ? 'Accesso dimostrativo'
@@ -214,7 +214,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
               aria-current={currentPage === 'account' ? 'page' : undefined}
               aria-label={`Apri il tuo profilo: ${shownName}`}
             >
-              <span className="account-avatar">{initials}</span>
+              <UserAvatar className="account-avatar" profilo={personalProfile} nome={shownName} />
               <div className="account-text">
                 <strong>{shownName}</strong>
                 <span>{roleLabel}</span>
@@ -239,8 +239,8 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
               <span className="session-indicator" />
               {user.isDemo ? 'Demo' : 'Account attivo'}
             </span>
-            <button type="button" className="topbar-avatar" onClick={() => go('account')} aria-label={`Apri il tuo profilo: ${shownName}`} title="Il tuo profilo">
-              {initials}
+            <button type="button" className="topbar-avatar-btn" onClick={() => go('account')} aria-label={`Apri il tuo profilo: ${shownName}`} title="Il tuo profilo">
+              <UserAvatar className="topbar-avatar" profilo={personalProfile} nome={shownName} />
             </button>
           </div>
         </header>

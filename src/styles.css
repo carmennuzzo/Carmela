@@ -190,6 +190,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .breadcrumbs { display: inline-flex; align-items: center; gap: 11px; color: #a0aaa4; font-size: 12.5px; }
 .breadcrumbs strong { color: #5e726c; font-weight: 680; }
 .topbar-avatar { width: 36px; height: 36px; border-radius: 50%; }
+.topbar-avatar-btn { display: grid; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+/* Ritratto illustrato (sesso ed età dal profilo personale) al posto dell'iniziale. */
+.has-portrait { overflow: hidden; padding: 0; background: none; }
+.has-portrait img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .session-pill, .ai-mode { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid #e2ece4; border-radius: 20px; color: #618271; background: #f5faf6; font-size: 11px; font-weight: 700; }
 .session-indicator { display: inline-block; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: #88ad8e; }
 .menu-toggle { display: none; }
@@ -561,7 +565,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .product-welcome { padding: 15px 0; }
   .product-welcome h2 { font-size: 21px; }
   .product-task { padding: 11px 0; }
-  .topbar-avatar { display: none; }
+  .topbar-avatar-btn { display: none; }
   .today-summary { padding-top: 8px; }
   .panel-footer { flex-wrap: wrap; }
   .assistant-callout h2 { font-size: 23px; }

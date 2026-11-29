@@ -26,8 +26,7 @@
 .account-danger { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 6px; }
 
 /* Avatar in alto a destra cliccabile */
-button.topbar-avatar { border: 0; cursor: pointer; }
-button.topbar-avatar:hover { filter: brightness(.95); }
+.topbar-avatar-btn:hover .topbar-avatar { filter: brightness(.95); }
 
 @media (max-width: 700px) {
   .account-hero { flex-direction: column; text-align: center; padding: 24px 18px; }
