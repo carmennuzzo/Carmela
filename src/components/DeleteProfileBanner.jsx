@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Trash2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import IosEmoji from './ui/IosEmoji.jsx';
 
 /**
  * RF-06 / UC-19: opzione e conferma inline per la cancellazione autonoma del profilo e dei dati collegati.
- * Usato nel menu profilo in basso a sinistra (`compact`) oppure come banner autonomo.
+ * Usato nella schermata profilo (`compact`) oppure come banner autonomo.
  */
 export default function DeleteProfileBanner({ compact = false }) {
   const { user, deleteAccount } = useAuth();
@@ -44,9 +43,7 @@ export default function DeleteProfileBanner({ compact = false }) {
         {!confirmOpen ? (
           <button type="button" className="account-menu-item is-danger" onClick={openConfirm}>
             <Trash2 size={15} />
-            <span>
-              <IosEmoji symbol="🗑️" /> Elimina profilo e dati
-            </span>
+            <span>Elimina profilo e dati</span>
           </button>
         ) : (
           <form className="delete-confirm-box is-compact" onSubmit={handleConfirmDelete}>
@@ -93,9 +90,7 @@ export default function DeleteProfileBanner({ compact = false }) {
       <div className="delete-profile-row">
         <div className="delete-profile-copy">
           <span className="eyebrow">PRIVACY E CONTROLLO · RF-06</span>
-          <h3>
-            <IosEmoji symbol="🗑️" /> Cancellazione profilo e dati
-          </h3>
+          <h3>Cancellazione profilo e dati</h3>
           <p>
             Puoi eliminare in qualsiasi momento il tuo profilo e tutti i dati collegati (assistiti, registro, calendario
             e documenti) senza dover contattare nessuno.

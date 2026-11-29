@@ -329,7 +329,7 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
             className={`btn btn-sm ${showSyncDrawer ? 'btn-subtle' : 'btn-outline'}`}
             onClick={() => setShowSyncDrawer((v) => !v)}
           >
-            <IosEmoji symbol="📲" /> Sincronizza
+            <Smartphone size={15} /> Sincronizza
           </button>
           <button
             type="button"
@@ -351,7 +351,7 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
         <section className="panel sync-calendar-banner" aria-label="Collega al calendario del telefono o Google">
           <div className="sync-banner-copy">
             <span className="eyebrow">COLLEGAMENTO ESTERNO</span>
-            <h2><IosEmoji symbol="📲" /> Esporta su Google, iPhone o Android</h2>
+            <h2>Esporta su Google, iPhone o Android</h2>
             <p>
               Porta visite e scadenze{includeTherapies ? ' (e terapie)' : ''} direttamente nell’app calendario che usi ogni
               giorno.
@@ -359,13 +359,13 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
           </div>
           <div className="sync-banner-buttons">
             <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSyncPlatform('google')}>
-              <IosEmoji symbol="📅" /> Google Calendar <ExternalLink size={14} />
+              <CalendarDays size={14} /> Google Calendar <ExternalLink size={14} />
             </button>
             <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSyncPlatform('apple')}>
-              <IosEmoji symbol="🍎" /> Apple (iPhone / Mac) <Download size={14} />
+              <Download size={14} /> Apple (iPhone / Mac)
             </button>
             <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSyncPlatform('android')}>
-              <IosEmoji symbol="🤖" /> Android <Smartphone size={14} />
+              <Smartphone size={14} /> Android
             </button>
           </div>
         </section>
@@ -378,7 +378,6 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
             <div>
               <span className="eyebrow">{editingItem ? 'MODIFICA IN CALENDARIO' : 'AGGIUNGI IN CALENDARIO'}</span>
               <h2>
-                <IosEmoji symbol={editingItem ? '📝' : '📅'} />{' '}
                 {isEditingTask
                   ? `Modifica impegno per ${activeRecipient?.nickname}`
                   : editingItem
@@ -741,7 +740,7 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
           <div className="upcoming-strip-head">
             <div>
               <span className="eyebrow">IN PROGRAMMA</span>
-              <h2><IosEmoji symbol="📌" /> Prossimi appuntamenti</h2>
+              <h2>Prossimi appuntamenti</h2>
             </div>
           </div>
           <div className="upcoming-cards-row">
@@ -766,15 +765,8 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
                     </div>
                     <strong>{ev.title}</strong>
                     <small>
-                      <IosEmoji symbol="📅" /> {formatItalianDate(ev.event_date)}
-                      {ev.event_time ? (
-                        <>
-                          {' '}
-                          · <IosEmoji symbol="🕒" /> {ev.event_time}
-                        </>
-                      ) : (
-                        ''
-                      )}
+                      {formatItalianDate(ev.event_date)}
+                      {ev.event_time ? ` · ${ev.event_time}` : ''}
                     </small>
                   </button>
                   <div className="upcoming-card-footer">

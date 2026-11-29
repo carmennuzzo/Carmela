@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BarChart3,
   CalendarDays,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ClipboardCheck,
   Clock3,
   LockKeyhole,
   Plus,
@@ -266,14 +268,8 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
         });
         setFeedback('Attività aggiunta al piano di tutti i giorni!');
       } else if (newForm.due_at && newForm.due_at.slice(0, 10) !== selectedDate) {
-        const catEmoji = categoryEmoji(newForm.category);
-        const prio = priorityMeta(newForm.priority);
-        const prefix = newForm.priority === 'urgent' ? `${prio.emoji} ` : `${catEmoji} `;
-        const titleWithEmoji = /^[💊🍽️🧼🩺📌🚨🟠🟢]/.test(newForm.title.trim())
-          ? newForm.title.trim()
-          : `${prefix}${newForm.title.trim()}`;
         await addTask({
-          title: titleWithEmoji,
+          title: newForm.title.trim(),
           recipient_id: activeRecipient.id,
           due_at: newForm.due_at,
         });
@@ -305,11 +301,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
     <div className="screen-enter">
       <PageHeader
         eyebrow="REGISTRO E STORICO · RF-16 / RF-17"
-        title={
-          <>
-            <IosEmoji symbol="📋" /> Registro e Storico
-          </>
-        }
+        title="Registro e Storico"
         description="Le attività della giornata di un assistito, lo storico completo e il report esportabile per il medico."
         action={
           activeTab === 'today' ? (
@@ -360,7 +352,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                 className={activeTab === 'today' ? 'active' : ''}
                 onClick={() => setActiveTab('today')}
               >
-                <IosEmoji symbol="📋" /> Registro di oggi
+                <ClipboardCheck size={16} /> Registro di oggi
               </button>
               <button
                 type="button"
@@ -372,7 +364,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                   setActiveTab('history');
                 }}
               >
-                <IosEmoji symbol="📊" /> Storico & Report
+                <BarChart3 size={16} /> Storico & Report
               </button>
             </div>
           </section>
@@ -396,7 +388,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                   <div className="inline-composer-head">
                     <div>
                       <span className="eyebrow">NUOVA VOCE</span>
-                      <h2><IosEmoji symbol="➕" /> Aggiungi per {activeRecipient?.nickname}</h2>
+                      <h2>Aggiungi per {activeRecipient?.nickname}</h2>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setComposerOpen(false)}>
                       <X size={16} /> Chiudi
@@ -479,14 +471,14 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                             title={puoPianificare ? undefined : 'Solo con il permesso completo'}
                             onClick={() => setRepeatEveryDay(true)}
                           >
-                            <IosEmoji symbol="🔁" /> Tutti i giorni
+                            Tutti i giorni
                           </button>
                           <button
                             type="button"
                             className={`emoji-choice-btn ${!repeatEveryDay ? 'active' : ''}`}
                             onClick={() => setRepeatEveryDay(false)}
                           >
-                            <IosEmoji symbol="📅" /> Solo una data
+                            Solo una data
                           </button>
                         </div>
                       </div>
@@ -591,14 +583,14 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
 
                   <p className="register-summary-text" role="status">
                     <span>
-                      <IosEmoji symbol="✅" /> <strong>{dayStats.done}</strong> svolte
+                      <strong>{dayStats.done}</strong> svolte
                     </span>
                     <span>
-                      <IosEmoji symbol="⏳" /> <strong>{dayStats.pending}</strong> da fare
+                      <strong>{dayStats.pending}</strong> da fare
                     </span>
                     {dayStats.missed > 0 && (
                       <span>
-                        <IosEmoji symbol="❌" /> <strong>{dayStats.missed}</strong> non svolte
+                        <strong>{dayStats.missed}</strong> non svolte
                       </span>
                     )}
                   </p>
@@ -654,7 +646,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                               <form className="inline-check-panel" onSubmit={(e) => submitInlineCheck(e, entry)}>
                                 <div className="inline-check-grid">
                                   <label>
-                                    <><IosEmoji symbol="👤" /> Svolta da <small>(se non sei tu: resta firmata col tuo account)</small></>
+                                    Svolta da <small>(se non sei tu: resta firmata col tuo account)</small>
                                     <input
                                       list="circle-people-list"
                                       maxLength={80}
@@ -663,7 +655,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                                     />
                                   </label>
                                   <label>
-                                    <IosEmoji symbol="📝" /> Nota (facoltativo)
+                                    Nota (facoltativo)
                                     <input
                                       maxLength={500}
                                       value={checkForm.notes}
@@ -780,7 +772,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                   <div className="task-panel-top">
                     <div>
                       <span className="eyebrow">PIANO QUOTIDIANO</span>
-                      <h2><IosEmoji symbol="🔁" /> Attività di tutti i giorni per {activeRecipient?.nickname}</h2>
+                      <h2>Attività di tutti i giorni per {activeRecipient?.nickname}</h2>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowRoutinesManager(false)}>
                       Chiudi
@@ -828,7 +820,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                   <div className="task-panel-top">
                     <div>
                       <span className="eyebrow">PROMEMORIA</span>
-                      <h2><IosEmoji symbol="📌" /> Altre commissioni per {activeRecipient?.nickname}</h2>
+                      <h2>Altre commissioni per {activeRecipient?.nickname}</h2>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowReminders(false)}>
                       Chiudi

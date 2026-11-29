@@ -145,7 +145,7 @@ export default function HistoryPage({ navigate, embedded = false, selectedRecipi
       {!embedded && (
         <PageHeader
           eyebrow="STORICO & REPORT · RF-17"
-          title={<><IosEmoji symbol="📊" /> Storico completo. Pronto per il medico.</>}
+          title="Storico completo. Pronto per il medico."
           description="Tutto ciò che è stato registrato: farmaci assunti o saltati, alimentazione, visite e attività. Puoi solo esportarlo tu per il medico."
         />
       )}
@@ -181,7 +181,7 @@ export default function HistoryPage({ navigate, embedded = false, selectedRecipi
                 ))}
               </div>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('tasks')}>
-                <IosEmoji symbol="📋" /> Torna al Registro di oggi <ArrowRight size={15} />
+                Torna al Registro di oggi <ArrowRight size={15} />
               </button>
             </section>
           )}
@@ -254,10 +254,10 @@ export default function HistoryPage({ navigate, embedded = false, selectedRecipi
                         </div>
                         {log.notes && <p className="register-details">{log.notes}</p>}
                         <div className="register-people-meta">
-                          <span><IosEmoji symbol="📅" /> {formatItalianDate(log.log_date)}{log.scheduled_time ? `, ${log.scheduled_time}` : ''}</span>
-                          <span><IosEmoji symbol="🏷️" /> {categoryLabel(log.category)}</span>
+                          <span>{formatItalianDate(log.log_date)}{log.scheduled_time ? `, ${log.scheduled_time}` : ''}</span>
+                          <span>{categoryLabel(log.category)}</span>
                           <span>
-                            <IosEmoji symbol="👤" /> {log.status === 'missed' ? 'Segnalata da' : 'Svolta da'}{' '}
+                            {log.status === 'missed' ? 'Segnalata da' : 'Svolta da'}{' '}
                             <strong>{descriviFirma(log) || '—'}</strong>
                             {log.completed_at ? ` (${formatTimeFromIso(log.completed_at)})` : ''}
                           </span>
@@ -280,20 +280,20 @@ export default function HistoryPage({ navigate, embedded = false, selectedRecipi
           <section className="panel export-doctor-card is-compact-bottom" aria-label="Esportazione dati per il medico">
             <div className="export-doctor-copy">
               <span className="eyebrow">REPORT PER IL MEDICO · SOLO ESPORTAZIONE</span>
-              <h2><IosEmoji symbol="📄" /> Esporta storico e report</h2>
+              <h2>Esporta storico e report</h2>
               <p>
                 Carmela non condivide mai questi dati automaticamente: scarica il riepilogo e consegnalo in visita, al
                 patronato o al CAF.
               </p>
               <div className="export-summary-pills">
                 <span>
-                  <IosEmoji symbol="💊" /> Farmaci svolti: <strong>{medicalSummary.adherence.done}/{medicalSummary.adherence.total}</strong>
+                  Farmaci svolti: <strong>{medicalSummary.adherence.done}/{medicalSummary.adherence.total}</strong>
                 </span>
                 <span>
-                  <IosEmoji symbol="❌" /> Non svolti: <strong>{medicalSummary.adherence.missed}</strong>
+                  Non svolti: <strong>{medicalSummary.adherence.missed}</strong>
                 </span>
                 <span>
-                  <IosEmoji symbol="🍽️" /> Pasti registrati: <strong>{medicalSummary.nutritionLogs.length}</strong>
+                  Pasti registrati: <strong>{medicalSummary.nutritionLogs.length}</strong>
                 </span>
               </div>
             </div>

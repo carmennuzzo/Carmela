@@ -4,7 +4,6 @@ import { useCareData } from '../context/CareDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import CalendarSection from '../components/CalendarSection.jsx';
-import IosEmoji from '../components/ui/IosEmoji.jsx';
 
 export default function CalendarPage({ navigate }) {
   const { recipients } = useCareData();
@@ -19,11 +18,7 @@ export default function CalendarPage({ navigate }) {
     <div className="screen-enter">
       <PageHeader
         eyebrow="APPUNTAMENTI E SCADENZE"
-        title={
-          <>
-            <IosEmoji symbol="📅" /> Calendario
-          </>
-        }
+        title="Calendario"
         description="Visite mediche, scadenze importanti e impegni del mese, chiari a colpo d’occhio."
       />
 

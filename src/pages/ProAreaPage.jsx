@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
-import IosEmoji from '../components/ui/IosEmoji.jsx';
 import { REGIONI } from '../../shared/regioni.js';
 import {
   DEFAULT_PRO_AVATARS,
@@ -110,11 +109,7 @@ export default function ProAreaPage({ navigate }) {
     <div className="screen-enter">
       <PageHeader
         eyebrow="AREA PROFESSIONISTA"
-        title={
-          <>
-            <IosEmoji symbol="🩺" /> Il tuo spazio dottore / dottoressa
-          </>
-        }
+        title="Il tuo spazio dottore / dottoressa"
         description="Gestisci foto profilo, iscrizione all’Ordine, LinkedIn, sito web, social professionale e consulta Carmela Pro."
         action={
           <button type="button" className="btn btn-primary" onClick={() => navigate('billing')}>
