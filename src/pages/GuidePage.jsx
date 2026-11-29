@@ -127,10 +127,10 @@ function VideoGuida() {
           </video>}
       <div className="video-side">
         <p className="guide-video-note"><PlayCircle size={15}/> Sottotitoli già inclusi nel video.</p>
-        <details className="guide-details" open={errore}>
-          <summary>Leggi cosa dice questo video</summary>
+        <section className="guide-details" aria-label="Cosa dice questo video">
+          <h3 className="guide-details-title">Cosa dice questo video</h3>
           <p className="video-transcript">{v.trascrizione}</p>
-        </details>
+        </section>
         <div className="video-nav">
           {parte > 0 && <button type="button" className="btn btn-outline" onClick={() => vai(parte - 1)}><ArrowLeft size={16}/> Parte {parte}</button>}
           {!ultima && <button type="button" className="btn btn-primary" onClick={() => { setViste((m) => ({ ...m, [parte]: true })); vai(parte + 1); }}>Parte {parte + 2}: {VIDEO_104[parte + 1].titolo} <ArrowRight size={16}/></button>}
@@ -215,14 +215,14 @@ function SezioneProcedura({ g }) {
       </div>
     </div>}
 
-    <details className="guide-details">
-      <summary>Confronta le due procedure e le province</summary>
+    <section className="guide-details" aria-label="Le due procedure provincia per provincia">
+      <h3 className="guide-details-title">Le due procedure, provincia per provincia</h3>
       <table className="guide-table">
         <thead><tr><th>Provincia</th><th>Procedura</th><th>Domanda all’INPS</th></tr></thead>
         <tbody>{g.province.map((p) => <tr key={p.nome}><td>{p.nome}</td><td>{p.procedura === 'nuova' ? `Nuova, dal ${p.dal}` : 'Ordinaria'}</td><td>{p.procedura === 'nuova' ? 'Non necessaria*' : 'Necessaria'}</td></tr>)}</tbody>
       </table>
       <p className="small-note">* Tranne per chi ha almeno 70 anni ed è non autosufficiente: {g.eccezioneOver70.condizioni.join(' ')} {g.notaNazionale}</p>
-    </details>
+    </section>
   </section>;
 }
 

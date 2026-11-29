@@ -29,8 +29,8 @@ function TestoRisposta({ testo, fonti }) {
   })}</div>;
 }
 function ElencoFonti({ fonti }) {
-  return <details className="fonti-risposta"><summary><BookOpen size={14}/> Fonti ({fonti.length})</summary><ol>{fonti.map((f, i) =>
-    <li key={f.id ?? i} value={f.n ?? i + 1}>{f.url ? <a href={f.url} target="_blank" rel="noopener noreferrer">{f.title}</a> : <span>{f.title}</span>}</li>)}</ol></details>;
+  return <div className="fonti-risposta"><p className="fonti-titolo"><BookOpen size={14}/> Fonti</p><ol>{fonti.map((f, i) =>
+    <li key={f.id ?? i} value={f.n ?? i + 1}>{f.url ? <a href={f.url} target="_blank" rel="noopener noreferrer">{f.title}</a> : <span>{f.title}</span>}</li>)}</ol></div>;
 }
 
 // TEAM 3 owns /api/chat and retrieval. TEAM 1 owns only the view.
@@ -89,15 +89,15 @@ export default function CarmelinaPage({ onClose }) {
           <div className="assistant-intro">
             <h3>Come posso aiutarti?</h3>
             <p>Chiedimi informazioni su servizi e agevolazioni.</p>
-            <details className="care-disclosure">
-              <summary>Domande di esempio</summary>
+            <div className="care-section">
+              <h4 className="care-section-title">Puoi chiedere per esempio</h4>
               <div className="suggestion-row care-disclosure-content">
                 {suggested.map((question) => (
                   <button type="button" className="btn btn-outline" key={question}
                     onClick={() => send(question)} disabled={busy}>{question}</button>
                 ))}
               </div>
-            </details>
+            </div>
           </div>
         )}
         <div className="assistant-messages">

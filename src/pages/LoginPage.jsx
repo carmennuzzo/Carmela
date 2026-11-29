@@ -505,8 +505,8 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
           </form>}
 
           {accountPronti.length > 0 && (
-            <details className="demo-accounts care-disclosure">
-              <summary>Accedi con un account di prova</summary>
+            <section className="demo-accounts care-section" aria-labelledby="demo-accounts-title">
+              <h3 className="care-section-title" id="demo-accounts-title">Accedi con un account di prova</h3>
               {accountPronti.map((account) => (
                 <div className="demo-account" key={account.email}>
                   <div className="demo-account-info">
@@ -535,7 +535,7 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
                 </div>
               ))}
               <small>Solo dati inventati. Account condivisi: non inserire dati personali.</small>
-            </details>
+            </section>
           )}
 
           {!isLiveMode && (

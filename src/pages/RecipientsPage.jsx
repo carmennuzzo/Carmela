@@ -21,7 +21,7 @@ import './profilo/profilo.css';
 
 const FORM_VUOTO = { nickname: '', relationship: '', regione: '', anno_nascita: '' };
 
-const SCHEDE = [
+export const SCHEDE = [
   { id: 'anagrafica', label: 'Dati personali', icon: IdCard, Component: AnagraficaTab },
   { id: 'patologie', label: 'Condizioni di salute', icon: Stethoscope, Component: PatologieTab },
   { id: 'terapie', label: 'Farmaci', icon: Pill, Component: TerapieTab },
@@ -143,12 +143,10 @@ export default function RecipientsPage({
             <div className="profile-heading"><h2>{selected.nickname}</h2><p>{[selected.relationship || 'Assistito', datiSelezionato.profilo.comune || selected.regione].filter(Boolean).join(' · ')}</p>{!proprietario && accesso && <span className="account-role-pill">Condiviso da {proprietarioDi(selected.id) || 'un caregiver'} · {ETICHETTE_ACCESSO[accesso]}</span>}</div>
             <button className="text-link" type="button" onClick={() => navigate('tasks', selected.id)}>Apri le attività <ArrowRight size={15}/></button>
           </div>
-          {!paziente && passo && <details className="care-disclosure">
-            <summary>Come completare la scheda</summary>
-            <button type="button" className="next-step" onClick={() => setScheda(passo.scheda)}>
-              <strong>{passo.testo}</strong><small>{passo.dettaglio}</small><ArrowRight size={18}/>
-            </button>
-          </details>}
+          {/* Il prossimo passo è sempre in vista: un solo pulsante grande, niente da aprire. */}
+          {!paziente && passo && <button type="button" className="next-step" onClick={() => setScheda(passo.scheda)}>
+            <span className="eyebrow">PROSSIMO PASSO</span><strong>{passo.testo}</strong><small>{passo.dettaglio}</small><ArrowRight size={18}/>
+          </button>}
         </div>
 
         <nav className="profile-tabs" aria-label="Sezioni del profilo">
@@ -166,8 +164,8 @@ export default function RecipientsPage({
       </div>
     </div>)}
     {showWorkspace && (
-      <details className="recipient-connections care-disclosure">
-        <summary id="collegamenti-titolo">{paziente ? 'Chi mi aiuta' : 'Collegati alla persona che aiuti'}</summary>
+      <section className="recipient-connections care-section" aria-labelledby="collegamenti-titolo">
+        <h2 className="care-section-title" id="collegamenti-titolo"><Link2 size={19} aria-hidden="true"/> {paziente ? 'Chi mi aiuta' : 'Collegati alla persona che aiuti'}</h2>
         <div className="recipient-connections-intro care-disclosure-content">
           {paziente ? <>
             <p>Le persone che autorizzi possono vedere e aggiornare il tuo profilo. Puoi togliere l’accesso quando vuoi.</p>
@@ -178,7 +176,7 @@ export default function RecipientsPage({
         {user.isDemo
           ? <div className="inline-banner"><Link2 size={18}/><span>Nella demo i collegamenti non sono attivi: servono due account reali, uno da caregiver e uno da paziente.</span></div>
           : <CollegamentiSezione />}
-      </details>
+      </section>
     )}
     {open && (
       <Modal title="Aggiungi una persona" subtitle="Per iniziare basta il nome con cui la chiami." onClose={() => setOpen(false)}>
@@ -193,8 +191,8 @@ export default function RecipientsPage({
             <input maxLength={70} value={form.relationship}
               onChange={(event) => setForm({ ...form, relationship: event.target.value })} placeholder="Per esempio: Papà" />
           </label>
-          <details className="care-disclosure">
-            <summary>Altri dettagli</summary>
+          <div className="care-section">
+            <h3 className="care-section-title">Altri dettagli <small>(facoltativi)</small></h3>
             <div className="care-disclosure-content">
               <label>
                 Regione di residenza
@@ -209,7 +207,7 @@ export default function RecipientsPage({
                   onChange={(event) => setForm({ ...form, anno_nascita: event.target.value })} placeholder="Per esempio: 1948" />
               </label>
             </div>
-          </details>
+          </div>
           <p className="privacy-footnote"><ShieldAlert size={16} aria-hidden="true" /> In questa anteprima usa solo dati inventati.</p>
           {error && <div role="alert" className="form-error">{error}</div>}
           <div className="modal-actions">

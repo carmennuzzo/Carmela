@@ -77,7 +77,6 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
   // Filters: calm and minimal — visits, deadlines & commitments by default, optional therapies pill
   const [typeFilter, setTypeFilter] = useState('all');
   const [includeTherapies, setIncludeTherapies] = useState(false);
-  const [showSyncDrawer, setShowSyncDrawer] = useState(false);
 
   // Inline creation / editing card (never darkens background)
   const [composerOpen, setComposerOpen] = useState(false);
@@ -402,8 +401,8 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
             </div>
 
             {!isEditingTask && (
-              <details className="care-disclosure">
-                <summary>Altri dettagli</summary>
+              <div className="care-section">
+                <h3 className="care-section-title">Altri dettagli <small>(facoltativi)</small></h3>
                 <div className="care-disclosure-content">
                   <label>
                     Urgenza
@@ -441,7 +440,7 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
                     </label>
                   </div>
                 </div>
-              </details>
+              </div>
             )}
 
             <datalist id="cal-circle-people">
@@ -483,8 +482,8 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
           {selectedDay !== today && <button type="button" className="btn btn-outline" onClick={jumpToToday}>Torna a oggi</button>}
         </div>
 
-        <details className="care-disclosure calendar-month-view">
-          <summary>Vedi il mese</summary>
+        <div className="care-section calendar-month-view">
+          <h3 className="care-section-title">Il mese</h3>
           <div className="care-disclosure-content">
             <label className="care-picker">
               <span>Scegli una data</span>
@@ -542,7 +541,7 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
               })}
             </div>
           </div>
-        </details>
+        </div>
 
         <section className="calendar-day-drawer" aria-labelledby="calendar-day-title">
           <div className="calendar-drawer-head">
@@ -644,8 +643,8 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
           )}
         </section>
 
-        <details className="care-disclosure">
-          <summary>Filtra gli appuntamenti</summary>
+        <div className="care-section">
+          <h3 className="care-section-title">Cosa mostrare</h3>
           <div className="care-disclosure-content calendar-filters">
             <label className="care-picker">
               <span>Tipo di appuntamento</span>
@@ -659,7 +658,7 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
               Mostra anche le terapie
             </label>
           </div>
-        </details>
+        </div>
       </section>
 
       {/* Upcoming summary tucked neatly below the calendar */}
@@ -717,11 +716,9 @@ export default function CalendarSection({ activeRecipient, recipients = [], onSe
           </div>
         </section>
       )}
-      <button type="button" className="btn btn-outline calendar-export" aria-expanded={showSyncDrawer}
-        onClick={() => setShowSyncDrawer((show) => !show)}>
-        <Download size={18} aria-hidden="true" /> Esporta calendario
-      </button>
-      {showSyncDrawer && (
+      {/* Esportazione sempre visibile in fondo alla pagina: niente pannelli da aprire. */}
+      {(
+
         <section className="panel sync-calendar-banner" aria-label="Collega al calendario del telefono o Google">
           <div className="sync-banner-copy">
             <h2>Esporta su Google, iPhone o Android</h2>

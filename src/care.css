@@ -258,6 +258,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   cursor: pointer;
 }
 .care-disclosure > summary:hover { text-decoration: underline; }
+/* Sezioni sempre aperte al posto dei riquadri a scomparsa: tutto in vista, niente da cliccare per scoprirlo. */
+.care-section { display: grid; gap: 10px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line, #e7ece8); }
+.care-section-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.0625rem; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+.care-section-title small { font-size: .9375rem; font-weight: 500; color: var(--text); }
+.recipient-connections.care-section { border-top: 0; padding-top: 0; }
+.register-filter { border-top: 0; padding-top: 0; }
 .care-disclosure-content { display: grid; gap: 12px; margin-top: 6px; }
 .care-disclosure-content > :last-child { margin-bottom: 0; }
 .activities-screen .register-toolbar, .calendar-actions { padding: 0; display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
@@ -348,9 +354,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .home-shortcut { min-height: 72px; }
   .home-activities > .btn { width: 100%; }
   .page-header { align-items: flex-start; }
-  .register-view-tabs { width: 100%; }
-  .register-view-tabs button { flex: 1; min-width: 0; justify-content: center; padding-inline: 4px; font-size: .9375rem; }
-  .activities-screen .register-view-tabs button > svg { display: none; }
+  /* Su telefono: pulsanti grandi su due colonne, con icona, senza parole spezzate. */
+  .register-view-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .register-view-tabs button { min-width: 0; min-height: 52px; justify-content: flex-start; gap: 8px; padding: 8px 12px; font-size: 1rem; text-align: left; line-height: 1.25; }
+  .register-view-tabs button > svg { flex-shrink: 0; }
   .calendar-actions > .btn { margin-left: 0; }
   .calendar-main-panel { padding: 17px 12px; }
   .calendar-grid, .calendar-weekdays { gap: 3px; }
@@ -360,3 +367,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .calendar-event-count { font-size: .75rem; }
   .calendar-month-nav .btn { padding-inline: 8px; }
 }
+
+/* Attività: gruppi di schede con un'etichetta visibile ("Le mie attività", "La mia scheda") */
+.activities-screen .register-toolbar { flex-direction: column; align-items: stretch; }
+.tab-group { display: grid; gap: 6px; }
+.tab-group-label { font-size: .9375rem; font-weight: 700; color: var(--text); }

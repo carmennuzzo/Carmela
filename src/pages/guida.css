@@ -40,7 +40,8 @@
 .guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .guide-actions small { color: #7b8b83; font-size: 12px; }
 .guide-details { margin-top: 18px; border-top: 1px solid #eef0ed; padding-top: 14px; }
-.guide-details summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--primary-dark); min-height: 32px; }
+.guide-details-title { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
+.video-transcript { max-height: 260px; overflow-y: auto; padding-right: 6px; }
 
 .guide-table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 14px; }
 .guide-table th, .guide-table td { text-align: left; vertical-align: top; padding: 11px 10px; border-bottom: 1px solid #eef1ee; }
