@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, Handshake, Heart, MessageCircle, Stethoscope, UsersRound } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, FileText, Handshake, Heart, MessageCircle, ShieldCheck, Stethoscope, UsersRound } from 'lucide-react';
 import Brand from '../components/ui/Brand.jsx';
 
 const features = [
@@ -94,6 +94,37 @@ function CollaboraSezione() {
   </section>;
 }
 
+// Sezione 3: come funziona Carmela per dottori, dottoresse e professionisti, con
+// l'accesso alla loro area (era nella landing di prima).
+const PER_PROFESSIONISTI = [
+  { icon: UsersRound, titolo: 'Profilo verificato sul territorio', testo: 'Specializzazione, zona e disponibilità: le famiglie ti trovano per bisogno concreto.' },
+  { icon: FileText, titolo: 'Dati clinici solo su esportazione', testo: 'Nessun dato sanitario in piattaforma: in visita il caregiver ti porta il PDF.' },
+  { icon: ShieldCheck, titolo: 'Richieste dirette e piano trasparente', testo: 'Ricevi le richieste di contatto nella tua area. Gratis per le famiglie, con Carmela Pro per te.' },
+];
+
+function ProfessionistiSezione({ onStart }) {
+  return <section className="public-progetto public-professionisti" id="professionisti" aria-labelledby="professionisti-titolo">
+    <div className="public-professionisti-testa">
+      <div className="public-progetto-intro">
+        <span className="eyebrow">PER DOTTORI, DOTTORESSE E PROFESSIONISTI</span>
+        <h2 id="professionisti-titolo">Come funziona Carmela per i professionisti.</h2>
+        <p>Raggiungi le famiglie del tuo territorio in modo chiaro e sicuro.</p>
+      </div>
+      <div className="public-professionisti-azione">
+        <button type="button" onClick={() => onStart('professional')} className="btn btn-primary btn-lg"><Stethoscope size={20} aria-hidden="true"/> Accedi come dottore / dottoressa <ArrowRight size={18} aria-hidden="true"/></button>
+        <small>Accesso riservato a profili verificati o anteprima demo dedicata.</small>
+      </div>
+    </div>
+    <ul className="public-features" aria-label="Carmela per i professionisti">
+      {PER_PROFESSIONISTI.map(({ icon: Icon, titolo, testo }) => <li key={titolo}>
+        <Icon size={28} aria-hidden="true"/>
+        <h3>{titolo}</h3>
+        <p>{testo}</p>
+      </li>)}
+    </ul>
+  </section>;
+}
+
 export default function LandingPage({ onStart }) {
   return (
     <div className="public-page">
@@ -119,6 +150,7 @@ export default function LandingPage({ onStart }) {
           ))}
         </ul>
         <CollaboraSezione />
+        <ProfessionistiSezione onStart={onStart} />
       </main>
     </div>
   );

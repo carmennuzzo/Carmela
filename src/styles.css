@@ -652,7 +652,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .public-progetto-intro .eyebrow { color: var(--primary); }
 .public-progetto-intro h2 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -.035em; margin: 8px 0 12px; color: var(--ink); }
 .public-progetto-intro p { margin: 0; font-size: 1.125rem; color: var(--text); }
-.public-progetto-chi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.public-features.public-progetto-chi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .public-progetto-chi h3 { font-size: 1.125rem; margin: 4px 0 7px; color: var(--ink); }
 .landing-candidatura { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; padding: clamp(22px, 4vw, 34px); border-radius: var(--radius); background: var(--primary-dark); color: #fff; }
 .landing-candidatura-testo .eyebrow { color: #b9d6c6; }
@@ -672,7 +672,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .landing-candidatura-grazie p { margin: 0; color: #d3e0da; }
 .landing-candidatura-grazie small { color: #b3c4bd; }
 @media (max-width: 920px) {
-  .public-progetto-chi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .public-features.public-progetto-chi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .landing-candidatura { grid-template-columns: 1fr; }
 }
-@media (max-width: 560px) { .public-progetto-chi, .landing-candidatura-riga { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .public-features.public-progetto-chi, .landing-candidatura-riga { grid-template-columns: 1fr; } }
+
+/* Landing, sezione 3: dottori e professionisti */
+.public-professionisti-testa { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.public-professionisti-azione { display: grid; gap: 8px; justify-items: start; }
+.public-professionisti-azione small { color: var(--muted); }
+.public-professionisti .public-features h3 { font-size: 1.125rem; margin: 4px 0 7px; color: var(--ink); }
