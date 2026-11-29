@@ -109,3 +109,11 @@ button.next-step:hover { background: #e7f2ea; }
 .recipient-connections-intro { margin-bottom: 18px; max-width: 680px; }
 .recipient-connections-intro h2 { display: flex; align-items: center; gap: 9px; font-size: 20px; letter-spacing: -.04em; margin: 9px 0 8px; }
 .recipient-connections-intro p { font-size: 13.5px; line-height: 1.6; color: #6f7f77; margin: 0; }
+
+/* Modulo già aperto dentro una scheda (percorso guidato) */
+.inline-form-box { margin-top: 18px; padding-top: 18px; border-top: 1px solid #eef1ee; }
+.inline-form-box h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; letter-spacing: -.02em; margin: 0 0 4px; }
+.inline-form-box h3 svg { color: var(--primary); }
+.inline-form-box h3 small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.inline-form-box > .quiet { margin: 0 0 14px; font-size: 13.5px; }
+.inline-form-box .form-success { margin-top: 12px; }

@@ -65,9 +65,9 @@ export default function PercorsoPage({ navigate }) {
     <section className="guided-body" aria-live="polite">
       {passo.id === 'profilo' && (recipient ? <AnagraficaTab inline recipient={recipient} navigate={navigate} /> : <NuovoAssistito />)}
       {passo.id !== 'profilo' && passo.id !== 'bonus' && !recipient && <div className="inline-banner"><Heart size={18}/><span>Prima di questo passo aggiungi la persona che assisti.</span><button type="button" className="text-link" onClick={() => vaiAlPasso(0)}>Vai al passo 1</button></div>}
-      {passo.id === 'salute' && recipient && <div className="profile-stack"><PatologieTab recipient={recipient} /><TerapieTab recipient={recipient} onExport={esporta} /></div>}
+      {passo.id === 'salute' && recipient && <div className="profile-stack"><PatologieTab recipient={recipient} /><TerapieTab inline recipient={recipient} onExport={esporta} /></div>}
       {passo.id === 'documenti' && recipient && <DocumentiTab recipient={recipient} navigate={navigate} />}
-      {passo.id === 'famiglia' && recipient && <CerchioTab recipient={recipient} />}
+      {passo.id === 'famiglia' && recipient && <CerchioTab inline recipient={recipient} />}
       {passo.id === 'bonus' && <PassoBonus stato={stato} recipient={recipient} onCarmelina={() => { segnaBonus(); navigate('ai'); }} onHome={() => { segnaBonus(); navigate('dashboard'); }} onGuida={() => { segnaBonus(); navigate('guide-104'); }} />}
       {exportError && <div role="alert" className="form-error">{exportError}</div>}
     </section>

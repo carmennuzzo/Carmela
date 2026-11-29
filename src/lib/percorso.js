@@ -27,7 +27,7 @@ export function cosaManca(id, { recipient, profilo } = {}) {
   return {
     salute: 'Aggiungi almeno una patologia con il pulsante “Aggiungi patologia”. I farmaci sono facoltativi.',
     documenti: 'Carica almeno un documento (per esempio il verbale 104 o l’ISEE).',
-    famiglia: 'Invita almeno un familiare con il pulsante “Invita un familiare”.',
+    famiglia: 'Invita almeno un familiare: compila il modulo qui sopra e premi “Invia invito”.',
   }[id] || null;
 }
 

@@ -11,19 +11,22 @@ const VUOTO = { farmaco: '', principio_attivo: '', aic: '', dose: '', orari: '',
 
 // RF-13: farmaci con ricerca nel database, inserimento manuale, dose e orari.
 // RF-19: scansione del codice a barre. RF-17: esportazione per il medico.
-export default function TerapieTab({ recipient, onExport }) {
+// inline (percorso guidato): il modulo per aggiungere un farmaco è già aperto sotto l'elenco.
+export default function TerapieTab({ recipient, onExport, inline = false }) {
   const { terapie, aggiungiTerapia, modificaTerapia, rimuoviTerapia } = useProfileData();
   const modificabile = useCareData().puoSu(recipient.id, 'terapie');
   const elenco = terapie.filter((t) => t.recipient_id === recipient.id);
   const [modal, setModal] = useState(null); // null | { terapia?: object }
   const [error, setError] = useState('');
+  const [nuovo, setNuovo] = useState(0); // cambia a ogni farmaco salvato: svuota il modulo aperto
+  const aperto = inline && modificabile;
 
   return <div className="panel profile-tab">
     <div className="panel-heading">
       <div><span className="eyebrow">TERAPIE E FARMACI</span><h2>Cosa prende {recipient.nickname}</h2></div>
       <div className="heading-actions">
         <button className="btn btn-outline btn-sm" type="button" onClick={onExport} disabled={!elenco.length}><FileDown size={15}/> Esporta per il medico</button>
-        {modificabile && <button className="btn btn-primary btn-sm" type="button" onClick={() => setModal({})}><Plus size={15}/> Aggiungi farmaco</button>}
+        {modificabile && !aperto && <button className="btn btn-primary btn-sm" type="button" onClick={() => setModal({})}><Plus size={15}/> Aggiungi farmaco</button>}
       </div>
     </div>
     {elenco.length ? <ul className="item-list">
@@ -40,7 +43,13 @@ export default function TerapieTab({ recipient, onExport }) {
           <button className="icon-btn" type="button" aria-label={`Elimina ${t.farmaco}`} onClick={() => rimuoviTerapia(t.id).catch((e) => setError(e.message))}><Trash2 size={16}/></button>
         </span>}
       </li>)}
-    </ul> : <EmptyState icon={Pill} title="Nessun farmaco" description="Aggiungi i farmaci: li ritrovi ogni giorno nei promemoria e puoi stampare l’elenco per il medico." />}
+    </ul> : !aperto && <EmptyState icon={Pill} title="Nessun farmaco" description="Aggiungi i farmaci: li ritrovi ogni giorno nei promemoria e puoi stampare l’elenco per il medico." />}
+    {aperto && <section className="inline-form-box" aria-labelledby="nuovo-farmaco">
+      <h3 id="nuovo-farmaco"><Plus size={16}/> {elenco.length ? 'Aggiungi un altro farmaco' : 'Aggiungi un farmaco'} <small>(facoltativo)</small></h3>
+      <p className="quiet">Cerca il nome, inquadra la confezione o scrivilo tu.</p>
+      <TerapiaForm key={nuovo} onSave={async (dati) => { await aggiungiTerapia(recipient.id, dati); setNuovo((n) => n + 1); }} />
+      {nuovo > 0 && <div className="form-success" role="status">Farmaco aggiunto all’elenco.</div>}
+    </section>}
     {error && <div role="alert" className="form-error">{error}</div>}
     <p className="privacy-footnote"><ShieldAlert size={16}/> Carmela non suggerisce dosi né sostituzioni: segui sempre le indicazioni del medico.</p>
     {modal && <TerapiaModal terapia={modal.terapia} onClose={() => setModal(null)} onSave={async (dati) => {
@@ -51,6 +60,12 @@ export default function TerapieTab({ recipient, onExport }) {
 }
 
 function TerapiaModal({ terapia, onClose, onSave }) {
+  return <Modal title={terapia ? 'Modifica farmaco' : 'Aggiungi un farmaco'} subtitle="Cerca il nome, inquadra la confezione o scrivilo tu." onClose={onClose}>
+    <TerapiaForm terapia={terapia} onCancel={onClose} onSave={onSave} autoFocus />
+  </Modal>;
+}
+
+function TerapiaForm({ terapia, onCancel, onSave, autoFocus = false }) {
   const [form, setForm] = useState(terapia ? { ...terapia, aic: terapia.aic || '', orari: terapia.orari.join(', ') } : VUOTO);
   const [modo, setModo] = useState(terapia ? 'manuale' : 'cerca'); // cerca | scansiona | manuale
   const [query, setQuery] = useState('');
@@ -78,7 +93,7 @@ function TerapiaModal({ terapia, onClose, onSave }) {
     try { await onSave(form); } catch (err) { setError(err.message || 'Salvataggio non riuscito.'); } finally { setBusy(false); }
   }
 
-  return <Modal title={terapia ? 'Modifica farmaco' : 'Aggiungi un farmaco'} subtitle="Cerca il nome, inquadra la confezione o scrivilo tu." onClose={onClose}>
+  return <>
     {!terapia && <div className="segmented segmented-block" role="group" aria-label="Come vuoi inserire il farmaco">
       <button type="button" className={modo === 'cerca' ? 'selected' : ''} aria-pressed={modo === 'cerca'} onClick={() => setModo('cerca')}><Search size={14}/> Cerca</button>
       <button type="button" className={modo === 'scansiona' ? 'selected' : ''} aria-pressed={modo === 'scansiona'} onClick={() => setModo('scansiona')}><ScanBarcode size={14}/> Scansiona</button>
@@ -87,7 +102,7 @@ function TerapiaModal({ terapia, onClose, onSave }) {
     {avviso && <div className="inline-banner" role="status"><ScanBarcode size={18}/><span>{avviso}</span></div>}
 
     {modo === 'cerca' && <div className="simple-form">
-      <label>Nome o principio attivo<input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Per esempio: metformina" /></label>
+      <label>Nome o principio attivo<input autoFocus={autoFocus} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Per esempio: metformina" /></label>
       {query.trim().length >= 2 && (risultati.length ? <ul className="search-results">
         {risultati.map((f) => <li key={f.aic}><button type="button" onClick={() => scegli(f)}><strong>{f.nome}</strong><small>{f.principio_attivo}</small></button></li>)}
       </ul> : <p className="quiet">Nessun risultato nell’elenco della demo. <button type="button" className="text-link" onClick={() => { setForm({ ...form, farmaco: query.trim() }); setModo('manuale'); }}>Inseriscilo a mano</button></p>)}
@@ -106,7 +121,7 @@ function TerapiaModal({ terapia, onClose, onSave }) {
       <label>A cosa serve <small>(facoltativo)</small><input maxLength={120} value={form.indicazione} onChange={set('indicazione')} placeholder="Per esempio: pressione" /></label>
       <label>Note <small>(facoltative)</small><input maxLength={300} value={form.note} onChange={set('note')} placeholder="Per esempio: dopo i pasti" /></label>
       {error && <div role="alert" className="form-error">{error}</div>}
-      <div className="modal-actions"><button className="btn btn-outline" type="button" onClick={onClose}>Annulla</button><button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Salvataggio…' : 'Salva farmaco'} <ArrowRight size={16}/></button></div>
+      <div className="modal-actions">{onCancel && <button className="btn btn-outline" type="button" onClick={onCancel}>Annulla</button>}<button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Salvataggio…' : 'Salva farmaco'} <ArrowRight size={16}/></button></div>
     </form>}
-  </Modal>;
+  </>;
 }

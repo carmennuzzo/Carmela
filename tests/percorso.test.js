@@ -70,7 +70,7 @@ describe('indicatore "per andare avanti"', async () => {
   });
   it('spiega il requisito degli altri passi', () => {
     assert.match(cosaManca('salute'), /almeno una patologia/);
-    assert.match(cosaManca('famiglia'), /Invita un familiare/);
+    assert.match(cosaManca('famiglia'), /Invia invito/);
     assert.equal(cosaManca('bonus'), null);
   });
 });
