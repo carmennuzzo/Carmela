@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarCheck2, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronUp, ClipboardCheck, Clock3, FileText, Heart, MessageCircle, Plus, Sparkles, UsersRound } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, Check, CheckCircle2, ChevronDown, ChevronUp, Clock3, Heart, MessageCircle, Plus, Sparkles, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
@@ -18,7 +18,7 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Buong
 
 export default function DashboardPage({ navigate }) {
   const { user } = useAuth();
-  const { recipients, tasks, routines, dailyLogs, calendarEvents, toggleTask, loading, error } = useCareData();
+  const { recipients, tasks, routines, dailyLogs, toggleTask, loading, error } = useCareData();
   const [toggleError, setToggleError] = useState('');
   const [activeRecipientId, setActiveRecipientId] = useState(null);
   const [showProfileDetails, setShowProfileDetails] = useState(false);
@@ -29,13 +29,6 @@ export default function DashboardPage({ navigate }) {
   const todays = pending.filter(task => sameDay(task.due_at, today));
   const featuredTasks = (todays.length ? todays : pending).slice(0, 3);
   const featuredPerson = recipients.find(r => r.id === activeRecipientId) || recipients[0];
-  const todayRegisterEntries = featuredPerson
-    ? buildDayEntries({ routines, logs: dailyLogs, recipientId: featuredPerson.id, date: todayIso })
-    : [];
-  const registerPendingCount = todayRegisterEntries.filter(entry => entry.status === 'pending').length;
-  const upcomingVisitsCount = featuredPerson
-    ? calendarEvents.filter(ev => ev.recipient_id === featuredPerson.id && !ev.done).length
-    : 0;
   const firstName = user.name?.trim().split(' ')[0] || 'amica';
 
   function openRecipientInHome(recipientId) {
@@ -151,18 +144,6 @@ export default function DashboardPage({ navigate }) {
             }
           />
         )}
-      </div>
-    </section>
-
-    <section className="panel dashboard-care-strip" aria-label="Registro quotidiano e calendario">
-      <div>
-        <span className="eyebrow">CURA QUOTIDIANA E VISITE</span>
-        <strong>{featuredPerson ? `Per ${featuredPerson.nickname}: ${registerPendingCount} voci da registrare oggi · ${upcomingVisitsCount} appuntamenti in calendario` : 'Tieni traccia di farmaci, pasti, visite e storico per il medico.'}</strong>
-      </div>
-      <div className="dashboard-care-actions">
-        <button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('tasks')}><ClipboardCheck size={16}/> Registro</button>
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('calendar')}><CalendarDays size={16}/> Calendario</button>
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('history')}><FileText size={16}/> Storico & Report</button>
       </div>
     </section>
 
