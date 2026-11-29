@@ -59,12 +59,31 @@
 .griglia-avatar { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 11px; font-weight: 750; }
 .griglia-nome { font-size: 12.5px; font-weight: 700; color: #22343a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Vista mese: celle compatte, solo l'iniziale e il colore */
-.griglia-scorri.is-mese .griglia-tabella { min-width: 0; width: max-content; table-layout: auto; }
-.griglia-scorri.is-mese thead th { min-width: 34px; padding: 6px 3px; }
-.griglia-scorri.is-mese thead th b { width: 24px; height: 24px; line-height: 24px; font-size: 13px; }
-.griglia-scorri.is-mese td { padding: 4px 3px; }
-.griglia-scorri.is-mese .griglia-cella { min-height: 34px; padding: 5px; justify-items: center; }
+/* Vista mese: calendario a settimane, un riepilogo per giorno */
+.griglia-mese { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 16px 18px 18px; }
+.griglia-mese-testa { font-size: 11px; font-weight: 700; color: #8a9a96; letter-spacing: .06em; text-transform: uppercase; text-align: center; padding-bottom: 2px; }
+.griglia-giorno { display: grid; gap: 6px; align-content: start; min-height: 88px; padding: 9px 10px; text-align: left; border: 1px solid #e8eeea; border-radius: 12px; background: #fff; cursor: pointer; font: inherit; }
+.griglia-giorno:hover { background: #f7faf8; }
+.griglia-giorno b { font-size: 15px; color: #22343a; }
+.griglia-giorno.is-oggi { border-color: #2f5d50; box-shadow: inset 0 0 0 1px #2f5d50; }
+.griglia-giorno.is-oggi b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #2f5d50; color: #fff; }
+.griglia-giorno.is-fuori { background: #fafbfa; }
+.griglia-giorno.is-fuori b, .griglia-giorno.is-fuori .griglia-giorno-conto { color: #b6c1bd; }
+.griglia-giorno-conto { font-size: 11.5px; font-weight: 650; color: #4f6a63; }
+.griglia-giorno-conto.is-vuoto { color: #c6cfcc; }
+.griglia-pallini { display: flex; flex-wrap: wrap; gap: 4px; }
+.griglia-pallini i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.griglia-pallini .is-fatto { background: #5f9b78; }
+.griglia-pallini .is-non_svolta { background: #d0675a; }
+.griglia-pallini .is-da_confermare { background: #e2a73b; }
+.griglia-pallini .is-da_fare { background: #fff; border: 1.5px dashed #b3c0bb; }
+.griglia-giorno.is-fuori .griglia-pallini i { opacity: .45; }
+@media (max-width: 700px) {
+  .griglia-mese { gap: 4px; padding: 10px; }
+  .griglia-giorno { min-height: 62px; padding: 6px; }
+  .griglia-giorno-conto { display: none; }
+  .griglia-pallini i { width: 7px; height: 7px; }
+}
 
 .griglia-niente { margin: 0; padding: 26px 18px; color: #66747a; }
 
@@ -89,3 +108,9 @@
 .profile-action { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid #e3e9e5; border-radius: 12px; color: #36515a; background: #fff; }
 .profile-action:hover { background: #f4f8f6; }
 .profile-open-tasks { margin-top: 10px; }
+
+/* Legenda con gli stessi colori pieni dei pallini del mese */
+.griglia-legenda i.is-fatto { background: #5f9b78; border: 0; }
+.griglia-legenda i.is-non_svolta { background: #d0675a; border: 0; }
+.griglia-legenda i.is-da_confermare { background: #e2a73b; border: 0; }
+.griglia-legenda i.is-da_fare { background: #fff; border: 1.5px dashed #b3c0bb; }
