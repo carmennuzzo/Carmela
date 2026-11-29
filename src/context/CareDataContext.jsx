@@ -35,7 +35,7 @@ export function CareDataProvider({ children }) {
   const [routines, setRoutines] = useState([]);
   const [dailyLogs, setDailyLogs] = useState([]);
   const [calendarEvents, setCalendarEvents] = useState([]);
-  const [accessi, setAccessi] = useState({}); // recipient_id → { access, owner_name }
+  const [accessi, setAccessi] = useState({}); // recipient_id → { access, owner_name, relazione }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [registerNotice, setRegisterNotice] = useState('');
@@ -57,7 +57,7 @@ export function CareDataProvider({ children }) {
       return;
     }
     if (!isLiveMode) {
-      setAccessi(Object.fromEntries(demoRecipients.map((r) => [r.id, { access: 'proprietario', owner_name: user.name }])));
+      setAccessi(Object.fromEntries(demoRecipients.map((r) => [r.id, { access: 'proprietario', owner_name: user.name, relazione: r.relationship || '' }])));
       setRecipients(demoRecipients);
       setTasks(demoTasks);
       setRoutines(demoDailyRoutines);
@@ -87,7 +87,7 @@ export function CareDataProvider({ children }) {
       return;
     }
     const [recipientResult, taskResult, routineResult, logResult, calendarResult, accessResult] = risultati;
-    setAccessi(Object.fromEntries((accessResult.data || []).map((a) => [a.recipient_id, { access: a.access, owner_name: a.owner_name }])));
+    setAccessi(Object.fromEntries((accessResult.data || []).map((a) => [a.recipient_id, { access: a.access, owner_name: a.owner_name, relazione: a.relazione || '' }])));
     if (recipientResult.error || taskResult.error) {
       setError(recipientResult.error?.message || taskResult.error?.message || 'Impossibile caricare i dati.');
     } else {
@@ -117,7 +117,7 @@ export function CareDataProvider({ children }) {
     if (!isLiveMode) {
       const record = { id: crypto.randomUUID(), nickname: nickname.trim(), relationship: relationship.trim(), ...facoltativi, created_at: new Date().toISOString() };
       setRecipients((items) => [record, ...items]);
-      setAccessi((m) => ({ ...m, [record.id]: { access: 'proprietario', owner_name: user.name } }));
+      setAccessi((m) => ({ ...m, [record.id]: { access: 'proprietario', owner_name: user.name, relazione: record.relationship } }));
       return record;
     }
     const { data, error: dbError } = await supabase.from('care_recipients')
@@ -125,21 +125,31 @@ export function CareDataProvider({ children }) {
       .select(COLONNE_ASSISTITO).single();
     if (dbError) throw erroreDb(dbError);
     setRecipients((items) => [data, ...items]);
-    setAccessi((m) => ({ ...m, [data.id]: { access: 'proprietario', owner_name: user.name } }));
+    setAccessi((m) => ({ ...m, [data.id]: { access: 'proprietario', owner_name: user.name, relazione: data.relationship || '' } }));
     return data;
   }
 
+  // La relazione ("Papà") è di chi guarda: si salva a parte con set_my_relationship
+  // e non si manda per il paziente proprietario, per cui il profilo è "se stesso".
   async function updateRecipient(id, { nickname, relationship, regione, anno_nascita }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!nickname?.trim()) throw new Error('Inserisci un nome o soprannome');
-    const dati = { nickname: nickname.trim(), relationship: (relationship || '').trim(), ...datiFacoltativi({ regione, anno_nascita }) };
+    const dati = { nickname: nickname.trim(), ...datiFacoltativi({ regione, anno_nascita }) };
+    const relazione = relationship === undefined ? null : relationship.trim().slice(0, 70);
+    const cambiaRelazione = relazione !== null && accessi[id]?.relazione !== 'se stesso' && relazione !== (accessi[id]?.relazione || '');
     if (isLiveMode) {
       const { data, error: dbError } = await supabase.from('care_recipients').update(dati).eq('id', id).select(COLONNE_ASSISTITO).single();
       if (dbError) throw erroreDb(dbError);
+      if (cambiaRelazione) {
+        const { error: e } = await supabase.rpc('set_my_relationship', { target_recipient: id, relazione });
+        if (e) throw erroreDb(e);
+      }
       setRecipients((items) => items.map((item) => item.id === id ? data : item));
+      if (cambiaRelazione) setAccessi((m) => ({ ...m, [id]: { ...m[id], relazione } }));
       return data;
     }
     setRecipients((items) => items.map((item) => item.id === id ? { ...item, ...dati } : item));
+    if (cambiaRelazione) setAccessi((m) => ({ ...m, [id]: { ...m[id], relazione } }));
     return dati;
   }
 
@@ -195,8 +205,10 @@ export function CareDataProvider({ children }) {
       setTasks((items) => items.filter((item) => item.id !== id));
       return;
     }
-    const { error: dbError } = await supabase.from('care_tasks').delete().eq('id', id);
+    // Con la RLS un'eliminazione non permessa non dà errore: tocca 0 righe.
+    const { data, error: dbError } = await supabase.from('care_tasks').delete().eq('id', id).select('id');
     if (dbError) throw erroreDb(dbError);
+    if (!data?.length) throw erroreDb({ code: '42501' });
     setTasks((items) => items.filter((item) => item.id !== id));
   }
 
@@ -430,8 +442,10 @@ export function CareDataProvider({ children }) {
       setCalendarEvents((items) => items.filter((item) => item.id !== id));
       return;
     }
-    const { error: dbError } = await supabase.from('care_calendar_events').delete().eq('id', id);
+    // Con la RLS un'eliminazione non permessa non dà errore: tocca 0 righe.
+    const { data, error: dbError } = await supabase.from('care_calendar_events').delete().eq('id', id).select('id');
     if (dbError) throw erroreDb(dbError);
+    if (!data?.length) throw erroreDb({ code: '42501' });
     setCalendarEvents((items) => items.filter((item) => item.id !== id));
   }
 
@@ -457,17 +471,27 @@ export function CareDataProvider({ children }) {
   const accessoDi = useCallback((recipientId) => accessi[recipientId]?.access || null, [accessi]);
   /** true se sull'assistito si può fare un'azione che richiede quel livello. */
   const puoSu = useCallback((recipientId, livello) => puo(accessi[recipientId]?.access, livello), [accessi]);
+  /** Relazione di chi guarda con l'assistito: 'se stesso' se è il profilo del paziente collegato. */
+  const relazioneDi = useCallback((recipientId) => accessi[recipientId]?.relazione ?? '', [accessi]);
   /** Nome del caregiver principale, per gli assistiti condivisi. */
   const proprietarioDi = useCallback((recipientId) => accessi[recipientId]?.owner_name || '', [accessi]);
 
   const pronto = Boolean(user) && caricatoPer === user.id;
+  // Gli assistiti come li vede chi è collegato: relationship è la sua relazione
+  // (dal cerchio o dal profilo), "Il mio profilo" per il paziente proprietario.
+  const recipientsVisti = useMemo(() => recipients.map((r) => {
+    const relazione = accessi[r.id]?.relazione;
+    if (relazione === undefined) return r;
+    return { ...r, relationship: relazione === 'se stesso' ? 'Il mio profilo' : relazione };
+  }), [recipients, accessi]);
 
   const value = useMemo(() => ({
     pronto,
-    recipients,
+    recipients: recipientsVisti,
     accessoDi,
     puoSu,
     proprietarioDi,
+    relazioneDi,
     tasks,
     routines,
     dailyLogs,
@@ -491,7 +515,7 @@ export function CareDataProvider({ children }) {
     toggleCalendarEventDone,
     updateCalendarEvent,
     deleteCalendarEvent,
-  }), [pronto, recipients, tasks, routines, dailyLogs, calendarEvents, circlePeople, loading, error, registerNotice, reload, accessoDi, puoSu, proprietarioDi]);
+  }), [pronto, recipientsVisti, tasks, routines, dailyLogs, calendarEvents, circlePeople, loading, error, registerNotice, reload, accessoDi, puoSu, proprietarioDi, relazioneDi]);
 
   return <CareContext.Provider value={value}>{children}</CareContext.Provider>;
 }

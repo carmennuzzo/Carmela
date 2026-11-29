@@ -12,7 +12,9 @@ const euro = (v) => v == null ? null : Number(v).toLocaleString('it-IT', { style
 // RF-03: anagrafica con codice fiscale, età, regione e città, rapporto, medico di base,
 // ISEE e riconoscimenti già ottenuti. RF-05/RF-38: capacità di dare il consenso.
 export default function AnagraficaTab({ recipient, navigate }) {
-  const { updateRecipient, puoSu } = useCareData();
+  const { updateRecipient, puoSu, relazioneDi } = useCareData();
+  // Per il paziente il profilo è il suo: niente "rapporto con te".
+  const perSe = relazioneDi(recipient.id) === 'se stesso';
   const { profiloDi, salvaProfilo } = useProfileData();
   const modificabile = puoSu(recipient.id, 'completo');
   const profilo = profiloDi(recipient.id);
@@ -26,7 +28,7 @@ export default function AnagraficaTab({ recipient, navigate }) {
 
   const fatti = [
     ['Nome o soprannome', recipient.nickname],
-    ['Rapporto con te', recipient.relationship],
+    !perSe && ['Rapporto con te', recipient.relationship],
     ['Età', recipient.anno_nascita ? `${new Date().getFullYear() - recipient.anno_nascita} anni circa (nato/a nel ${recipient.anno_nascita})` : null],
     ['Dove vive', [profilo.comune, recipient.regione].filter(Boolean).join(', ') || null],
     ['Con chi vive', profilo.convivenza ? label(CONVIVENZA, profilo.convivenza) : null],
@@ -43,18 +45,18 @@ export default function AnagraficaTab({ recipient, navigate }) {
       {modificabile && <button className="btn btn-outline btn-sm" type="button" onClick={() => setOpen(true)}><Pencil size={15}/> Modifica</button>}
     </div>
     <dl className="facts-grid">
-      {fatti.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v ? '' : 'is-empty'}>{v || 'Da compilare'}</dd></div>)}
+      {fatti.filter(Boolean).map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v ? '' : 'is-empty'}>{v || 'Da compilare'}</dd></div>)}
     </dl>
     {navigate && ['no', 'in_corso'].includes(profilo.legge104) && <div className="inline-banner guide-link-banner"><BookOpen size={18}/>
       <span>{profilo.legge104 === 'in_corso' ? 'Domanda della Legge 104 in corso: controlla i prossimi passi.' : 'La Legge 104 non è ancora riconosciuta: ecco come si chiede, passo per passo.'}</span>
       <button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('guide-104')}>Tutorial Legge 104 <ArrowRight size={15}/></button></div>}
     {profilo.capacita === 'non_autonomo' && <div className="inline-banner warn-banner"><ShieldAlert size={18}/><span>Rappresenti {recipient.nickname}: carica la nomina o la delega nella scheda <strong>Documenti</strong>.</span></div>}
-    {open && <AnagraficaModal recipient={recipient} profilo={profilo} onClose={() => setOpen(false)}
+    {open && <AnagraficaModal recipient={recipient} profilo={profilo} perSe={perSe} onClose={() => setOpen(false)}
       onSave={async (base, extra) => { normalizzaProfilo(extra); await updateRecipient(recipient.id, base); await salvaProfilo(recipient.id, extra); setOpen(false); }} />}
   </div>;
 }
 
-function AnagraficaModal({ recipient, profilo, onClose, onSave }) {
+function AnagraficaModal({ recipient, profilo, perSe, onClose, onSave }) {
   const [base, setBase] = useState({
     nickname: recipient.nickname || '', relationship: recipient.relationship || '',
     regione: recipient.regione || '', anno_nascita: recipient.anno_nascita ?? '',
@@ -77,7 +79,7 @@ function AnagraficaModal({ recipient, profilo, onClose, onSave }) {
     <form className="simple-form" onSubmit={submit}>
       <fieldset className="form-group"><legend>Chi è</legend>
         <label>Nome o soprannome<input autoFocus required maxLength={70} value={base.nickname} onChange={b('nickname')} /></label>
-        <label>Rapporto con te<input maxLength={70} value={base.relationship} onChange={b('relationship')} placeholder="Per esempio: Padre" /></label>
+        {!perSe && <label>Rapporto con te<input maxLength={70} value={base.relationship} onChange={b('relationship')} placeholder="Per esempio: Padre" /></label>}
         <label>Anno di nascita<input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={base.anno_nascita} onChange={b('anno_nascita')} /></label>
         <label>Codice fiscale <small>(serve per le pratiche; resta nel profilo)</small><input maxLength={16} value={extra.codice_fiscale} onChange={(e) => setExtra({ ...extra, codice_fiscale: e.target.value.toUpperCase() })} autoComplete="off" spellCheck={false} /></label>
       </fieldset>

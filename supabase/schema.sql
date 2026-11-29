@@ -16,14 +16,21 @@
 --
 -- I dati demo degli account di prova sono in supabase/demo.sql.
 --
+-- Di chi è un profilo (care_recipients.caregiver_id = proprietario):
+--   - del paziente, se ha un account: lo riceve alla registrazione e lo compila
+--     da solo; se un caregiver gli aveva già creato il profilo, approvando il
+--     collegamento il profilo passa a lui (update_care_connection);
+--   - del caregiver che l'ha creato, per chi non ha un account (per esempio un
+--     genitore non autonomo).
 -- Chi vede cosa (sezione 3):
---   - il caregiver proprietario dell'assistito: tutto;
---   - un familiare del cerchio che ha accettato l'invito: secondo il permesso
---     ('lettura' vede tutto, 'terapie' in più aggiorna terapie, registro e
---     attività, 'completo' legge e scrive tutto); eliminare l'assistito, gestire
---     il cerchio e i collegamenti resta solo al proprietario;
---   - il paziente che ha approvato il collegamento: legge i dati del suo
---     assistito, non modifica nulla.
+--   - il proprietario: tutto, ed è il solo che gestisce cerchio e collegamenti
+--     ed elimina il profilo;
+--   - un membro del cerchio che ha accettato: secondo il permesso ('lettura' vede
+--     tutto, 'terapie' in più aggiorna terapie, registro e attività, 'completo'
+--     legge e scrive tutto). Il caregiver collegato a un paziente è nel cerchio
+--     del suo profilo con 'completo';
+--   - collegamenti del modello precedente (paziente collegato a un profilo che
+--     resta del caregiver): il paziente ha gli stessi diritti di 'completo'.
 --
 -- ATTENZIONE: patologie, terapie e profilo esteso sono dati sanitari (art. 9
 -- GDPR). Nella demo SOLO dati inventati: prima di dati reali servono cifratura
@@ -52,8 +59,10 @@ create table if not exists public.profiles (
 
 -- Persona assistita dal caregiver. regione e anno_nascita sono facoltativi e non
 -- clinici: servono a Carmelina (all'LLM arrivano solo regione ed età approssimativa).
--- caregiver_id è il proprietario: lo stesso valore si ripete su tutte le tabelle
--- figlie, dove lo imposta il trigger imposta_proprietario (sezione 4).
+-- caregiver_id è il proprietario (un caregiver, o il paziente stesso): lo stesso
+-- valore si ripete su tutte le tabelle figlie, dove lo imposta il trigger
+-- imposta_proprietario (sezione 4). Le FK composte hanno "on update cascade":
+-- quando il profilo passa al paziente, i dati lo seguono.
 create table if not exists public.care_recipients (
   id uuid primary key default gen_random_uuid(),
   caregiver_id uuid not null references auth.users(id) on delete cascade,
@@ -79,7 +88,7 @@ create table if not exists public.care_tasks (
   done boolean not null default false,
   created_at timestamptz not null default now(),
   constraint fk_task_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+    references public.care_recipients(id, caregiver_id) on delete cascade on update cascade
 );
 create index if not exists idx_care_tasks_owner_due on public.care_tasks(caregiver_id, due_at);
 
@@ -94,10 +103,11 @@ create table if not exists public.professionals (
   created_at timestamptz not null default now()
 );
 
--- Collegamento tra un assistito e l'account paziente della stessa persona.
--- Il caregiver scrive l'email del paziente; la richiesta compare nell'area del
--- paziente, che la approva o la rifiuta. Approvata, il paziente legge i dati
--- del suo assistito. Stati e vincoli: sezione 2.
+-- Collegamento caregiver ↔ paziente. Il caregiver scrive l'email del paziente e,
+-- se gli aveva già creato un profilo, lo indica (recipient_id); la richiesta
+-- compare nell'area del paziente, che la approva o la rifiuta. Approvata, il
+-- caregiver entra con 'completo' nel cerchio del profilo del paziente, e
+-- recipient_id indica quel profilo. Stati, vincoli e regole: sezioni 2 e 4.
 create table if not exists public.care_connections (
   id uuid primary key default gen_random_uuid(),
   caregiver_id uuid not null references public.profiles(id) on delete cascade,
@@ -108,8 +118,8 @@ create table if not exists public.care_connections (
   decided_at timestamptz,
   closed_at timestamptz,
   check (caregiver_id <> patient_id),
-  constraint fk_connection_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+  constraint fk_connection_recipient foreign key (recipient_id)
+    references public.care_recipients(id) on delete cascade
 );
 create index if not exists care_connections_caregiver_idx on public.care_connections(caregiver_id);
 create index if not exists care_connections_patient_idx on public.care_connections(patient_id);
@@ -138,7 +148,7 @@ create table if not exists public.recipient_profiles (
   accompagnamento boolean not null default false,
   updated_at timestamptz not null default now(),
   constraint fk_profile_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+    references public.care_recipients(id, caregiver_id) on delete cascade on update cascade
 );
 
 -- Contatti del medico di base: aggiunti dopo, per i database già configurati.
@@ -157,7 +167,7 @@ create table if not exists public.recipient_conditions (
   note text not null default '' check (char_length(note) <= 300),
   created_at timestamptz not null default now(),
   constraint fk_condition_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+    references public.care_recipients(id, caregiver_id) on delete cascade on update cascade
 );
 create index if not exists idx_conditions_owner on public.recipient_conditions(caregiver_id, recipient_id);
 
@@ -174,7 +184,7 @@ create table if not exists public.recipient_therapies (
   note text not null default '' check (char_length(note) <= 300),
   created_at timestamptz not null default now(),
   constraint fk_therapy_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+    references public.care_recipients(id, caregiver_id) on delete cascade on update cascade
 );
 create index if not exists idx_therapies_owner on public.recipient_therapies(caregiver_id, recipient_id);
 
@@ -195,7 +205,7 @@ create table if not exists public.care_circle_invites (
   created_at timestamptz not null default now(),
   decided_at timestamptz,
   constraint fk_circle_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+    references public.care_recipients(id, caregiver_id) on delete cascade on update cascade
 );
 create index if not exists idx_circle_owner on public.care_circle_invites(caregiver_id, recipient_id);
 
@@ -216,7 +226,7 @@ create table if not exists public.daily_routines (
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   constraint fk_routine_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+    references public.care_recipients(id, caregiver_id) on delete cascade on update cascade
 );
 create index if not exists daily_routines_recipient_idx
   on public.daily_routines(caregiver_id, recipient_id, scheduled_time);
@@ -250,7 +260,7 @@ create table if not exists public.daily_activity_logs (
   notes text not null default '' check (char_length(notes) <= 500),
   created_at timestamptz not null default now(),
   constraint fk_log_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+    references public.care_recipients(id, caregiver_id) on delete cascade on update cascade
 );
 create index if not exists daily_activity_logs_recipient_date_idx
   on public.daily_activity_logs(caregiver_id, recipient_id, log_date desc);
@@ -274,7 +284,7 @@ create table if not exists public.care_calendar_events (
   done boolean not null default false,
   created_at timestamptz not null default now(),
   constraint fk_event_recipient_owner foreign key (recipient_id, caregiver_id)
-    references public.care_recipients(id, caregiver_id) on delete cascade
+    references public.care_recipients(id, caregiver_id) on delete cascade on update cascade
 );
 create index if not exists care_calendar_events_recipient_date_idx
   on public.care_calendar_events(caregiver_id, recipient_id, event_date);
@@ -316,14 +326,37 @@ begin
   end loop;
 end $$;
 
+-- FK composte verso care_recipients: servono "on update cascade" perché i dati
+-- seguano il profilo quando passa al paziente. Nei database creati prima si
+-- ricreano; dove sono già così non cambia nulla.
+do $$
+declare
+  fk record;
+begin
+  for fk in
+    select c.conrelid::regclass as tabella, c.conname as nome
+      from pg_constraint c
+     where c.contype = 'f' and c.confrelid = 'public.care_recipients'::regclass
+       and array_length(c.conkey, 1) = 2 and c.confupdtype <> 'c'
+       and c.conrelid <> 'public.care_connections'::regclass
+  loop
+    execute format('alter table %s drop constraint %I', fk.tabella, fk.nome);
+    execute format('alter table %s add constraint %I foreign key (recipient_id, caregiver_id)
+      references public.care_recipients(id, caregiver_id) on delete cascade on update cascade', fk.tabella, fk.nome);
+  end loop;
+end $$;
+
 -- care_connections: prima il collegamento univa due account con un codice da
 -- incollare e non indicava l'assistito. Ora parte dall'email e lega un assistito.
 alter table public.care_connections add column if not exists recipient_id uuid;
+-- La FK è semplice (non composta): dopo l'approvazione il profilo è del paziente,
+-- non del caregiver che ha fatto la richiesta.
+alter table public.care_connections drop constraint if exists fk_connection_recipient_owner;
 do $$
 begin
-  if not exists (select 1 from pg_constraint where conname = 'fk_connection_recipient_owner') then
-    alter table public.care_connections add constraint fk_connection_recipient_owner
-      foreign key (recipient_id, caregiver_id) references public.care_recipients(id, caregiver_id) on delete cascade;
+  if not exists (select 1 from pg_constraint where conname = 'fk_connection_recipient') then
+    alter table public.care_connections add constraint fk_connection_recipient
+      foreign key (recipient_id) references public.care_recipients(id) on delete cascade;
   end if;
 end $$;
 -- Le vecchie richieste senza assistito non darebbero accesso a nulla: si chiudono.
@@ -341,17 +374,21 @@ alter table public.care_connections
     check (status in ('pending', 'approved', 'declined', 'revoked', 'cancelled')),
   drop constraint if exists care_connections_open_complete,
   add constraint care_connections_open_complete
-    check (status not in ('pending', 'approved') or (patient_id is not null and recipient_id is not null));
--- Un assistito ha al massimo un account paziente collegato o in attesa.
-create unique index if not exists care_connections_open_recipient_idx
-  on public.care_connections(recipient_id)
-  where status in ('pending', 'approved');
+    check ((status not in ('pending', 'approved') or patient_id is not null)
+      and (status <> 'approved' or recipient_id is not null));
+-- Più caregiver possono seguire lo stesso paziente: niente più un solo
+-- collegamento per profilo (resta uno per coppia caregiver–paziente).
+drop index if exists public.care_connections_open_recipient_idx;
 
 -- care_circle_invites: prima era solo un elenco di nomi, senza accesso reale.
 -- I vecchi inviti non hanno un account destinatario: si chiudono.
 alter table public.care_circle_invites
   add column if not exists member_id uuid references public.profiles(id) on delete cascade,
-  add column if not exists decided_at timestamptz;
+  add column if not exists decided_at timestamptz,
+  -- Come il membro chiama l'assistito ("Papà"): la relazione dal suo punto di
+  -- vista, che arriva a Carmelina. La scrive il membro (set_my_relationship).
+  add column if not exists relazione text not null default ''
+    check (char_length(relazione) <= 70);
 update public.care_circle_invites set stato = 'revocato'
  where member_id is null and stato <> 'revocato';
 alter table public.care_circle_invites
@@ -385,31 +422,38 @@ update public.daily_activity_logs
 
 -- Unica fonte di verità su chi accede a quale assistito, e con quale livello:
 -- 'proprietario', il permesso del cerchio ('completo', 'terapie', 'lettura')
--- oppure 'paziente'. La usano le policy (tramite my_recipient_ids) e la UI.
-create or replace function public.my_recipient_access()
-returns table (recipient_id uuid, access text, owner_name text)
+-- oppure 'paziente' (collegamento del modello precedente a un profilo rimasto
+-- del caregiver). La usano le policy (tramite my_recipient_ids), la UI e Carmelina.
+-- relazione è l'assistito visto da chi chiama: 'se stesso' per il paziente (il
+-- profilo è il suo), altrimenti come lo chiama lui ("Papà"), anche vuota.
+drop function if exists public.my_recipient_access();
+create function public.my_recipient_access()
+returns table (recipient_id uuid, access text, owner_name text, relazione text)
 language sql stable security definer set search_path = ''
 as $$
-  select r.id, 'proprietario', p.full_name
+  select r.id, 'proprietario', p.full_name,
+         case when p.role = 'patient' then 'se stesso' else r.relationship end
     from public.care_recipients r
     join public.profiles p on p.id = r.caregiver_id
-   where r.caregiver_id = auth.uid() and p.role <> 'patient'
+   where r.caregiver_id = auth.uid()
   union all
-  select m.recipient_id, m.permesso, p.full_name
+  select m.recipient_id, m.permesso, p.full_name, m.relazione
     from public.care_circle_invites m
     join public.profiles p on p.id = m.caregiver_id
    where m.member_id = auth.uid() and m.stato = 'attivo'
   union all
-  select c.recipient_id, 'paziente', p.full_name
+  select c.recipient_id, 'paziente', p.full_name, 'se stesso'
     from public.care_connections c
-    join public.profiles p on p.id = c.caregiver_id
-   where c.patient_id = auth.uid() and c.status = 'approved';
+    join public.care_recipients r on r.id = c.recipient_id
+    join public.profiles p on p.id = r.caregiver_id
+   where c.patient_id = auth.uid() and c.status = 'approved'
+     and r.caregiver_id <> auth.uid();
 $$;
 
 -- Assistiti su cui chi chiama ha almeno il livello richiesto:
---   'lettura'  → tutti quelli che vede (anche come paziente);
---   'terapie'  → proprietario, 'completo' e 'terapie';
---   'completo' → proprietario e 'completo'.
+--   'lettura'  → tutti quelli che vede;
+--   'terapie'  → proprietario, 'completo', 'paziente' e 'terapie';
+--   'completo' → proprietario, 'completo' e 'paziente'.
 -- Nelle policy si scrive "= any ((select public.my_recipient_ids(...))::uuid[])":
 -- il select fa calcolare la lista una volta per query, non una volta per riga;
 -- il cast serve perché senza "any ((select …))" sarebbe letto come subquery.
@@ -420,8 +464,8 @@ as $$
   select coalesce(array_agg(distinct a.recipient_id), '{}'::uuid[])
     from public.my_recipient_access() a
    where livello = 'lettura'
-      or (livello = 'terapie' and a.access in ('proprietario', 'completo', 'terapie'))
-      or (livello = 'completo' and a.access in ('proprietario', 'completo'));
+      or (livello = 'terapie' and a.access in ('proprietario', 'completo', 'paziente', 'terapie'))
+      or (livello = 'completo' and a.access in ('proprietario', 'completo', 'paziente'));
 $$;
 
 alter table public.profiles enable row level security;
@@ -475,8 +519,9 @@ drop policy if exists professionals_select_published on public.professionals;
 create policy professionals_select_published on public.professionals for select to anon, authenticated
   using (is_published = true);
 
--- Assistiti: li crea un account non paziente, per sé; li vede chi ha accesso;
--- li modifica chi ha 'completo'; li elimina solo il proprietario.
+-- Assistiti: li crea un account non paziente, per sé (il paziente riceve il suo
+-- alla registrazione); li vede chi ha accesso; li modifica chi ha 'completo';
+-- li elimina solo il proprietario.
 -- Nella select il controllo diretto sul proprietario serve a insert … returning:
 -- l'assistito appena creato non è ancora nell'elenco di my_recipient_ids.
 drop policy if exists care_recipients_select on public.care_recipients;
@@ -564,18 +609,59 @@ drop policy if exists care_calendar_events_owner_all on public.care_calendar_eve
 -- Tutte "security definer" con search_path vuoto (protezione standard), e tutte
 -- verificano chi le chiama con auth.uid().
 
--- Alla registrazione: profilo con ruolo patient o caregiver, mai altro.
+-- Interna: crea il profilo di cura di un paziente (di cui è proprietario) e ne
+-- restituisce l'id. Il soprannome è il nome del paziente, se c'è.
+create or replace function public.crea_profilo_paziente(paziente uuid)
+returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  profilo uuid;
+begin
+  insert into public.care_recipients (caregiver_id, nickname, relationship)
+  values (paziente,
+    coalesce(nullif(left(trim((select full_name from public.profiles where id = paziente)), 70), ''), 'Il mio profilo'),
+    'Il mio profilo')
+  returning id into profilo;
+  return profilo;
+end;
+$$;
+
+-- Interna: true se il profilo contiene già qualcosa oltre al nome (dati, attività,
+-- registro, calendario, cerchio o altri collegamenti).
+create or replace function public.profilo_ha_dati(profilo uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.recipient_profiles where recipient_id = profilo)
+      or exists (select 1 from public.recipient_conditions where recipient_id = profilo)
+      or exists (select 1 from public.recipient_therapies where recipient_id = profilo)
+      or exists (select 1 from public.care_tasks where recipient_id = profilo)
+      or exists (select 1 from public.daily_routines where recipient_id = profilo)
+      or exists (select 1 from public.daily_activity_logs where recipient_id = profilo)
+      or exists (select 1 from public.care_calendar_events where recipient_id = profilo)
+      or exists (select 1 from public.care_circle_invites where recipient_id = profilo and stato in ('invitato', 'attivo'))
+      or exists (select 1 from public.care_connections where recipient_id = profilo and status in ('pending', 'approved'));
+$$;
+
+-- Alla registrazione: profilo con ruolo patient o caregiver, mai altro. Il
+-- paziente riceve anche il suo profilo di cura, di cui è proprietario.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql security definer set search_path = ''
 as $$
+declare
+  nome text := left(trim(coalesce(new.raw_user_meta_data ->> 'full_name', '')), 100);
 begin
   insert into public.profiles (id, full_name, role)
   values (
     new.id,
-    left(coalesce(new.raw_user_meta_data ->> 'full_name', ''), 100),
+    nome,
     case when new.raw_user_meta_data ->> 'account_type' = 'patient' then 'patient' else 'caregiver' end
   );
+  if new.raw_user_meta_data ->> 'account_type' = 'patient' then
+    perform public.crea_profilo_paziente(new.id);
+  end if;
   return new;
 end;
 $$;
@@ -686,7 +772,8 @@ begin
 end;
 $$;
 
--- Interna: l'assistito è di chi chiama, e chi chiama è un caregiver con email confermata.
+-- Interna: l'assistito è di chi chiama (caregiver o paziente proprietario), con
+-- email confermata. Serve per gestire cerchio e collegamenti.
 create or replace function public.e_mio_assistito(assistito uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -696,17 +783,20 @@ as $$
       join public.profiles p on p.id = r.caregiver_id
       join auth.users u on u.id = r.caregiver_id
      where r.id = assistito and r.caregiver_id = auth.uid()
-       and p.role = 'caregiver' and u.email_confirmed_at is not null);
+       and p.role in ('caregiver', 'patient') and u.email_confirmed_at is not null);
 $$;
 
--- Funzioni del flusso a codice, sostituite dalla richiesta per email.
+-- Funzioni del flusso a codice, sostituite dalla richiesta per email, e firma
+-- precedente di request_patient_link.
 drop function if exists public.create_care_invite();
 drop function if exists public.claim_care_invite(uuid);
+drop function if exists public.request_patient_link(uuid, text);
 
--- Il caregiver chiede di collegare un suo assistito all'account paziente con
--- quell'email. Restituisce l'id della richiesta, oppure null se non esiste un
+-- Il caregiver chiede di collegarsi al paziente con quell'email. Se gli aveva già
+-- creato un profilo lo indica in target_recipient: approvando, quel profilo passa
+-- al paziente. Restituisce l'id della richiesta, oppure null se non esiste un
 -- account paziente con email confermata a quell'indirizzo.
-create or replace function public.request_patient_link(target_recipient uuid, patient_email text)
+create or replace function public.request_patient_link(patient_email text, target_recipient uuid default null)
 returns uuid
 language plpgsql security definer set search_path = ''
 as $$
@@ -715,8 +805,12 @@ declare
   paziente uuid;
   connection_id uuid;
 begin
-  if not public.e_mio_assistito(target_recipient) then
-    raise exception 'Puoi collegare solo i tuoi assistiti, con un account caregiver ed email confermata.';
+  if not exists (select 1 from public.profiles p join auth.users u on u.id = p.id
+                  where p.id = actor and p.role = 'caregiver' and u.email_confirmed_at is not null) then
+    raise exception 'Serve un account caregiver con email confermata.';
+  end if;
+  if target_recipient is not null and not public.e_mio_assistito(target_recipient) then
+    raise exception 'Puoi affidare al paziente solo un profilo creato da te.';
   end if;
 
   perform public.registra_ricerca_email();
@@ -730,46 +824,120 @@ begin
   returning id into connection_id;
   return connection_id;
 exception when unique_violation then
-  raise exception 'C''è già una richiesta aperta o un collegamento attivo per questo assistito o con questa persona.';
+  raise exception 'C''è già una richiesta aperta o un collegamento attivo con questa persona.';
 end;
 $$;
 
 -- Approva / rifiuta (paziente), revoca (entrambi), annulla (caregiver).
+-- Approvando:
+--   - se la richiesta porta un profilo del caregiver, il profilo passa al paziente
+--     con tutti i dati (on update cascade); il profilo che il paziente aveva già
+--     viene eliminato se è vuoto, altrimenti l'approvazione si blocca;
+--   - altrimenti si usa il profilo del paziente (creato ora, se manca);
+--   - il caregiver entra nel cerchio di quel profilo con 'completo'.
+-- Revocando, il caregiver esce dal cerchio (trigger chiudi_collegamento: vale
+-- anche quando esce lui o il paziente lo toglie dal cerchio).
 create or replace function public.update_care_connection(connection_id uuid, action text)
 returns void
 language plpgsql security definer set search_path = ''
 as $$
 declare
   actor uuid := auth.uid();
+  c public.care_connections;
+  profilo uuid;
+  vecchio record;
+  relazione_caregiver text := '';
 begin
-  update public.care_connections c
-  set status = case action
-      when 'approve' then 'approved'
-      when 'decline' then 'declined'
-      when 'revoke' then 'revoked'
-      when 'cancel' then 'cancelled'
-    end,
-    decided_at = case when action in ('approve', 'decline') then now() else c.decided_at end,
-    closed_at = case when action in ('revoke', 'cancel') then now() else c.closed_at end
-  where c.id = connection_id and (
+  select * into c from public.care_connections where id = connection_id for update;
+  if not found or not (
     (action in ('approve', 'decline') and c.status = 'pending' and c.patient_id = actor)
     or (action = 'revoke' and c.status = 'approved' and actor in (c.patient_id, c.caregiver_id))
     or (action = 'cancel' and c.status = 'pending' and c.caregiver_id = actor)
-  );
-
-  if not found then
+  ) then
     raise exception 'La richiesta non è più disponibile per questa operazione.';
+  end if;
+
+  if action = 'approve' then
+    if c.recipient_id is not null then
+      if not exists (select 1 from public.care_recipients
+                      where id = c.recipient_id and caregiver_id = c.caregiver_id) then
+        raise exception 'Il profilo indicato nella richiesta non è più disponibile.';
+      end if;
+      for vecchio in select id from public.care_recipients where caregiver_id = actor loop
+        if public.profilo_ha_dati(vecchio.id) then
+          raise exception 'Hai già compilato il tuo profilo: per unirlo a quello creato dal caregiver contatta il supporto.';
+        end if;
+      end loop;
+      delete from public.care_recipients where caregiver_id = actor;
+      -- Come il caregiver chiamava il profilo ("Papà") diventa la sua relazione nel cerchio.
+      select relationship into relazione_caregiver from public.care_recipients where id = c.recipient_id;
+      update public.care_recipients set caregiver_id = actor where id = c.recipient_id;
+      profilo := c.recipient_id;
+    else
+      select id into profilo from public.care_recipients
+       where caregiver_id = actor order by created_at limit 1;
+      if profilo is null then
+        profilo := public.crea_profilo_paziente(actor);
+      end if;
+    end if;
+
+    insert into public.care_circle_invites
+      (caregiver_id, recipient_id, member_id, nome, contatto, rapporto, permesso, stato, decided_at, relazione)
+    select actor, profilo, c.caregiver_id,
+      coalesce(nullif(left(trim(p.full_name), 70), ''), 'Caregiver'), coalesce(u.email, 'caregiver'),
+      'Caregiver', 'completo', 'attivo', now(), coalesce(relazione_caregiver, '')
+      from public.profiles p join auth.users u on u.id = p.id
+     where p.id = c.caregiver_id
+    on conflict (recipient_id, member_id) where stato in ('invitato', 'attivo')
+    do update set permesso = 'completo', stato = 'attivo', decided_at = now(),
+      relazione = case when excluded.relazione <> '' then excluded.relazione else public.care_circle_invites.relazione end;
+
+    update public.care_connections
+       set status = 'approved', recipient_id = profilo, decided_at = now()
+     where id = connection_id;
+  else
+    update public.care_connections
+       set status = case action when 'decline' then 'declined' when 'revoke' then 'revoked' else 'cancelled' end,
+           decided_at = case when action = 'decline' then now() else decided_at end,
+           closed_at = case when action in ('revoke', 'cancel') then now() else closed_at end
+     where id = connection_id;
+    if action = 'revoke' then
+      update public.care_circle_invites
+         set stato = 'revocato', decided_at = now()
+       where recipient_id = c.recipient_id and member_id = c.caregiver_id and stato in ('invitato', 'attivo');
+    end if;
   end if;
 end;
 $$;
 
+-- Quando il caregiver collegato esce dal cerchio (lascia, viene tolto o il
+-- profilo viene eliminato), il collegamento risulta revocato.
+create or replace function public.chiudi_collegamento()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if old.stato = 'attivo' and (tg_op = 'DELETE' or new.stato <> 'attivo') then
+    update public.care_connections
+       set status = 'revoked', closed_at = now()
+     where caregiver_id = old.member_id and recipient_id = old.recipient_id and status = 'approved';
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists chiudi_collegamento on public.care_circle_invites;
+create trigger chiudi_collegamento after update of stato or delete on public.care_circle_invites
+  for each row execute function public.chiudi_collegamento();
+
 -- Elenco dei propri collegamenti. Il paziente vede sempre il nome del caregiver
 -- che gli ha scritto (anche dopo revoca o rifiuto, per sapere di chi si tratta);
 -- il caregiver vede il nome del paziente solo mentre il collegamento è attivo.
--- recipient_name è il soprannome dato dal caregiver.
+-- recipient_name è il soprannome del profilo; porta_profilo dice se la richiesta
+-- in attesa affida al paziente un profilo creato dal caregiver.
 drop function if exists public.list_care_connections();
 create function public.list_care_connections()
-returns table (id uuid, status text, other_name text, recipient_id uuid, recipient_name text, created_at timestamptz)
+returns table (id uuid, status text, other_name text, recipient_id uuid, recipient_name text,
+  porta_profilo boolean, created_at timestamptz)
 language sql stable security definer set search_path = ''
 as $$
   select c.id,
@@ -778,6 +946,7 @@ as $$
       then p.full_name end,
     c.recipient_id,
     r.nickname,
+    c.status = 'pending' and r.caregiver_id is not distinct from c.caregiver_id and r.id is not null,
     c.created_at
   from public.care_connections c
   left join public.care_recipients r on r.id = c.recipient_id
@@ -787,7 +956,8 @@ as $$
   order by c.created_at desc;
 $$;
 
--- Il proprietario invita nel cerchio l'account caregiver con quell'email.
+-- Il proprietario (caregiver o paziente) invita nel cerchio l'account caregiver
+-- con quell'email.
 -- Restituisce l'id dell'invito, oppure null se non esiste un account caregiver
 -- con email confermata a quell'indirizzo.
 create or replace function public.invite_circle_member(
@@ -801,7 +971,7 @@ declare
   invite_id uuid;
 begin
   if not public.e_mio_assistito(target_recipient) then
-    raise exception 'Puoi invitare persone solo per i tuoi assistiti, con un account caregiver ed email confermata.';
+    raise exception 'Puoi invitare persone solo nel cerchio dei profili di cui sei proprietario, con email confermata.';
   end if;
   if access_level is null or access_level not in ('completo', 'terapie', 'lettura') then
     raise exception 'Permesso non valido.';
@@ -866,6 +1036,47 @@ as $$
    order by m.created_at desc;
 $$;
 
+-- Chi chiama dice come chiama l'assistito ("Papà"): per il caregiver proprietario
+-- è la relationship del profilo, per un membro del cerchio la sua riga. Il
+-- paziente proprietario non ne ha bisogno (è 'se stesso').
+create or replace function public.set_my_relationship(target_recipient uuid, relazione text)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  actor uuid := auth.uid();
+  testo text := left(trim(coalesce(relazione, '')), 70);
+begin
+  -- 'se stesso' è riservato al paziente proprietario (vedi my_recipient_access).
+  if lower(testo) = 'se stesso' then
+    raise exception 'Relazione non valida.';
+  end if;
+  update public.care_recipients r set relationship = testo
+   where r.id = target_recipient and r.caregiver_id = actor
+     and (select role from public.profiles where id = actor) <> 'patient';
+  if found then return; end if;
+  update public.care_circle_invites m set relazione = testo
+   where m.recipient_id = target_recipient and m.member_id = actor and m.stato = 'attivo';
+  if not found then
+    raise exception 'Non puoi indicare la relazione per questo profilo.';
+  end if;
+end;
+$$;
+
+-- Per Carmelina (api/_lib/recipient.js): i soli dati dell'assistito che arrivano
+-- all'LLM, con la relazione vista da chi chiede. Nessuna riga se chi chiama non
+-- vede l'assistito: per l'API è un 404.
+create or replace function public.recipient_context(target_recipient uuid)
+returns table (relationship text, regione text, anno_nascita smallint)
+language sql stable security definer set search_path = ''
+as $$
+  select a.relazione, r.regione, r.anno_nascita
+    from public.my_recipient_access() a
+    join public.care_recipients r on r.id = a.recipient_id
+   where a.recipient_id = target_recipient
+   limit 1;
+$$;
+
 -- RF-06: l'utente cancella il proprio account e tutti i dati collegati.
 -- Le voci del registro firmate su assistiti di altri restano, con il nome della
 -- firma ma senza il collegamento all'account (on delete set null).
@@ -897,19 +1108,39 @@ begin
 end;
 $$;
 
+-- Profili di cura per i pazienti registrati prima di questa versione che non
+-- vedono ancora nessun profilo (né proprio, né tramite collegamento o cerchio).
+do $$
+declare
+  paziente uuid;
+begin
+  for paziente in
+    select p.id from public.profiles p
+     where p.role = 'patient'
+       and not exists (select 1 from public.care_recipients r where r.caregiver_id = p.id)
+       and not exists (select 1 from public.care_connections c where c.patient_id = p.id and c.status = 'approved')
+       and not exists (select 1 from public.care_circle_invites m where m.member_id = p.id and m.stato = 'attivo')
+  loop
+    perform public.crea_profilo_paziente(paziente);
+  end loop;
+end $$;
+
 -- Le funzioni interne non si chiamano dal browser; le altre solo da utenti autenticati.
 revoke execute on function public.trova_account(text, text), public.registra_ricerca_email(),
-  public.e_mio_assistito(uuid), public.imposta_proprietario(), public.firma_registro()
+  public.e_mio_assistito(uuid), public.imposta_proprietario(), public.firma_registro(),
+  public.crea_profilo_paziente(uuid), public.profilo_ha_dati(uuid), public.chiudi_collegamento()
   from public, anon, authenticated;
 revoke execute on function public.my_recipient_access(), public.my_recipient_ids(text),
-  public.request_patient_link(uuid, text), public.update_care_connection(uuid, text),
+  public.request_patient_link(text, uuid), public.update_care_connection(uuid, text),
   public.list_care_connections(), public.invite_circle_member(uuid, text, text, text, text),
   public.update_circle_invite(uuid, text), public.list_circle_invites_for_me(),
+  public.set_my_relationship(uuid, text), public.recipient_context(uuid),
   public.delete_my_account() from public, anon, authenticated;
 grant execute on function public.my_recipient_access(), public.my_recipient_ids(text),
-  public.request_patient_link(uuid, text), public.update_care_connection(uuid, text),
+  public.request_patient_link(text, uuid), public.update_care_connection(uuid, text),
   public.list_care_connections(), public.invite_circle_member(uuid, text, text, text, text),
   public.update_circle_invite(uuid, text), public.list_circle_invites_for_me(),
+  public.set_my_relationship(uuid, text), public.recipient_context(uuid),
   public.delete_my_account() to authenticated;
 
 commit;

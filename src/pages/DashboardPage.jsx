@@ -6,6 +6,7 @@ import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import ProssimoPasso from '../components/ProssimoPasso.jsx';
 import InvitiCerchio from '../components/InvitiCerchio.jsx';
+import { RichiesteInAttesa } from './ConnectionsPage.jsx';
 import RecipientsPage from './RecipientsPage.jsx';
 import { buildDayEntries, todayIsoDate } from '../lib/dailyRegister.js';
 
@@ -20,6 +21,8 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Buong
 export default function DashboardPage({ navigate }) {
   const { user } = useAuth();
   const { recipients, tasks, routines, dailyLogs, toggleTask, loading, error } = useCareData();
+  // Il paziente vede qui il suo profilo (e quelli che segue), non crea assistiti.
+  const patient = user.role === 'patient';
   const [toggleError, setToggleError] = useState('');
   const [activeRecipientId, setActiveRecipientId] = useState(null);
   const [showProfileDetails, setShowProfileDetails] = useState(false);
@@ -44,7 +47,7 @@ export default function DashboardPage({ navigate }) {
     <PageHeader eyebrow={dayLabel(today).toUpperCase()} title={<>{greeting()}, {firstName}<span className="hello-dot">.</span></>} description="Le cose importanti di oggi, tutte in un posto." />
     {user.isDemo && <div className="demo-banner"><span><Sparkles size={16}/></span><p><strong>Stai esplorando una demo.</strong> Le informazioni sono inventate e non vengono salvate online.</p></div>}
     <ProssimoPasso navigate={navigate} />
-    {!user.isDemo && <InvitiCerchio />}
+    {!user.isDemo && (patient ? <RichiesteInAttesa /> : <InvitiCerchio />)}
     {(error || toggleError) && <div className="form-error" role="alert">{error || toggleError}</div>}
     <section className="today-grid" aria-label="La tua giornata">
       <div className="today-main panel">
@@ -56,11 +59,11 @@ export default function DashboardPage({ navigate }) {
         </div>
         <div className="panel-footer"><button className="text-link" type="button" onClick={() => navigate('tasks')}>Tutte le attività <ArrowRight size={17}/></button><button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('tasks')}><Plus size={16}/> Aggiungi attività</button></div>
       </div>
-      <div className="person-main panel" aria-label="I tuoi assistiti">
+      <div className="person-main panel" aria-label={patient ? 'Il tuo profilo' : 'I tuoi assistiti'}>
         <div className="section-title-row">
           <div>
-            <span className="eyebrow">LE PERSONE CHE ACCOMPAGNI</span>
-            <h2>I tuoi assistiti</h2>
+            <span className="eyebrow">{patient ? 'LA TUA CURA' : 'LE PERSONE CHE ACCOMPAGNI'}</span>
+            <h2>{patient ? 'Il tuo profilo' : 'I tuoi assistiti'}</h2>
           </div>
           {recipients.length > 0 && <span className="count-pill">{recipients.length}</span>}
         </div>
@@ -114,13 +117,13 @@ export default function DashboardPage({ navigate }) {
               })}
             </div>
             <div className="home-recipients-actions">
-              <button
+              {!patient && <button
                 type="button"
                 className="btn btn-outline btn-sm"
                 onClick={() => setAddModalOpen(true)}
               >
                 <Plus size={15} /> Aggiungi assistito
-              </button>
+              </button>}
               <button
                 type="button"
                 className="btn btn-subtle btn-sm"
@@ -137,13 +140,13 @@ export default function DashboardPage({ navigate }) {
         ) : (
           <EmptyState
             icon={Heart}
-            title="Da chi iniziamo?"
-            description="Aggiungi il tuo primo assistito per organizzare le attività."
-            action={
+            title={patient ? 'Il tuo profilo non è ancora pronto' : 'Da chi iniziamo?'}
+            description={patient ? 'Ricarica la pagina tra poco; se resta vuoto, scrivici.' : 'Aggiungi il tuo primo assistito per organizzare le attività.'}
+            action={patient ? null : (
               <button className="btn btn-outline" type="button" onClick={() => setAddModalOpen(true)}>
                 Aggiungi assistito <Plus size={16}/>
               </button>
-            }
+            )}
           />
         )}
       </div>

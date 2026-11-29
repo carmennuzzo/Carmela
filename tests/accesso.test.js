@@ -16,11 +16,14 @@ describe('livelli di accesso agli assistiti', () => {
     }
   });
 
-  it('il paziente e il familiare in lettura non scrivono nulla', () => {
-    for (const accesso of ['paziente', 'lettura']) {
-      assert.ok(puo(accesso, 'lettura'));
-      assert.ok(!puo(accesso, 'terapie') && !puo(accesso, 'completo') && !puo(accesso, 'proprietario'));
-    }
+  it('il familiare in lettura non scrive nulla', () => {
+    assert.ok(puo('lettura', 'lettura'));
+    assert.ok(!puo('lettura', 'terapie') && !puo('lettura', 'completo') && !puo('lettura', 'proprietario'));
+  });
+
+  it('il paziente collegato scrive come un membro completo, ma non gestisce cerchio e collegamenti', () => {
+    for (const livello of ['lettura', 'terapie', 'completo']) assert.equal(puo('paziente', livello), puo('completo', livello));
+    assert.equal(puo('paziente', 'proprietario'), false);
   });
 
   it('solo il proprietario gestisce cerchio e collegamenti', () => {
@@ -51,6 +54,7 @@ describe('errori del database', () => {
     for (const e of [
       { code: '42501', message: 'permission denied for table care_recipients' },
       { message: 'new row violates row-level security policy for table "recipient_therapies"' },
+      { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' },
     ]) {
       assert.match(erroreDb(e).message, /Non hai il permesso/);
     }

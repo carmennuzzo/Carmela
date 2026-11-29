@@ -13,9 +13,11 @@
 -- Facoltativo: familiare@carmela.test (Luca), per mostrare il cerchio familiare.
 --
 -- Storia della demo: Maria assiste il papà Antonio (Campania, 1948, ipertensione
--- e diabete) e la zia Lucia (Lazio). Antonio ha il suo account paziente, collegato
--- a Maria. Luca, il fratello, è nel cerchio di Antonio con il permesso "terapie".
--- Il Dott. Marco D. usa l'area dottore.
+-- e diabete) e la zia Lucia (Lazio). Maria aveva creato il profilo di Antonio;
+-- Antonio si è registrato come paziente e ha approvato il collegamento, quindi il
+-- profilo ora è suo e Maria lo segue con permesso completo. Luca, il fratello, è
+-- nel cerchio di Antonio con il permesso "terapie". Lucia non ha un account: il
+-- suo profilo resta di Maria. Il Dott. Marco D. usa l'area dottore.
 -- =============================================================================
 
 begin;
@@ -47,8 +49,10 @@ begin
 
   -- Si riparte da zero: la cancellazione degli assistiti porta via a cascata
   -- attività, profilo esteso, patologie, terapie, cerchio, registro e calendario.
-  delete from public.care_connections where caregiver_id = maria;
-  delete from public.care_recipients where caregiver_id = maria;
+  -- Si tolgono anche i profili del paziente (compreso quello di Antonio, che dopo
+  -- il passaggio è suo).
+  delete from public.care_connections where caregiver_id = maria or patient_id = paziente;
+  delete from public.care_recipients where caregiver_id = maria or caregiver_id = paziente;
 
   insert into public.care_recipients (caregiver_id, nickname, relationship, regione, anno_nascita)
     values (maria, 'Antonio', 'Papà', 'Campania', 1948) returning id into antonio;
@@ -71,8 +75,8 @@ begin
 
   -- Il cerchio richiede un account vero: senza familiare@carmela.test resta vuoto.
   if luca is not null then
-    insert into public.care_circle_invites (caregiver_id, recipient_id, member_id, nome, contatto, rapporto, permesso, stato, decided_at)
-      values (maria, antonio, luca, 'Luca', 'familiare@carmela.test', 'Fratello/Sorella', 'terapie', 'attivo', now() - interval '2 days');
+    insert into public.care_circle_invites (caregiver_id, recipient_id, member_id, nome, contatto, rapporto, permesso, stato, decided_at, relazione)
+      values (maria, antonio, luca, 'Luca', 'familiare@carmela.test', 'Figlio/a', 'terapie', 'attivo', now() - interval '2 days', 'Papà');
   end if;
 
   -- Registro quotidiano: routine fisse e cosa è successo ieri e oggi.
@@ -134,9 +138,14 @@ begin
     (maria, antonio, 'Telefonare allo sportello informazioni', (oggi + 1 + time '10:30') at time zone 'Europe/Rome', false),
     (maria, lucia, 'Organizzare il trasporto', (oggi - 1 + time '09:00') at time zone 'Europe/Rome', true);
 
-  -- Collegamento già approvato tra l'assistito Antonio e il suo account paziente.
+  -- Antonio ha approvato il collegamento con Maria: lo stesso esito di
+  -- update_care_connection('approve'), fatto qui a mano perché dal SQL Editor non
+  -- c'è un utente collegato. Il profilo passa ad Antonio con tutti i dati (on update
+  -- cascade, anche l'invito di Luca) e Maria entra nel cerchio con 'completo'.
   if paziente is not null then
-    delete from public.care_connections where patient_id = paziente;
+    update public.care_recipients set caregiver_id = paziente where id = antonio;
+    insert into public.care_circle_invites (caregiver_id, recipient_id, member_id, nome, contatto, rapporto, permesso, stato, decided_at, relazione)
+      values (paziente, antonio, maria, 'Maria', 'caregiver@carmela.test', 'Figlia', 'completo', 'attivo', now() - interval '1 day', 'Papà');
     insert into public.care_connections (caregiver_id, patient_id, recipient_id, status, created_at, decided_at)
       values (maria, paziente, antonio, 'approved', now() - interval '1 day', now() - interval '1 day');
   end if;

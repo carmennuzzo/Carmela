@@ -53,6 +53,7 @@ export default function RecipientsPage({
   onAddModalOpenChange,
 }) {
   const { user } = useAuth();
+  const paziente = user.role === 'patient';
   const { recipients, tasks, addRecipient, accessoDi, proprietarioDi } = useCareData();
   const profileData = useProfileData();
   const [selectedId, setSelectedId] = useState(() => {
@@ -125,8 +126,8 @@ export default function RecipientsPage({
       <aside className="panel recipient-selector">
         <div className="panel-heading"><h2>Le tue persone</h2><span className="count-pill">{recipients.length}</span></div>
         <div className="recipient-selector-list">{recipients.map((p, i) => <button type="button" key={p.id} onClick={() => selectPerson(p.id)} className={`recipient-choice ${selected?.id === p.id ? 'chosen' : ''}`} aria-current={selected?.id === p.id ? 'true' : undefined}><span className={`letter-avatar avatar-shade-${i % 4}`}>{p.nickname?.charAt(0).toUpperCase()}</span><span><strong>{p.nickname}</strong><small>{p.relationship || 'Assistito'}</small></span><ArrowRight size={16}/></button>)}</div>
-        <button className="text-link" onClick={() => setOpen(true)}><Plus size={15}/> Aggiungi persona</button>
-        {haPropri && <button className="text-link" onClick={() => document.getElementById('collegamenti-titolo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Link2 size={15}/> Collega il suo account</button>}
+        {!paziente && <button className="text-link" onClick={() => setOpen(true)}><Plus size={15}/> Aggiungi persona</button>}
+        <button className="text-link" onClick={() => document.getElementById('collegamenti-titolo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Link2 size={15}/> {paziente ? 'I tuoi caregiver' : 'Collegati a un paziente'}</button>
       </aside>
 
       <div className="recipient-content">
@@ -155,16 +156,21 @@ export default function RecipientsPage({
         <div className="privacy-line"><LockKeyhole size={17}/><span>Prototipo: inserisci solo dati inventati. Nessun dato viene condiviso con i professionisti.</span></div>
       </div>
     </div>)}
-    {showWorkspace && haPropri && (
+    {showWorkspace && (haPropri || paziente) && (
       <section className="recipient-connections" aria-labelledby="collegamenti-titolo">
         <div className="recipient-connections-intro">
           <span className="eyebrow">ACCOUNT COLLEGATI</span>
-          <h2 id="collegamenti-titolo"><Link2 size={19}/> Collega l’account di chi assisti</h2>
-          <p>Se la persona che assisti ha un suo account Carmela come paziente, mandale una richiesta con l’email del suo account: il collegamento si attiva quando la approva, e lo può revocare quando vuole. Approvato, vede i suoi dati in sola lettura.</p>
+          {paziente ? <>
+            <h2 id="collegamenti-titolo"><Link2 size={19}/> I caregiver che ti aiutano</h2>
+            <p>Il profilo è tuo. I caregiver che approvi lo vedono e lo aggiornano con te; puoi revocare il collegamento quando vuoi.</p>
+          </> : <>
+            <h2 id="collegamenti-titolo"><Link2 size={19}/> Collegati a un paziente</h2>
+            <p>Se la persona che assisti ha un suo account Carmela come paziente, mandale una richiesta con l’email del suo account. Il profilo è suo: approvando, lo segui con permesso completo. Se gliel’avevi già creato tu, puoi affidarglielo con tutti i dati.</p>
+          </>}
         </div>
         {user.isDemo
           ? <div className="inline-banner"><Link2 size={18}/><span>Nella demo i collegamenti non sono attivi: servono due account reali, uno da caregiver e uno da paziente.</span></div>
-          : <CollegamentiSezione recipientId={proprietario ? selected?.id : null} />}
+          : <CollegamentiSezione />}
       </section>
     )}
     {open && <Modal title="Aggiungi un assistito" subtitle="Bastano soprannome e relazione; il resto lo completi nel profilo." onClose={() => setOpen(false)}><form className="simple-form" onSubmit={submit}><label>Soprannome<input autoFocus required maxLength={70} value={form.nickname} onChange={(e) => setForm({ ...form, nickname: e.target.value })} placeholder="Per esempio: Papà" /></label><label>Relazione<input maxLength={70} value={form.relationship} onChange={(e) => setForm({ ...form, relationship: e.target.value })} placeholder="Per esempio: Padre" /></label><label>Regione di residenza <small>(facoltativa: Carmelina cerca anche le agevolazioni regionali)</small><select value={form.regione} onChange={(e) => setForm({ ...form, regione: e.target.value })}><option value="">Non indicata</option>{REGIONI.map((r) => <option key={r} value={r}>{r}</option>)}</select></label><label>Anno di nascita <small>(facoltativo)</small><input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={form.anno_nascita} onChange={(e) => setForm({ ...form, anno_nascita: e.target.value })} placeholder="Per esempio: 1948" /></label><div className="privacy-footnote"><ShieldAlert size={16}/> Non inserire dati sanitari reali in questo MVP.</div>{error && <div role="alert" className="form-error">{error}</div>}<div className="modal-actions"><button className="btn btn-outline" type="button" onClick={() => setOpen(false)}>Annulla</button><button className="btn btn-primary" disabled={busy} type="submit">{busy ? 'Salvataggio…' : 'Salva assistito'} <ArrowRight size={16}/></button></div></form></Modal>}

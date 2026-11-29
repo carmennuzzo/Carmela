@@ -47,6 +47,8 @@ export default function InvitiCerchio() {
   }
 
   if (!inviti.length && !error) return null;
+  // Quando il profilo è del paziente stesso, proprietario e profilo hanno lo stesso nome.
+  const suo = (i) => i.owner_name && i.owner_name === i.recipient_name;
   const aperti = inviti.filter((i) => i.stato === 'invitato');
   const attivi = inviti.filter((i) => i.stato === 'attivo');
 
@@ -56,7 +58,7 @@ export default function InvitiCerchio() {
     <div className="clean-list">
       {aperti.map((i) => <article className="connection-row" key={i.id}>
         <div>
-          <strong>{i.owner_name || 'Un caregiver'} ti invita a seguire {i.recipient_name}</strong>
+          <strong>{suo(i) ? `${i.owner_name} ti invita a seguire il suo profilo` : `${i.owner_name || 'Un caregiver'} ti invita a seguire ${i.recipient_name}`}</strong>
           <p>Permesso: {etichettaPermesso(i.permesso)}. Accettando vedrai i suoi dati di cura; potrai uscire quando vuoi.</p>
         </div>
         <div className="connection-actions">
@@ -66,7 +68,7 @@ export default function InvitiCerchio() {
       </article>)}
       {attivi.map((i) => <article className="connection-row" key={i.id}>
         <div>
-          <strong>{i.recipient_name} · con {i.owner_name || 'il caregiver principale'}</strong>
+          <strong>{suo(i) ? `${i.recipient_name} · il suo profilo` : `${i.recipient_name} · con ${i.owner_name || 'il caregiver principale'}`}</strong>
           <p>Permesso: {etichettaPermesso(i.permesso)}</p>
         </div>
         <div><button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => rispondi(i.id, 'leave')}>Lascia il cerchio</button></div>

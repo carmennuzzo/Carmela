@@ -73,7 +73,9 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
 
   const patient = user.role === 'patient';
   const professional = user.role === 'professional';
-  const availablePrimary = patient ? [connections, guida, carmelina] : professional ? proPrimary : primary;
+  // Il paziente gestisce il suo profilo come un caregiver: stesse voci, più i collegamenti.
+  const availablePrimary = patient ? [...primary.filter((v) => v !== carmelina), connections, carmelina]
+    : professional ? proPrimary : primary;
   const shownName = personalProfile.displayName || user.name || 'Caregiver';
   const initials = shownName.trim().slice(0, 1).toUpperCase();
   const currentLabel = all.find((item) => item.id === currentPage)?.title || 'Home';
@@ -127,7 +129,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
             </button>
           ))}
         </nav>
-        {!patient && !professional && (
+        {!professional && (
           <>
             <div className="sidebar-group-label sidebar-second-label">ESPLORA</div>
             <nav className="side-nav" aria-label="Altre risorse">

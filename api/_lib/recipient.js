@@ -1,15 +1,19 @@
 // TEAM 3 — Contesto dell'assistito per Carmelina.
 //
 // Il browser manda solo `recipient_id`, mai il profilo. Qui l'assistito si legge
-// da Supabase con il client dell'utente (il suo JWT): la RLS restituisce solo i
-// suoi assistiti, quindi nessuno può usare quello di un altro né inventarsi un
-// profilo. All'LLM arrivano solo i campi in CAMPI_PER_LLM.
+// da Supabase con il client dell'utente (il suo JWT) tramite recipient_context
+// (supabase/schema.sql): restituisce una riga solo se chi chiede vede l'assistito
+// (proprietario, cerchio o paziente collegato), quindi nessuno può usare quello di
+// un altro né inventarsi un profilo. All'LLM arrivano solo i campi in CAMPI_PER_LLM.
+// La relazione è quella di chi chiede ("Papà"), oppure 'se stesso' quando il
+// profilo è del paziente che scrive.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-// Campi letti dal database. Il nickname resta fuori di proposito: al modello non
-// serve sapere come si chiama la persona. L'anno di nascita si legge ma non esce:
-// all'LLM arriva solo l'età approssimativa.
+// Campi restituiti da recipient_context (le sue colonne, nello stesso ordine). Il
+// nickname resta fuori di proposito: al modello non serve sapere come si chiama la
+// persona. L'anno di nascita si legge ma non esce: all'LLM arriva solo l'età
+// approssimativa.
 export const CAMPI_PER_LLM = ['relationship', 'regione', 'anno_nascita'];
 
 import { REGIONI } from '../../shared/regioni.js';
@@ -30,13 +34,11 @@ export function parseRecipientId(value) {
 export async function loadRecipientContext(client, recipientId, { annoCorrente = new Date().getFullYear() } = {}) {
   if (!recipientId) return null;
   const { data, error } = await client
-    .from('care_recipients')
-    .select(CAMPI_PER_LLM.join(','))
-    .eq('id', recipientId)
+    .rpc('recipient_context', { target_recipient: recipientId })
     .maybeSingle();
   // Mai restituire l'errore grezzo del database al browser.
   if (error) throw errore(502, "Impossibile leggere i dati dell'assistito.");
-  // Inesistente o di un altro utente: con la RLS sono indistinguibili, e non
+  // Inesistente o non visibile a chi chiede: sono indistinguibili, e non
   // diciamo quale dei due.
   if (!data) throw errore(404, 'Assistito non trovato.');
   const contesto = {};

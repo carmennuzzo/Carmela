@@ -60,11 +60,11 @@ export default function App() {
       : <LoginPage initialAudience={loginAudience} onBack={() => setPublicPage('landing')} />;
   }
   const professional = user.role === 'professional';
-  // Gli assistiti vivono dentro la Home; i collegamenti restano dedicati per il paziente,
-  // che può aprire anche i tutorial.
-  const pagina = user.role === 'patient' ? (['guide', 'guide-104', 'account'].includes(page) ? page : 'connections')
-    : professional ? (['pro-area', 'billing', 'professionals', 'account'].includes(page) ? page : 'pro-area')
-    : ['connections', 'recipients'].includes(page) ? 'dashboard'
+  // Gli assistiti vivono dentro la Home. Il paziente usa le stesse pagine del
+  // caregiver sul suo profilo, più la pagina dei collegamenti con i caregiver.
+  const patient = user.role === 'patient';
+  const pagina = professional ? (['pro-area', 'billing', 'professionals', 'account'].includes(page) ? page : 'pro-area')
+    : page === 'recipients' || (page === 'connections' && !patient) ? 'dashboard'
     : ['benvenuto', 'percorso'].includes(page) && !percorsoAttivo ? 'dashboard' : page;
   // RF-08: al primo accesso il caregiver vede il benvenuto, finché non sceglie se iniziare.
   const currentPage = !professional && percorsoAttivo && !percorso.benvenutoVisto && pagina !== 'percorso' ? 'benvenuto' : pagina;

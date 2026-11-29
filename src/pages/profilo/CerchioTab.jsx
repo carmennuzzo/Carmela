@@ -27,7 +27,7 @@ export default function CerchioTab({ recipient }) {
     <ul className="item-list">
       <li className="item-row">
         <span className="letter-avatar avatar-shade-0">{(user.name || 'T').charAt(0).toUpperCase()}</span>
-        <span className="item-main"><strong>{user.name} (tu)</strong><small>Caregiver principale · permesso completo</small></span>
+        <span className="item-main"><strong>{user.name} (tu)</strong><small>{user.role === 'patient' ? 'Il profilo è tuo · gestisci tu chi ti aiuta' : 'Caregiver principale · permesso completo'}</small></span>
       </li>
       {membri.map((m, i) => <li key={m.id} className="item-row">
         <span className={`letter-avatar avatar-shade-${(i + 1) % 4}`}>{m.nome.charAt(0).toUpperCase()}</span>

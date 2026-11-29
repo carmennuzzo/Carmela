@@ -5,7 +5,7 @@
 ## Già presente nel codice
 
 - Supabase Auth per registrazione/login; sessione JWT gestita dalla libreria.
-- Autorizzazione record a livello di database: RLS basata su `my_recipient_ids(livello)` (proprietario, cerchio familiare con permesso `lettura`/`terapie`/`completo`, paziente collegato in sola lettura); FK composte `(recipient_id, caregiver_id)` e `caregiver_id` impostato dal database.
+- Autorizzazione record a livello di database: RLS basata su `my_recipient_ids(livello)` (proprietario del profilo — il paziente, o il caregiver per chi non ha un account —, cerchio con permesso `lettura`/`terapie`/`completo`; il caregiver collegato a un paziente è nel cerchio con `completo`); FK composte `(recipient_id, caregiver_id)` e `caregiver_id` impostato dal database.
 - Il trigger di registrazione assegna `patient` o `caregiver`. I ruoli privilegiati sono assegnati tramite operazioni amministrative.
 - Collegamento paziente e cerchio familiare per email: la richiesta va all’account con email confermata e ruolo giusto, e l’accesso parte solo quando il destinatario accetta; si revoca in ogni momento. Le ricerche per email sono limitate a 20 l’ora per account, contro la scoperta di chi è iscritto. Le funzioni del database controllano ruolo, identità e stato.
 - L’approvazione rende visibile il nome di profilo alle due parti fino alla revoca. Il database registra i tempi di creazione, decisione e chiusura.
