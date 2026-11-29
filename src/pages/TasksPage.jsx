@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BarChart3,
   CalendarDays,
+  CalendarRange,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -23,6 +24,7 @@ import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import IosEmoji from '../components/ui/IosEmoji.jsx';
 import HistoryPage from './HistoryPage.jsx';
+import RegistroSettimanale from '../components/RegistroSettimanale.jsx';
 import {
   LOG_STATUSES,
   PRIORITY_LEVELS,
@@ -194,6 +196,17 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
     setComposerOpen((open) => !open);
   }
 
+  // Dalla vista settimanale: "Nuova voce" apre il composer nel registro del giorno,
+  // un clic su una cella apre quel giorno.
+  function apriComposer() {
+    setActiveTab('today');
+    if (!composerOpen) toggleComposer();
+  }
+  function apriGiorno(data) {
+    setSelectedDate(data);
+    setActiveTab('today');
+  }
+
   function startInlineCheck(entry, initialStatus) {
     setError('');
     setFeedback('');
@@ -304,8 +317,8 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
         title="Registro e Storico"
         description="Le attività della giornata di un assistito, lo storico completo e il report esportabile per il medico."
         action={
-          activeTab === 'today' ? (
-            <button type="button" className="btn btn-primary" disabled={!puoRegistrare} onClick={toggleComposer}>
+          activeTab !== 'history' ? (
+            <button type="button" className="btn btn-primary" disabled={!puoRegistrare} onClick={activeTab === 'week' ? apriComposer : toggleComposer}>
               {composerOpen ? <X size={17} /> : <Plus size={17} />}{' '}
               {composerOpen ? 'Chiudi' : 'Aggiungi attività'}
             </button>
@@ -357,6 +370,18 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
               <button
                 type="button"
                 role="tab"
+                aria-selected={activeTab === 'week'}
+                className={activeTab === 'week' ? 'active' : ''}
+                onClick={() => {
+                  setComposerOpen(false);
+                  setActiveTab('week');
+                }}
+              >
+                <CalendarRange size={16} /> Settimana
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={activeTab === 'history'}
                 className={activeTab === 'history' ? 'active' : ''}
                 onClick={() => {
@@ -371,6 +396,16 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
 
           {activeTab === 'history' ? (
             <HistoryPage embedded selectedRecipientIdOverride={activeRecipient?.id} navigate={navigate} />
+          ) : activeTab === 'week' && activeRecipient ? (
+            <RegistroSettimanale
+              key={activeRecipient.id}
+              recipient={activeRecipient}
+              puoRegistrare={puoRegistrare}
+              onNuovaVoce={apriComposer}
+              onApriGiorno={apriGiorno}
+              onVediStorico={() => setActiveTab('history')}
+              navigate={navigate}
+            />
           ) : (
             <>
               {registerNotice && (

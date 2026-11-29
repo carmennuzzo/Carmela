@@ -123,6 +123,26 @@ begin
       '20:00', 'Maria (Caregiver)', 'Elena (Nipote)', 'missed', maria, maria, 'Maria', 'Elena (Nipote)',
       (oggi - 1 + time '20:30') at time zone 'Europe/Rome', 'Assistito già addormentato con lieve nausea, dose saltata da segnalare al medico.');
 
+  -- Una settimana di storia per la vista settimanale del registro: le routine
+  -- esistono da 8 giorni e, da 6 a 2 giorni fa, quelle di Antonio sono state
+  -- svolte a turno da Marco, Maria ed Elena (registrate dall'account di Maria),
+  -- con una dose serale saltata 4 giorni fa.
+  update public.daily_routines set created_at = now() - interval '8 days'
+   where recipient_id in (antonio, lucia);
+  insert into public.daily_activity_logs (caregiver_id, recipient_id, routine_id, log_date, category, title,
+      dosage_or_details, scheduled_time, responsible_name, assigned_to_name, status,
+      created_by, completed_by, completed_by_name, performed_by_name, completed_at, notes)
+  select maria, antonio, r.id, oggi - g, r.category, r.title, r.dosage_or_details, r.scheduled_time,
+      r.responsible_name, r.assigned_to_name,
+      case when g = 4 and r.scheduled_time = '20:00' then 'missed' else 'done' end,
+      maria, maria, 'Maria',
+      (array['Marco (Figlio)', '', 'Elena (Nipote)'])[1 + (g + r.n) % 3],
+      ((oggi - g) + r.scheduled_time::time + make_interval(mins => (3 + (g * 7 + r.n * 5) % 25)::int)) at time zone 'Europe/Rome',
+      case when g = 4 and r.scheduled_time = '20:00' then 'Dose saltata: si era addormentato presto, avvisato il medico.' else '' end
+    from generate_series(2, 6) as g,
+         (select d.*, row_number() over (order by d.scheduled_time) as n
+            from public.daily_routines d where d.recipient_id = antonio) as r;
+
   -- Calendario: visita tra 2 giorni, scadenza 104 tra 5, prelievo di Lucia oggi (fatto).
   insert into public.care_calendar_events (caregiver_id, recipient_id, event_type, title, event_date, event_time,
       location, responsible_name, priority, notes, done) values
