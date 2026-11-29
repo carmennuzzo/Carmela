@@ -8,6 +8,15 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  FileDown,
+  FileText,
+  Heart,
+  IdCard,
+  Mail,
+  Phone,
+  Pill,
+  Stethoscope,
+  UsersRound,
   Clock3,
   LockKeyhole,
   Plus,
@@ -25,7 +34,14 @@ import RecipientPicker from '../components/ui/RecipientPicker.jsx';
 import IosEmoji from '../components/ui/IosEmoji.jsx';
 import HistoryPage from './HistoryPage.jsx';
 import RegistroSettimanale from '../components/RegistroSettimanale.jsx';
-import { SCHEDE } from './RecipientsPage.jsx';
+import './profilo/profilo.css';
+import AnagraficaTab from './profilo/AnagraficaTab.jsx';
+import PatologieTab from './profilo/PatologieTab.jsx';
+import TerapieTab from './profilo/TerapieTab.jsx';
+import DocumentiTab from './profilo/DocumentiTab.jsx';
+import CerchioTab from './profilo/CerchioTab.jsx';
+import UserAvatar from '../components/ui/UserAvatar.jsx';
+import { avatarAssistito } from '../lib/avatar.js';
 import { useProfileData } from '../context/ProfileDataContext.jsx';
 import { esportaPerMedico } from '../lib/esporta.js';
 import {
@@ -80,6 +96,17 @@ function buildCalmSubtitle(entry) {
 /**
  * Registro attività semplificato e diretto con Storico e PDF integrato.
  */
+// Le sezioni del paziente, come nel mockup del profilo: la sua scheda e il suo registro
+// in una sola fila di schede, con le stesse funzioni che ha il caregiver.
+const SEZIONI_PAZIENTE = [
+  { id: 'panoramica', label: 'Panoramica', icon: IdCard, Component: AnagraficaTab },
+  { id: 'registro', label: 'Registro', icon: ClipboardCheck },
+  { id: 'terapie', label: 'Terapie', icon: Pill, Component: TerapieTab },
+  { id: 'patologie', label: 'Patologie', icon: Stethoscope, Component: PatologieTab },
+  { id: 'documenti', label: 'Documenti', icon: FileText, Component: DocumentiTab },
+  { id: 'cerchio', label: 'Cerchio', icon: UsersRound, Component: CerchioTab },
+];
+
 export default function TasksPage({ navigate, initialTab = 'today', recipientFocus = null }) {
   const { user, isLiveMode } = useAuth();
   const patient = user.role === 'patient';
@@ -101,7 +128,8 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
 
   const profileData = useProfileData();
   const today = todayIsoDate();
-  const [activeTab, setActiveTab] = useState(initialTab === 'history' ? 'history' : (patient && SCHEDE.some((scheda) => scheda.id === initialTab)) ? initialTab : 'today');
+  const [activeTab, setActiveTab] = useState(initialTab === 'history' ? 'history' : 'today');
+  const [sezione, setSezione] = useState(() => (SEZIONI_PAZIENTE.some((s) => s.id === initialTab) ? initialTab : 'registro'));
   // Aperto dalla scheda di un assistito, parte da quell'assistito.
   const [selectedRecipientId, setSelectedRecipientId] = useState(recipientFocus || '');
   const [selectedDate, setSelectedDate] = useState(today);
@@ -325,10 +353,9 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
     }
   }
 
-  // Le schede del profilo (dati, salute, farmaci, documenti, familiari): il paziente le
-  // ha qui, accanto alle sue attività, con le stesse funzioni che ha il caregiver.
-  const schedaProfilo = patient ? SCHEDE.find((scheda) => scheda.id === activeTab) : null;
-  const registroAttivo = ['today', 'week'].includes(activeTab);
+  const schedaProfilo = patient && sezione !== 'registro' ? SEZIONI_PAZIENTE.find((s) => s.id === sezione) : null;
+  const registroAttivo = !schedaProfilo && ['today', 'week'].includes(activeTab);
+  const profiloPaziente = patient && activeRecipient ? profileData.profiloDi(activeRecipient.id) : null;
   const esportaProfilo = () => {
     setError('');
     const di = (items) => items.filter((item) => item.recipient_id === activeRecipient.id);
@@ -413,7 +440,7 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
 
   return (
     <div className="screen-enter activities-screen">
-      <PageHeader
+      {!patient && <PageHeader
         title="Attività"
         action={
           puoRegistrare && registroAttivo && !composerOpen ? (
@@ -422,7 +449,30 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
             </button>
           ) : null
         }
-      />
+      />}
+
+      {patient && activeRecipient && <section className="panel recipient-profile patient-header" aria-label="Il mio profilo">
+        <div className="recipient-profile-top">
+          <UserAvatar className="profile-heart-avatar" src={avatarAssistito(activeRecipient)} nome={activeRecipient.nickname} fallback={<Heart size={32} strokeWidth={1.45}/>} />
+          <div className="profile-heading"><h1>{user.name || activeRecipient.nickname}</h1><p>{[
+            activeRecipient.anno_nascita && `${new Date().getFullYear() - activeRecipient.anno_nascita} anni`,
+            activeRecipient.regione || profiloPaziente.comune,
+            profiloPaziente.medico_base && `Medico di base: ${profiloPaziente.medico_base}`,
+          ].filter(Boolean).join(' · ') || 'Il mio profilo di cura'}</p></div>
+          <div className="profile-actions">
+            {profiloPaziente.medico_telefono && <a className="icon-btn profile-action" href={`tel:${profiloPaziente.medico_telefono.replace(/\s/g, '')}`} aria-label="Chiama il medico" title="Chiama il medico"><Phone size={17}/></a>}
+            {profiloPaziente.medico_email && <a className="icon-btn profile-action" href={`mailto:${profiloPaziente.medico_email}`} aria-label="Scrivi al medico" title="Scrivi al medico"><Mail size={17}/></a>}
+            <button className="btn btn-outline btn-sm" type="button" onClick={esportaProfilo}><FileDown size={15}/> Esporta per il medico</button>
+          </div>
+        </div>
+      </section>}
+
+      {patient && activeRecipient && <nav className="profile-tabs patient-tabs" aria-label="Sezioni del mio profilo">
+        {SEZIONI_PAZIENTE.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={sezione === id ? 'selected' : ''}
+          aria-current={sezione === id ? 'page' : undefined} onClick={() => { setComposerOpen(false); setSezione(id); }}>
+          <Icon size={16}/><span>{label}</span>
+        </button>)}
+      </nav>}
 
       {!recipients.length ? (
         <div className="panel">
@@ -439,12 +489,11 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
         </div>
       ) : (
         <>
-          <section className="register-toolbar" aria-label="Persona e periodo">
+          {!schedaProfilo && <section className="register-toolbar" aria-label="Persona e periodo">
             <RecipientPicker recipients={recipients} selectedId={activeRecipient.id}
               onSelect={(id) => { setSelectedRecipientId(id); setActiveCheckKey(''); setComposerOpen(false); }} />
             <div className="tab-group">
-            {patient && <span className="tab-group-label" id="gruppo-attivita">Le mie attività</span>}
-            <div className="register-view-tabs" role="group" aria-label="Periodo" aria-labelledby={patient ? 'gruppo-attivita' : undefined}>
+            <div className="register-view-tabs" role="group" aria-label="Periodo">
               <button
                 type="button"
                 aria-pressed={activeTab === 'today'}
@@ -484,23 +533,15 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
               ))}
             </div>
             </div>
-            {patient && <div className="tab-group">
-            <span className="tab-group-label" id="gruppo-scheda">La mia scheda</span>
-            <div className="register-view-tabs profile-section-tabs" role="group" aria-labelledby="gruppo-scheda">
-              {SCHEDE.map(({ id, label, icon: Icon }) => (
-                <button key={id} type="button" aria-pressed={activeTab === id} className={activeTab === id ? 'active' : ''}
-                  onClick={() => { setComposerOpen(false); setActiveTab(id); }}>
-                  <Icon size={16} /> {label}
-                </button>
-              ))}
-            </div>
-            </div>}
-          </section>
+            {patient && puoRegistrare && registroAttivo && !composerOpen && <button type="button" className="btn btn-primary register-add" onClick={activeTab === 'week' ? apriComposer : toggleComposer}>
+              <Plus size={20} aria-hidden="true" /> Aggiungi attività
+            </button>}
+          </section>}
 
           {schedaProfilo ? (
             <>
               {error && <div className="form-error" role="alert">{error}</div>}
-              <schedaProfilo.Component key={`${activeRecipient.id}-${activeTab}`} recipient={activeRecipient} navigate={navigate} onExport={esportaProfilo} />
+              <schedaProfilo.Component key={`${activeRecipient.id}-${sezione}`} recipient={activeRecipient} navigate={navigate} onExport={esportaProfilo} />
             </>
           ) : activeTab === 'routines' ? pannelloRipetute
             : activeTab === 'commissioni' ? pannelloCommissioni

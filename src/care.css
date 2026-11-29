@@ -372,3 +372,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .activities-screen .register-toolbar { flex-direction: column; align-items: stretch; }
 .tab-group { display: grid; gap: 6px; }
 .tab-group-label { font-size: .9375rem; font-weight: 700; color: var(--text); }
+
+/* Paziente: intestazione con i suoi dati e una fila di schede, come nel mockup del profilo */
+.patient-header { margin-bottom: 14px; }
+.patient-header h1 { font-size: clamp(26px, 3vw, 32px); letter-spacing: -.04em; margin: 0 0 4px; }
+.patient-tabs { margin-bottom: 18px; }
+.patient-tabs button { font-size: 1rem; }
+.register-add { align-self: flex-start; }
+@media (max-width: 700px) {
+  .patient-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .patient-tabs button { justify-content: flex-start; white-space: normal; }
+}

@@ -84,7 +84,7 @@ export default function App() {
   return <AppLayout key={user.id} currentPage={['history', 'daily'].includes(currentPage) ? 'tasks' : currentPage}
     navigate={navigate} chatOpen={chatOpen} onCloseChat={() => setChatOpen(false)}>
     <Screen key={currentPage} navigate={navigate}
-      initialTab={currentPage === 'history' ? 'history' : patient && page === 'recipients' ? 'anagrafica' : 'today'}
+      initialTab={currentPage === 'history' ? 'history' : patient && page === 'recipients' ? 'panoramica' : 'today'}
       recipientFocus={recipientFocus} onRecipientFocus={setRecipientFocus} />
   </AppLayout>;
 }
