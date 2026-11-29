@@ -1,250 +1,148 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpRight,
-  BookOpen,
-  CalendarDays,
-  ChevronRight,
-  ClipboardCheck,
-  House,
-  Link2,
-  Menu,
-  MessageCircle,
-  ShieldCheck,
-  Stethoscope,
-  UserRound,
-  UsersRound,
-  X,
+  BookOpen, CalendarDays, ClipboardCheck, Heart, House, Menu, MessageCircle,
+  Stethoscope, UserRound, UsersRound, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useCareData } from '../context/CareDataContext.jsx';
+import { usePercorso } from '../context/PercorsoContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
 import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
-import { EVENTO_PROFILO, loadPersonalProfile } from '../lib/profiloPersonale.js';
 
-// TEAM 1 owns only the shell and navigation. TEAM 2 owns AuthContext.
-// Purposefully few destinations: care first, discovery second.
-// Carmelina non è una pagina: la voce del menu apre lo stesso riquadro del pulsante in basso a destra.
-const carmelina = { id: 'ai', title: 'Carmelina', icon: MessageCircle };
-const primary = [
-  { id: 'dashboard', title: 'Home', icon: House },
-  { id: 'recipients', title: 'Assistiti', icon: UserRound },
-  { id: 'tasks', title: 'Registro e Storico', icon: ClipboardCheck },
+const dailyLinks = [
+  { id: 'dashboard', title: 'Oggi', icon: House },
+  { id: 'tasks', title: 'Attività', icon: ClipboardCheck },
   { id: 'calendar', title: 'Calendario', icon: CalendarDays },
-  carmelina,
 ];
-// RF-20: i tutorial (per ora la Legge 104) stanno in Esplora, fuori dal limite di 5 voci principali.
-const guida = { id: 'guide', title: 'Tutorial', icon: BookOpen };
-const secondary = [guida, { id: 'professionals', title: 'Professionisti', icon: UsersRound }];
-// Una voce resta evidenziata anche nelle sue sottopagine (es. 'guide-104' sotto 'guide').
-const attiva = (currentPage, id) => currentPage === id || currentPage.startsWith(`${id}-`);
-const proPrimary = [
+
+const proLinks = [
   { id: 'pro-area', title: 'Area professionista', icon: Stethoscope },
   { id: 'professionals', title: 'Elenco pubblico', icon: UsersRound },
 ];
-const connections = { id: 'connections', title: 'Collegamenti', icon: Link2 };
-const all = [
-  connections,
-  ...primary,
-  ...proPrimary,
-  ...secondary,
-  { id: 'billing', title: 'Carmela Pro' },
-  { id: 'benvenuto', title: 'Benvenuto' },
-  { id: 'percorso', title: 'Percorso guidato' },
-  { id: 'guide-104', title: 'Tutorial Legge 104' },
-  { id: 'account', title: 'Il tuo profilo' },
-];
 
-// Carmelina: la voce del menu la apre a tutto schermo, il pulsante in basso a destra nel riquadro piccolo.
-export default function AppLayout({ currentPage, navigate, children, chatMode = null, onChatModeChange, recipientFocus = null }) {
-  const { user, signOut } = useAuth();
-  const { recipients } = useCareData();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [personalProfile, setPersonalProfile] = useState(() => loadPersonalProfile(user));
+const compactLayout = '(max-width: 920px)';
 
-  // Il nome mostrato si aggiorna quando lo modifichi dalla pagina "Il tuo profilo".
-  useEffect(() => { setPersonalProfile(loadPersonalProfile(user)); }, [user]);
+function NavigationButtons({ items, isCurrent, onNavigate }) {
+  return items.map(({ id, title, icon: Icon }) => (
+    <button type="button" key={id} aria-current={isCurrent(id) ? 'page' : undefined} onClick={() => onNavigate(id)}>
+      <Icon size={22} aria-hidden="true" />
+      {title}
+    </button>
+  ));
+}
+
+export default function AppLayout({ currentPage, navigate, children, chatOpen, onCloseChat }) {
+  const { user } = useAuth();
+  const { attivo } = usePercorso();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  const mainRef = useRef(null);
+  const previousPage = useRef(currentPage);
+  const professional = user.role === 'professional';
+  const patient = user.role === 'patient';
+  const homePage = professional ? 'pro-area' : 'dashboard';
+  const primary = professional ? proLinks : dailyLinks;
+  const secondary = professional
+    ? [{ id: 'billing', title: 'Abbonamento Carmela Pro', icon: ClipboardCheck }, { id: 'ai', title: 'Chiedi a Carmelina', icon: MessageCircle }]
+    : [
+      { id: 'recipients', title: patient ? 'La mia salute' : 'Persone che seguo', icon: Heart },
+      ...(patient ? [{ id: 'connections', title: 'Chi mi aiuta', icon: UsersRound }] : []),
+      { id: 'ai', title: 'Chiedi a Carmelina', icon: MessageCircle },
+      { id: 'guide', title: 'Guide e video', icon: BookOpen },
+      { id: 'professionals', title: 'Trova un professionista', icon: Stethoscope },
+      ...(attivo ? [{ id: 'percorso', title: 'Configurazione guidata', icon: ClipboardCheck }] : []),
+    ];
+  const accountLink = { id: 'account', title: 'Il mio account', icon: UserRound };
+
   useEffect(() => {
-    const aggiorna = (e) => setPersonalProfile(e.detail);
-    window.addEventListener(EVENTO_PROFILO, aggiorna);
-    return () => window.removeEventListener(EVENTO_PROFILO, aggiorna);
+    if (previousPage.current === currentPage) return;
+    previousPage.current = currentPage;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    mainRef.current?.focus({ preventScroll: true });
+  }, [currentPage]);
+
+  useEffect(() => {
+    const compact = window.matchMedia(compactLayout);
+    const closeOnDesktop = (event) => {
+      if (!event.matches && menuRef.current?.open) menuRef.current.close();
+    };
+    compact.addEventListener('change', closeOnDesktop);
+    return () => compact.removeEventListener('change', closeOnDesktop);
   }, []);
 
-  const go = (page, recipientId) => {
-    navigate(page, recipientId);
-    setSidebarOpen(false);
-    if (page !== 'ai') window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  function isCurrent(id) {
+    return currentPage === id
+      || (id === 'dashboard' && currentPage === 'benvenuto')
+      || (id === 'guide' && currentPage === 'guide-104');
+  }
 
-  const patient = user.role === 'patient';
-  const professional = user.role === 'professional';
-  // Il paziente gestisce il suo profilo come un caregiver: stesse voci, più i collegamenti.
-  const availablePrimary = patient ? [...primary.filter((v) => v !== carmelina), connections, carmelina]
-    : professional ? proPrimary : primary;
-  const shownName = personalProfile.displayName || user.name || 'Caregiver';
-  const initials = shownName.trim().slice(0, 1).toUpperCase();
-  const currentLabel = all.find((item) => item.id === currentPage)?.title || 'Home';
-  const roleLabel = user.isDemo
-    ? 'Accesso dimostrativo'
-    : patient
-      ? 'Paziente'
-      : professional
-        ? 'Dottore · Professionista'
-        : 'Caregiver familiare';
-  // Con Carmelina a tutto schermo la pagina sotto non si vede: nel menu resta evidenziata solo lei.
-  const evidenziata = (id) => (chatMode === 'grande' ? id === 'ai' : attiva(currentPage, id) || (id === 'ai' && Boolean(chatMode)));
+  function go(id) {
+    if (menuRef.current?.open) menuRef.current.close();
+    navigate(id);
+  }
+
+  const brand = (
+    <div className="care-header-inner">
+      <button type="button" className="brand-button" aria-label={professional ? 'Vai all’area professionista' : 'Vai a Oggi'} onClick={() => go(homePage)}>
+        <Brand />
+      </button>
+      {user.isDemo && <span className="care-demo-label">Demo</span>}
+    </div>
+  );
+
+  const sidebarLinks = (
+    <nav className="care-nav" aria-label="Navigazione principale">
+      <div className="care-nav-group">
+        <NavigationButtons items={primary} isCurrent={isCurrent} onNavigate={go} />
+      </div>
+      <div className="care-nav-group">
+        <NavigationButtons items={secondary} isCurrent={isCurrent} onNavigate={go} />
+      </div>
+      <div className="care-nav-group">
+        <NavigationButtons items={[accountLink]} isCurrent={isCurrent} onNavigate={go} />
+      </div>
+    </nav>
+  );
 
   return (
-    <div className="app-shell">
-      {sidebarOpen && (
-        <button className="nav-overlay" onClick={() => setSidebarOpen(false)} aria-label="Chiudi il menu" />
-      )}
-      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`} aria-label="Navigazione">
-        <div className="sidebar-top">
-          <button
-            className="brand-button"
-            aria-label="Torna alla home"
-            onClick={() => go(professional ? 'pro-area' : 'dashboard')}
-          >
-            <Brand />
-          </button>
-          <button className="icon-btn sidebar-close" aria-label="Chiudi il menu" onClick={() => setSidebarOpen(false)}>
-            <X size={20} />
-          </button>
-        </div>
-        <div className="sidebar-group-label">IL TUO SPAZIO</div>
-        <nav className="side-nav" aria-label="Navigazione principale">
-          {availablePrimary.map(({ id, title: titolo, icon: Icon }) => { const title = patient && id === 'recipients' ? 'Profilo di cura' : titolo; return (
-            <button
-              key={id}
-              type="button"
-              className={`side-link ${evidenziata(id) ? 'active' : ''} ${id === 'ai' ? 'side-link-ai' : ''}`}
-              onClick={() =>
-                id === 'ai'
-                  ? (setSidebarOpen(false), onChatModeChange(chatMode === 'grande' ? null : 'grande'))
-                  : go(id, id === 'recipients' ? recipientFocus || recipients[0]?.id : undefined)
-              }
-              aria-current={currentPage === id ? 'page' : undefined}
-              aria-expanded={id === 'ai' ? Boolean(chatMode) : undefined}
-              aria-controls={id === 'ai' ? 'carmelina-panel' : undefined}
-            >
-              <Icon size={19} strokeWidth={1.85} />
-              <span>{title}</span>
-              {id === 'ai' && <span className="new-label">AI</span>}
-            </button>
-          ); })}
-        </nav>
-        {!professional && !patient && recipients.length > 0 && (
-          <>
-            {/* Gli assistiti a portata di clic: aprono la loro scheda nella pagina Assistiti.
-                Il paziente non ne ha bisogno: il suo profilo è la voce "Profilo di cura". */}
-            <div className="sidebar-group-label sidebar-second-label">LE PERSONE CHE SEGUI</div>
-            <nav className="side-nav side-people" aria-label="Le persone che segui">
-              {recipients.map((r, i) => {
-                const aperto = currentPage === 'recipients' && (recipientFocus ? recipientFocus === r.id : i === 0) && chatMode !== 'grande';
-                return (
-                  <button key={r.id} type="button" className={`side-person ${aperto ? 'active' : ''}`}
-                    onClick={() => go('recipients', r.id)} aria-current={aperto ? 'page' : undefined}>
-                    <span className={`side-person-avatar avatar-shade-${i % 4}`}>{r.nickname?.charAt(0).toUpperCase() || 'A'}</span>
-                    <span className="side-person-name">{r.nickname}</span>
-                    {r.relationship && <small>{r.relationship}</small>}
-                  </button>
-                );
-              })}
-            </nav>
-          </>
-        )}
-        {!professional && (
-          <>
-            <div className="sidebar-group-label sidebar-second-label">ESPLORA</div>
-            <nav className="side-nav" aria-label="Altre risorse">
-              {secondary.map(({ id, title, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`side-link ${evidenziata(id) ? 'active' : ''}`}
-                  onClick={() => go(id)}
-                  aria-current={currentPage === id ? 'page' : undefined}
-                >
-                  <Icon size={19} strokeWidth={1.85} />
-                  <span>{title}</span>
-                </button>
-              ))}
-            </nav>
-          </>
-        )}
-        {professional && (
-          <>
-            <div className="sidebar-group-label sidebar-second-label">PIANO</div>
-            <nav className="side-nav" aria-label="Abbonamento professionista">
-              <button
-                type="button"
-                className={`side-link ${currentPage === 'billing' ? 'active' : ''}`}
-                onClick={() => go('billing')}
-              >
-                <ArrowUpRight size={19} />
-                <span>Carmela Pro</span>
-              </button>
-            </nav>
-          </>
-        )}
-        <div className="sidebar-spacer" />
-        <div className="side-support-note">
-          <span className="support-note-icon">
-            <ShieldCheck size={18} />
-          </span>
-          <p>
-            <strong>La tua privacy conta.</strong>
-            <span>Usa dati fittizi in questa anteprima.</span>
-          </p>
-        </div>
-
-        <div className="sidebar-account-wrap">
-          <div className="sidebar-account">
-            <button
-              type="button"
-              className={`sidebar-account-trigger ${currentPage === 'account' ? 'is-current' : ''}`}
-              onClick={() => go('account')}
-              aria-current={currentPage === 'account' ? 'page' : undefined}
-              aria-label={`Apri il tuo profilo: ${shownName}`}
-            >
-              <span className="account-avatar">{initials}</span>
-              <div className="account-text">
-                <strong>{shownName}</strong>
-                <span>{roleLabel}</span>
-              </div>
-              <ChevronRight size={16} className="account-chevron" />
-            </button>
-          </div>
-        </div>
+    <div className="care-shell">
+      <a className="skip-link" href="#main-content">Vai al contenuto</a>
+      <aside className="care-sidebar">
+        {brand}
+        {sidebarLinks}
       </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <div className="topbar-leading">
-            <button className="icon-btn menu-toggle" aria-label="Apri menu" onClick={() => setSidebarOpen(true)}>
-              <Menu size={21} />
+
+      <header className="care-header">
+        {brand}
+      </header>
+
+      <main className="care-main" id="main-content" tabIndex={-1} ref={mainRef}>
+        {children}
+      </main>
+
+      <nav className="care-quick-nav" aria-label="Accessi rapidi">
+        <button type="button" aria-haspopup="dialog" aria-controls="care-menu" aria-expanded={menuOpen}
+          onClick={() => { menuRef.current.showModal(); setMenuOpen(true); }}>
+          <Menu size={22} aria-hidden="true" />
+          Menu
+        </button>
+        <NavigationButtons items={primary} isCurrent={isCurrent} onNavigate={go} />
+      </nav>
+
+      <dialog id="care-menu" ref={menuRef} className="care-drawer" aria-labelledby="care-menu-title"
+        onClose={() => setMenuOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) menuRef.current.close(); }}>
+        <div className="care-drawer-content">
+          <div className="care-drawer-heading">
+            <h2 id="care-menu-title">Menu</h2>
+            <button type="button" className="btn btn-outline" onClick={() => menuRef.current.close()}>
+              <X size={18} aria-hidden="true" /> Chiudi
             </button>
-            <span className="breadcrumbs">
-              Il tuo spazio <ChevronRight size={14} /> <strong>{currentLabel}</strong>
-            </span>
           </div>
-          <div className="topbar-trailing">
-            <span className="session-pill">
-              <span className="session-indicator" />
-              {user.isDemo ? 'Demo' : 'Account attivo'}
-            </span>
-            <button type="button" className="topbar-avatar" onClick={() => go('account')} aria-label={`Apri il tuo profilo: ${shownName}`} title="Il tuo profilo">
-              {initials}
-            </button>
-          </div>
-        </header>
-        <main className="workspace-main" id="main-content">
-          {children}
-        </main>
-        <footer className="workspace-footer">
-          Carmela · Prototipo Startup Weekend Caserta <span>Non è un servizio medico.</span>
-        </footer>
-      </div>
-      <CarmelinaWidget mode={chatMode} onModeChange={onChatModeChange} />
+          {sidebarLinks}
+        </div>
+      </dialog>
+
+      <CarmelinaWidget open={chatOpen} onClose={onCloseChat} />
     </div>
   );
 }

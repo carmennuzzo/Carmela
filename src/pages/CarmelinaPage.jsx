@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, BookOpen, Heart, LockKeyhole, MessageCircle, ShieldAlert, Sparkles, User, X } from 'lucide-react';
+import { BookOpen, Heart, ShieldAlert, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { demoAiResponse } from '../lib/demoData.js';
 import { supabase } from '../lib/supabase.js';
-import PageHeader from '../components/ui/PageHeader.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
 import './CarmelinaPage.css';
 import { blocchiRisposta } from '../lib/formattaRisposta.js';
@@ -43,7 +42,7 @@ const suggested = [
 ];
 
 // inPanel: Carmelina dentro il riquadro in basso a destra, disponibile da ogni pagina (RF-09).
-export default function CarmelinaPage({ inPanel = false, onClose, extraActions = null }) {
+export default function CarmelinaPage({ onClose }) {
   const { user, isLiveMode } = useAuth();
   const [messages,setMessages] = useState([]);
   const [draft,setDraft] = useState('');
@@ -54,7 +53,7 @@ export default function CarmelinaPage({ inPanel = false, onClose, extraActions =
   const [perChi,setPerChi] = useState(null);
   useEffect(() => { if(perChi && !recipients.some(r=>r.id===perChi)) setPerChi(null); },[recipients,perChi]);
   const endRef = useRef(null);
-  useEffect(() => { if(messages.length>1) endRef.current?.scrollIntoView({ behavior:'smooth', block:'end' }); },[messages,busy]);
+  useEffect(() => { if(messages.length>1) endRef.current?.scrollIntoView({ block:'end' }); },[messages,busy]);
   async function send(text=draft) {
     const question=text.trim();
     if(!question || busy)return;
@@ -79,22 +78,65 @@ export default function CarmelinaPage({ inPanel = false, onClose, extraActions =
       setMessages(prev=>[...prev,{id:crypto.randomUUID(),role:'assistant',text:`Non riesco a risponderti ora: ${e.message}`,sources:[]}]);
     } finally {setBusy(false);}
   }
-  return <div className={inPanel ? 'ai-panel-content' : 'screen-enter ai-screen'}>
-    {!inPanel && <PageHeader eyebrow="UN AIUTO A PORTATA DI DOMANDA" title="Parla con Carmelina" description="Informazioni e risorse, spiegate con parole semplici." aside={<span className="ai-mode"><span className="session-indicator"/>{user.isDemo?'Risposte demo':'RAG · beta'}</span>}/>}
+  return (
     <div className="assistant-shell">
-      <div className="assistant-topline"><div className="assistant-identity"><span className="assistant-icon"><Heart size={20} fill="currentColor"/></span><div><strong>Carmelina</strong><small>{inPanel ? `Assistente AI · ${user.isDemo ? 'risposte demo' : 'beta'}` : 'La tua guida informativa'}</small></div></div>{inPanel ? <span className="assistant-panel-actions">{extraActions}<button type="button" className="icon-btn" onClick={onClose} aria-label="Chiudi Carmelina"><X size={20}/></button></span> : <span className="assistant-hint"><LockKeyhole size={15}/> Non inserire dati personali</span>}</div>
-      <div className="assistant-history" role="log" aria-label="Conversazione con Carmelina" aria-live="polite">
-        {messages.length===0 && <div className="assistant-intro"><span className="assistant-large-icon"><Sparkles size={29}/></span><h2>Da dove cominciamo?</h2><p>Puoi chiedermi informazioni sui servizi, sulle agevolazioni e sull'organizzazione delle attività.</p></div>}
-        <div className="assistant-messages">{messages.map(m=><div key={m.id} className={`assistant-message ${m.role==='user'?'message-user':'message-ai'}`}>
-          {m.role==='assistant' && <span className="message-icon"><Heart size={15} fill="currentColor"/></span>}
-          <div className="message-stack">{m.role==='assistant' ? <TestoRisposta testo={m.text} fonti={m.sources}/> : <div className="message-text">{m.text}</div>}{m.perNome && <small className="message-for">Per {m.perNome}</small>}{m.sources?.length>0 && <ElencoFonti fonti={m.sources}/>}{m.demo && <span className="simulated-label">Risposta simulata · non è RAG</span>}</div>
-        </div>)}{busy && <div className="assistant-message message-ai"><span className="message-icon"><Sparkles size={16}/></span><div className="message-text thinking">Sto cercando le informazioni…</div></div>}<div ref={endRef}/></div>
+      <header className="assistant-topline">
+        <div><h2>Carmelina</h2><p>{user.isDemo ? 'Risposte di esempio' : 'Assistente virtuale'}</p></div>
+        <button type="button" className="btn btn-outline" onClick={onClose}><X size={18} aria-hidden="true" /> Chiudi</button>
+      </header>
+      <div className="assistant-history" role="log" aria-label="Conversazione con Carmelina">
+        {messages.length === 0 && (
+          <div className="assistant-intro">
+            <h3>Come posso aiutarti?</h3>
+            <p>Chiedimi informazioni su servizi e agevolazioni.</p>
+            <details className="care-disclosure">
+              <summary>Domande di esempio</summary>
+              <div className="suggestion-row care-disclosure-content">
+                {suggested.map((question) => (
+                  <button type="button" className="btn btn-outline" key={question}
+                    onClick={() => send(question)} disabled={busy}>{question}</button>
+                ))}
+              </div>
+            </details>
+          </div>
+        )}
+        <div className="assistant-messages">
+          {messages.map((message) => (
+            <div key={message.id} className={`assistant-message ${message.role === 'user' ? 'message-user' : 'message-ai'}`}>
+              {message.role === 'assistant' && <span className="message-icon"><Heart size={16} aria-hidden="true" /></span>}
+              <div className="message-stack">
+                {message.role === 'assistant'
+                  ? <TestoRisposta testo={message.text} fonti={message.sources} />
+                  : <div className="message-text">{message.text}</div>}
+                {message.perNome && <small className="message-for">Per {message.perNome}</small>}
+                {message.sources?.length > 0 && <ElencoFonti fonti={message.sources} />}
+                {message.demo && <span className="simulated-label">Risposta di esempio</span>}
+              </div>
+            </div>
+          ))}
+          {busy && <p className="message-text">Sto cercando le informazioni…</p>}
+          <div ref={endRef} />
+        </div>
       </div>
-      <div className="assistant-compose-area">{messages.length===0 && <div className="suggestion-row">{suggested.map(s=><button type="button" className="suggestion" key={s} onClick={()=>send(s)} disabled={busy}>{s}</button>)}</div>}
-        {recipients.length>0 && <div className="recipient-picker" role="radiogroup" aria-label="Per chi stai chiedendo?"><button type="button" role="radio" aria-checked={perChi===null} className={perChi===null?'active':''} onClick={()=>setPerChi(null)} disabled={busy}><User size={14}/> Per me</button>{recipients.map(r=><button key={r.id} type="button" role="radio" aria-checked={perChi===r.id} className={perChi===r.id?'active':''} onClick={()=>setPerChi(r.id)} disabled={busy}><Heart size={14}/> Per {r.nickname}{r.relationship?` (${r.relationship})`:''}</button>)}</div>}
-        <form className="assistant-compose" onSubmit={e=>{e.preventDefault();send();}}><input aria-label="Scrivi una domanda" placeholder="Scrivi una domanda…" maxLength={1200} value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit" disabled={busy||!draft.trim()} aria-label="Invia domanda"><ArrowUp size={19}/></button></form>
-        <p className="assistant-warning"><ShieldAlert size={14}/> Carmelina non fornisce diagnosi o indicazioni terapeutiche. Verifica le risposte sulle fonti ufficiali.</p>
+      <div className="assistant-compose-area">
+        {recipients.length > 0 && (
+          <label className="care-picker assistant-picker">
+            <span>Per chi è la domanda?</span>
+            <select value={perChi || ''} onChange={(event) => setPerChi(event.target.value || null)} disabled={busy}>
+              <option value="">Per me</option>
+              {recipients.map((person) => <option value={person.id} key={person.id}>Per {person.nickname}</option>)}
+            </select>
+          </label>
+        )}
+        <form className="assistant-compose" onSubmit={(event) => { event.preventDefault(); send(); }}>
+          <input aria-label="Scrivi una domanda" placeholder="Scrivi una domanda…" maxLength={1200}
+            value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <button type="submit" className="btn btn-primary" disabled={busy || !draft.trim()}>Invia</button>
+        </form>
+        <p className="assistant-warning">
+          <ShieldAlert size={17} aria-hidden="true" /> Non inserire dati personali. Per diagnosi e terapie rivolgiti al medico.
+        </p>
       </div>
     </div>
-  </div>;
+  );
 }

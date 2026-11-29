@@ -3,9 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
-  CheckCircle2,
   Copy,
-  Heart,
   HelpCircle,
   LockKeyhole,
   ShieldCheck,
@@ -13,7 +11,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
-import IosEmoji from '../components/ui/IosEmoji.jsx';
 import { REGIONI } from '../../shared/regioni.js';
 import {
   DEFAULT_PRO_PROFILE,
@@ -47,13 +44,14 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
     acceptedVerification: false,
   });
   const [showPasswordHelp, setShowPasswordHelp] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [proSubmitted, setProSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
   const isProView = audience === 'professional';
-  const isDedicatedProEntry = initialAudience === 'professional' && isProView;
+  const showForm = isLiveMode || (isProView && mode === 'register');
   // Account di prova pronti per la demo: compaiono solo se è impostata VITE_DEMO_PASSWORD.
   const accountPronti = isLiveMode && mode === 'login'
     ? accountDemo(import.meta.env.VITE_DEMO_PASSWORD, isProView ? 'professional' : 'family')
@@ -81,6 +79,7 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
     setMessage('');
     setProSubmitted(false);
     setShowPasswordHelp(false);
+    setPasswordVisible(false);
   }
 
   async function submit(e) {
@@ -168,69 +167,25 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
   }
 
   return (
-    <div className="auth-page">
-      <section className="auth-form-side">
-        <header className="auth-header">
-          <button className="brand-button" onClick={onBack} aria-label="Torna alla pagina iniziale">
-            <Brand />
-          </button>
-          <button className="auth-home-link" onClick={onBack}>
-            <ArrowLeft size={16} /> Torna al sito
-          </button>
-        </header>
+    <div className="auth-entry">
+      <header className="public-header">
+        <Brand />
+        <button type="button" className="btn btn-outline" onClick={onBack}>
+          <ArrowLeft size={18} aria-hidden="true" /> Indietro
+        </button>
+      </header>
 
-        <div className={`auth-form-container ${isProView && mode === 'register' ? 'is-pro-register' : ''}`}>
-          {!isDedicatedProEntry && (
-            <div className="auth-audience-switch" role="group" aria-label="Seleziona area di accesso">
-              <button
-                type="button"
-                className={!isProView ? 'active' : ''}
-                onClick={() => {
-                  setAudience('family');
-                  resetFeedback();
-                }}
-              >
-                <IosEmoji symbol="👨‍👩‍👧" /> Famiglia / Paziente
-              </button>
-              <button
-                type="button"
-                className={isProView ? 'active' : ''}
-                onClick={() => {
-                  setAudience('professional');
-                  resetFeedback();
-                }}
-              >
-                <IosEmoji symbol="🩺" /> Dottore / Dottoressa
-              </button>
-            </div>
-          )}
+      <main className={`panel auth-entry-card ${isProView && mode === 'register' ? 'auth-entry-wide' : ''}`}>
+          <h1>{isProView
+            ? (mode === 'login' ? 'Accedi come professionista' : 'Registrati come professionista')
+            : (mode === 'login' ? 'Accedi a Carmela' : 'Crea il tuo account')}</h1>
 
-          <span className="eyebrow">
-            {isProView ? 'PORTALE DOTTORI E PROFESSIONISTI · CARMELA PRO' : 'IL TUO SPAZIO PERSONALE'}
-          </span>
-          <h1>
-            {isProView
-              ? mode === 'login'
-                ? 'Accesso dottori e professionisti.'
-                : 'Iscriviti come dottore o dottoressa.'
-              : mode === 'login'
-                ? 'Bentornato.'
-                : 'Piacere di conoscerti.'}
-          </h1>
-          <p className="auth-lead">
-            {isProView
-              ? mode === 'login'
-                ? 'Accedi con le tue credenziali verificate per gestire foto, links, richieste e profilo pubblico.'
-                : 'Inserisci i dati dell’Ordine o Albo professionale per richiedere la verifica e pubblicare il tuo profilo.'
-              : mode === 'login'
-                ? 'Accedi a Carmela. Le cose importanti ti aspettano.'
-                : 'Crea il tuo spazio gratuito, un passo alla volta.'}
-          </p>
-
+          {(isLiveMode || isProView) && (
           <div className="auth-switch" role="group" aria-label="Tipo di accesso">
             <button
               type="button"
               className={mode === 'login' ? 'active' : ''}
+              aria-pressed={mode === 'login'}
               onClick={() => {
                 setMode('login');
                 resetFeedback();
@@ -241,6 +196,7 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
             <button
               type="button"
               className={mode === 'register' ? 'active' : ''}
+              aria-pressed={mode === 'register'}
               onClick={() => {
                 setMode('register');
                 resetFeedback();
@@ -249,42 +205,39 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
               Registrati
             </button>
           </div>
+          )}
 
-          {isProView && (
+          {isProView && mode === 'register' && (
             <div className="pro-login-callout">
               <strong>
                 <Award size={15} /> Verifica iscrizione all’Ordine professionale
               </strong>
-              <p>
-                {mode === 'login'
-                  ? 'Come sui portali medici certificati, ogni profilo sanitario è collegato al numero di iscrizione all’Ordine (FNOMCeO, OPI, CNOP, Albi territoriali).'
-                  : 'Dopo l’invio controlliamo il tuo numero di iscrizione sull’Albo ufficiale (entro 24 ore) prima di rendere visibile la scheda alle famiglie.'}
-              </p>
+              <p>Inserisci i dati di iscrizione per richiedere la verifica del tuo profilo.</p>
             </div>
           )}
 
-          <form className="simple-form auth-fields" onSubmit={submit}>
+          {showForm && <form className="simple-form auth-fields" onSubmit={submit}>
             {!isProView && mode === 'register' && (
               <>
                 <label>
-                  Tipo di account
+                  Come userai Carmela?
                   <select
                     required
                     value={values.accountType}
                     onChange={(e) => setValues({ ...values, accountType: e.target.value })}
                   >
                     <option value="" disabled>
-                      Seleziona il tuo ruolo
+                      Scegli un’opzione
                     </option>
-                    <option value="patient">Paziente</option>
-                    <option value="caregiver">Caregiver</option>
+                    <option value="patient">Per prendermi cura di me</option>
+                    <option value="caregiver">Per aiutare un’altra persona</option>
                   </select>
                 </label>
                 {values.accountType && (
                   <small>
                     {values.accountType === 'patient'
-                      ? 'Potrai scegliere quali richieste dei caregiver approvare.'
-                      : 'Potrai inviare richieste di collegamento alle persone che assisti.'}
+                      ? 'Scegli tu chi può aiutarti a gestire il tuo profilo.'
+                      : 'Puoi aggiungere le persone che aiuti.'}
                   </small>
                 )}
                 <label>
@@ -487,14 +440,16 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
                   Password
                   <input
                     required
-                    type="password"
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    minLength={!isProView && mode === 'register' ? 8 : undefined}
+                    type={passwordVisible ? 'text' : 'password'}
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                    minLength={mode === 'register' ? 8 : undefined}
                     value={values.password}
                     onChange={(e) => setValues({ ...values, password: e.target.value })}
-                    placeholder="Inserisci la password"
                   />
                 </label>
+                <button type="button" className="text-link auth-password-toggle" onClick={() => setPasswordVisible((visible) => !visible)}>
+                  {passwordVisible ? 'Nascondi password' : 'Mostra password'}
+                </button>
                 {isProView && mode === 'login' && (
                   <div className="pro-password-row">
                     <button
@@ -547,11 +502,11 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
                     : 'Crea account'}{' '}
               <ArrowRight size={17} />
             </button>
-          </form>
+          </form>}
 
           {accountPronti.length > 0 && (
-            <div className="demo-accounts" aria-label="Account demo">
-              <span className="demo-accounts-title">Account demo pronti all’uso</span>
+            <details className="demo-accounts care-disclosure">
+              <summary>Accedi con un account di prova</summary>
               {accountPronti.map((account) => (
                 <div className="demo-account" key={account.email}>
                   <div className="demo-account-info">
@@ -580,103 +535,25 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
                 </div>
               ))}
               <small>Solo dati inventati. Account condivisi: non inserire dati personali.</small>
-            </div>
+            </details>
           )}
 
           {!isLiveMode && (
-            <div className="demo-login">
-              <span>Vuoi esplorare senza registrarti?</span>
-              {isProView ? (
-                <button
-                  type="button"
-                  className="btn btn-outline btn-block"
-                  onClick={() => demoSignIn('professional')}
-                >
-                  <Stethoscope size={17} /> Entra nella demo Dottore / Dottoressa <ArrowRight size={17} />
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-block"
-                    onClick={() => demoSignIn('caregiver')}
-                  >
-                    Entra nella demo <ArrowRight size={17} />
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-subtle btn-block"
-                    onClick={() => setAudience('professional')}
-                  >
-                    <Stethoscope size={17} /> Vai alla sezione Dottore / Dottoressa <ArrowRight size={17} />
-                  </button>
-                </>
-              )}
-              <small>Solo dati inventati, nessuna registrazione necessaria.</small>
+            <div className="auth-demo-entry">
+              <p>Puoi provare Carmela con dati di esempio, senza registrarti.</p>
+              <button type="button" className={`btn ${showForm ? 'btn-outline' : 'btn-primary'} btn-block`}
+                onClick={() => demoSignIn(isProView ? 'professional' : 'caregiver')}>
+                {isProView ? 'Prova come professionista' : 'Prova Carmela'} <ArrowRight size={20} aria-hidden="true" />
+              </button>
             </div>
           )}
 
-          <div className="auth-safe-note">
-            <LockKeyhole size={16} /> Il prototipo non è destinato a dati sanitari reali.
-          </div>
-        </div>
-        <footer className="auth-form-footer">Carmela · Per chi si prende cura</footer>
-      </section>
-
-      <aside className="auth-visual-side">
-        <div className="auth-visual-content">
-          <span className="auth-visual-emblem">
-            {isProView ? <Stethoscope size={35} /> : <Heart size={35} fill="currentColor" />}
-          </span>
-          <h2>
-            {isProView ? (
-              <>
-                Vicini alle famiglie,
-                <br />
-                con <em>profilo verificato.</em>
-              </>
-            ) : (
-              <>
-                Le cose importanti
-                <br />
-                meritano <em>semplicità.</em>
-              </>
-            )}
-          </h2>
-          <p>
-            {isProView
-              ? 'Un portale dedicato a medici e specialisti con controllo dell’iscrizione all’Ordine, come sulle migliori piattaforme sanitarie.'
-              : 'Un piccolo aiuto nella quotidianità può fare una grande differenza.'}
-          </p>
-          <div className="auth-promise">
-            <span>
-              <CheckCircle2 size={18} />
-            </span>
-            <div>
-              <strong>{isProView ? 'Verifica iscrizione all’Ordine / Albo' : 'Un posto per organizzarti'}</strong>
-              <small>
-                {isProView
-                  ? 'Controllo FNOMCeO, OPI, CNOP e ordini territoriali prima della pubblicazione.'
-                  : 'Le tue persone, gli impegni e le informazioni.'}
-              </small>
-            </div>
-          </div>
-          <div className="auth-promise">
-            <span>
-              <ShieldCheck size={18} />
-            </span>
-            <div>
-              <strong>{isProView ? 'Immagine, LinkedIn e social professionali' : 'Un ambiente pensato con cura'}</strong>
-              <small>
-                {isProView
-                  ? 'Completi la scheda con foto, sito dello studio, LinkedIn e canali ufficiali.'
-                  : 'Accesso personale e attenzione alla privacy.'}
-              </small>
-            </div>
-          </div>
-        </div>
-        <span className="auth-visual-foot">Con te, un giorno alla volta. ♡</span>
-      </aside>
+          <button type="button" className="text-link auth-audience-link"
+            onClick={() => { setAudience(isProView ? 'family' : 'professional'); setMode('login'); resetFeedback(); }}>
+            {isProView ? 'Accesso per te e la tua famiglia' : 'Accesso professionisti'}
+          </button>
+          <p className="auth-safe-note"><LockKeyhole size={18} aria-hidden="true" /> In questa anteprima usa solo dati inventati.</p>
+      </main>
     </div>
   );
 }

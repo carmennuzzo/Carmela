@@ -20,8 +20,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
+import { isoDateFromTimestamp } from '../lib/calendar.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
+import RecipientPicker from '../components/ui/RecipientPicker.jsx';
 import IosEmoji from '../components/ui/IosEmoji.jsx';
 import HistoryPage from './HistoryPage.jsx';
 import RegistroSettimanale from '../components/RegistroSettimanale.jsx';
@@ -75,10 +77,11 @@ function buildCalmSubtitle(entry) {
 }
 
 /**
- * Registro attività semplificato e diretto con Storico & Report integrato.
+ * Registro attività semplificato e diretto con Storico e PDF integrato.
  */
-export default function TasksPage({ navigate, initialTab = 'today' }) {
+export default function TasksPage({ navigate, initialTab = 'today', recipientFocus }) {
   const { user } = useAuth();
+  const patient = user.role === 'patient';
   const {
     recipients,
     tasks,
@@ -97,7 +100,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
 
   const today = todayIsoDate();
   const [activeTab, setActiveTab] = useState(initialTab === 'history' ? 'history' : 'today');
-  const [selectedRecipientId, setSelectedRecipientId] = useState('');
+  const [selectedRecipientId, setSelectedRecipientId] = useState(recipientFocus || '');
   const [selectedDate, setSelectedDate] = useState(today);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [showRoutinesManager, setShowRoutinesManager] = useState(false);
@@ -105,9 +108,9 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
 
   // Inline bright composer (no dark modal backdrop)
   const [composerOpen, setComposerOpen] = useState(false);
-  const [repeatEveryDay, setRepeatEveryDay] = useState(true);
+  const [repeatEveryDay, setRepeatEveryDay] = useState(false);
   const [newForm, setNewForm] = useState({
-    category: 'terapia',
+    category: 'task',
     priority: 'normal',
     title: '',
     dosage_or_details: '',
@@ -138,31 +141,6 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
   const puoRegistrare = Boolean(activeRecipient) && puoSu(activeRecipient.id, 'terapie');
   const puoPianificare = Boolean(activeRecipient) && puoSu(activeRecipient.id, 'completo');
 
-  const allDayEntries = useMemo(
-    () =>
-      buildDayEntries({
-        routines,
-        logs: dailyLogs,
-        recipientId: activeRecipient?.id,
-        date: selectedDate,
-      }),
-    [routines, dailyLogs, activeRecipient?.id, selectedDate]
-  );
-
-  const visibleEntries = useMemo(() => {
-    if (categoryFilter === 'all') return allDayEntries;
-    return allDayEntries.filter((item) => item.category === categoryFilter);
-  }, [allDayEntries, categoryFilter]);
-
-  const dayStats = useMemo(
-    () => ({
-      done: allDayEntries.filter((i) => i.status === 'done').length,
-      missed: allDayEntries.filter((i) => i.status === 'missed').length,
-      pending: allDayEntries.filter((i) => i.status === 'pending').length,
-    }),
-    [allDayEntries]
-  );
-
   const recipientRoutines = useMemo(
     () =>
       routines
@@ -179,16 +157,49 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
     [tasks, activeRecipient?.id]
   );
 
+  const allDayEntries = buildDayEntries({ routines, logs: dailyLogs, recipientId: activeRecipient?.id, date: selectedDate });
+  const dayEntries = [
+    ...allDayEntries,
+    ...recipientOneOffTasks
+      .filter((task) => isoDateFromTimestamp(task.due_at) === selectedDate)
+      .map((task) => ({
+        key: `task-${task.id}`,
+        entryType: 'task',
+        category: 'task',
+        title: task.title,
+        scheduled_time: formatTimeFromIso(task.due_at),
+        status: task.done ? 'done' : 'pending',
+        task,
+      })),
+  ].sort((a, b) => (a.scheduled_time || '99:99').localeCompare(b.scheduled_time || '99:99'));
+  const visibleEntries = categoryFilter === 'all' ? dayEntries : dayEntries.filter((entry) => entry.category === categoryFilter);
+  const counts = { done: 0, pending: 0, missed: 0 };
+  for (const entry of dayEntries) counts[entry.status] += 1;
+
+  async function updateOneOffTask(task) {
+    setBusy(true);
+    setError('');
+    setFeedback('');
+    try {
+      await toggleTask(task);
+      setFeedback(task.done ? 'Attività riportata tra quelle da fare.' : 'Attività segnata come fatta.');
+    } catch (err) {
+      setError(err.message || 'Impossibile aggiornare l’attività.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function toggleComposer() {
     setError('');
     setFeedback('');
-    setRepeatEveryDay(puoPianificare);
+    setRepeatEveryDay(false);
     setNewForm({
-      category: 'terapia',
+      category: 'task',
       priority: 'normal',
       title: '',
       dosage_or_details: '',
-      scheduled_time: '08:00',
+      scheduled_time: '09:00',
       due_at: `${selectedDate}T09:00`,
       responsible_name: user?.name || '',
       assigned_to_name: user?.name || '',
@@ -210,11 +221,12 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
   function startInlineCheck(entry, initialStatus) {
     setError('');
     setFeedback('');
-    if (activeCheckKey === entry.key && checkForm.status === initialStatus) {
+    const key = `${entry.key}-${entry.log_date}`;
+    if (activeCheckKey === key && checkForm.status === initialStatus) {
       setActiveCheckKey('');
       return;
     }
-    setActiveCheckKey(entry.key);
+    setActiveCheckKey(key);
     setCheckForm({
       status: initialStatus,
       performed_by_name: entry.performed_by_name || '',
@@ -276,8 +288,8 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
           title: newForm.title,
           dosage_or_details: newForm.dosage_or_details,
           scheduled_time: newForm.scheduled_time,
-          responsible_name: newForm.responsible_name,
-          assigned_to_name: newForm.assigned_to_name,
+          responsible_name: newForm.responsible_name || user.name,
+          assigned_to_name: newForm.assigned_to_name || user.name,
         });
         setFeedback('Attività aggiunta al piano di tutti i giorni!');
       } else if (newForm.due_at && newForm.due_at.slice(0, 10) !== selectedDate) {
@@ -286,7 +298,8 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
           recipient_id: activeRecipient.id,
           due_at: newForm.due_at,
         });
-        setFeedback('Attività singola aggiunta!');
+        setSelectedDate(newForm.due_at.slice(0, 10));
+        setFeedback('Attività aggiunta.');
       } else {
         await addAdHocLog({
           recipient_id: activeRecipient.id,
@@ -295,14 +308,15 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
           priority: newForm.priority,
           title: newForm.title,
           scheduled_time: newForm.scheduled_time,
-          responsible_name: newForm.responsible_name,
-          assigned_to_name: newForm.assigned_to_name,
+          responsible_name: newForm.responsible_name || user.name,
+          assigned_to_name: newForm.assigned_to_name || user.name,
           status: 'pending',
           notes: newForm.dosage_or_details,
         });
-        setFeedback('Attività aggiunta al registro di oggi!');
+        setFeedback('Attività aggiunta.');
       }
       setComposerOpen(false);
+      setCategoryFilter('all');
     } catch (err) {
       setError(err.message || 'Impossibile salvare.');
     } finally {
@@ -311,16 +325,13 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
   }
 
   return (
-    <div className="screen-enter">
+    <div className="screen-enter activities-screen">
       <PageHeader
-        eyebrow="REGISTRO E STORICO · RF-16 / RF-17"
-        title="Registro e Storico"
-        description="Le attività della giornata di un assistito, lo storico completo e il report esportabile per il medico."
+        title="Attività"
         action={
-          activeTab !== 'history' ? (
+          puoRegistrare && activeTab !== 'history' && !composerOpen ? (
             <button type="button" className="btn btn-primary" disabled={!puoRegistrare} onClick={activeTab === 'week' ? apriComposer : toggleComposer}>
-              {composerOpen ? <X size={17} /> : <Plus size={17} />}{' '}
-              {composerOpen ? 'Chiudi' : 'Aggiungi attività'}
+              <Plus size={20} aria-hidden="true" /> Aggiungi attività
             </button>
           ) : null
         }
@@ -330,47 +341,32 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
         <div className="panel">
           <EmptyState
             icon={CalendarDays}
-            title="Aggiungi prima un assistito"
-            description="Per usare il registro aggiungi prima la persona che assisti dalla Home."
-            action={
-              <button type="button" className="btn btn-primary" onClick={() => navigate('dashboard')}>
-                Vai alla Home <ArrowRight size={16} />
+            title={patient ? 'Il tuo profilo di cura non è disponibile' : 'Aggiungi la persona che aiuti'}
+            description={patient ? 'Riprova tra poco.' : 'Potrai poi aggiungere le sue attività.'}
+            action={patient ? undefined : (
+              <button type="button" className="btn btn-primary" onClick={() => navigate('recipients')}>
+                Vai a Persone che seguo <ArrowRight size={18} aria-hidden="true" />
               </button>
-            }
+            )}
           />
         </div>
       ) : (
         <>
-          {/* Clean bar: Recipient switcher + Registro / Storico & Report tabs */}
-          <section className="panel register-toolbar" aria-label="Assistito e vista registro">
-            <div className="register-recipient-pills" role="group" aria-label="Seleziona assistito">
-              {recipients.map((person) => (
-                <button
-                  key={person.id}
-                  type="button"
-                  className={`recipient-pill ${activeRecipient?.id === person.id ? 'active' : ''}`}
-                  onClick={() => setSelectedRecipientId(person.id)}
-                >
-                  <strong>{person.nickname}</strong>
-                  {person.relationship && <span>{person.relationship}</span>}
-                </button>
-              ))}
-            </div>
-
-            <div className="register-view-tabs" role="tablist" aria-label="Sezione del registro e storico">
+          <section className="register-toolbar" aria-label="Persona e periodo">
+            <RecipientPicker recipients={recipients} selectedId={activeRecipient.id}
+              onSelect={(id) => { setSelectedRecipientId(id); setActiveCheckKey(''); setComposerOpen(false); }} />
+            <div className="register-view-tabs" role="group" aria-label="Periodo">
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'today'}
+                aria-pressed={activeTab === 'today'}
                 className={activeTab === 'today' ? 'active' : ''}
                 onClick={() => setActiveTab('today')}
               >
-                <ClipboardCheck size={16} /> Registro di oggi
+                <ClipboardCheck size={16} /> Giorno
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'week'}
+                aria-pressed={activeTab === 'week'}
                 className={activeTab === 'week' ? 'active' : ''}
                 onClick={() => {
                   setComposerOpen(false);
@@ -381,15 +377,14 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'history'}
+                aria-pressed={activeTab === 'history'}
                 className={activeTab === 'history' ? 'active' : ''}
                 onClick={() => {
                   setComposerOpen(false);
                   setActiveTab('history');
                 }}
               >
-                <BarChart3 size={16} /> Storico & Report
+                <BarChart3 size={16} /> Storico e PDF
               </button>
             </div>
           </section>
@@ -422,8 +417,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                 <section className="panel inline-composer" aria-label="Aggiungi attività al registro">
                   <div className="inline-composer-head">
                     <div>
-                      <span className="eyebrow">NUOVA VOCE</span>
-                      <h2>Aggiungi per {activeRecipient?.nickname}</h2>
+                      <h2>Aggiungi attività{!patient && ` per ${activeRecipient.nickname}`}</h2>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setComposerOpen(false)}>
                       <X size={16} /> Chiudi
@@ -431,25 +425,16 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                   </div>
 
                   <form className="simple-form" onSubmit={submitNewActivity}>
-                    <div className="choice-block">
-                      <span className="choice-label">Categoria</span>
-                      <div className="emoji-chip-grid" role="group" aria-label="Categoria attività">
-                        {REGISTER_CATEGORIES.map((cat) => (
-                          <button
-                            key={cat.id}
-                            type="button"
-                            className={`emoji-choice-btn ${newForm.category === cat.id ? 'active' : ''}`}
-                            onClick={() => setNewForm({ ...newForm, category: cat.id })}
-                          >
-                            <IosEmoji symbol={cat.emoji} /> {cat.shortLabel}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <label>
+                      Tipo di attività
+                      <select value={newForm.category} onChange={(event) => setNewForm({ ...newForm, category: event.target.value })}>
+                        {REGISTER_CATEGORIES.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+                      </select>
+                    </label>
 
                     <div className="two-col-fields">
                       <label>
-                        Cosa fare / Cosa ha mangiato
+                        Nome dell’attività
                         <input
                           autoFocus
                           required
@@ -495,78 +480,81 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                       )}
                     </div>
 
-                    <div className="two-col-fields">
-                      <div className="choice-block">
-                        <span className="choice-label">Frequenza</span>
-                        <div className="emoji-chip-grid" role="group" aria-label="Frequenza">
-                          <button
-                            type="button"
-                            className={`emoji-choice-btn ${repeatEveryDay ? 'active' : ''}`}
-                            disabled={!puoPianificare}
-                            title={puoPianificare ? undefined : 'Solo con il permesso completo'}
-                            onClick={() => setRepeatEveryDay(true)}
-                          >
-                            Tutti i giorni
-                          </button>
-                          <button
-                            type="button"
-                            className={`emoji-choice-btn ${!repeatEveryDay ? 'active' : ''}`}
-                            onClick={() => setRepeatEveryDay(false)}
-                          >
-                            Solo una data
-                          </button>
-                        </div>
-                      </div>
-                      <div className="choice-block">
-                        <span className="choice-label">Urgenza</span>
-                        <div className="emoji-chip-grid" role="group" aria-label="Urgenza">
-                          {PRIORITY_LEVELS.map((p) => (
-                            <button
-                              key={p.id}
-                              type="button"
-                              className={`emoji-choice-btn priority-opt-${p.id} ${newForm.priority === p.id ? 'active' : ''}`}
-                              onClick={() => setNewForm({ ...newForm, priority: p.id })}
-                            >
-                              <IosEmoji symbol={p.emoji} /> {p.label}
-                            </button>
-                          ))}
-                        </div>
+                    <div className="choice-block">
+                      <span className="choice-label">Si ripete?</span>
+                      <div className="emoji-chip-grid" role="group" aria-label="Frequenza">
+                        <button
+                          type="button"
+                          className={`emoji-choice-btn ${repeatEveryDay ? 'active' : ''}`}
+                          disabled={!puoPianificare}
+                          title={puoPianificare ? undefined : 'Solo con il permesso completo'}
+                          aria-pressed={repeatEveryDay}
+                          onClick={() => setRepeatEveryDay(true)}
+                        >
+                          Tutti i giorni
+                        </button>
+                        <button
+                          type="button"
+                          className={`emoji-choice-btn ${!repeatEveryDay ? 'active' : ''}`}
+                          aria-pressed={!repeatEveryDay}
+                          onClick={() => setRepeatEveryDay(false)}
+                        >
+                          Una volta sola
+                        </button>
                       </div>
                     </div>
-
-                    <div className="three-col-fields">
-                      <label>
-                        Chi se ne occupa
-                        <input
-                          required
-                          list="circle-people-list"
-                          maxLength={80}
-                          value={newForm.assigned_to_name}
-                          onChange={(e) => setNewForm({ ...newForm, assigned_to_name: e.target.value })}
-                          placeholder="Es. Marco"
-                        />
-                      </label>
-                      <label>
-                        Responsabile
-                        <input
-                          required
-                          list="circle-people-list"
-                          maxLength={80}
-                          value={newForm.responsible_name}
-                          onChange={(e) => setNewForm({ ...newForm, responsible_name: e.target.value })}
-                          placeholder="Es. Maria"
-                        />
-                      </label>
-                      <label>
-                        Note / Dose <small>(facoltativo)</small>
-                        <input
-                          maxLength={240}
-                          value={newForm.dosage_or_details}
-                          onChange={(e) => setNewForm({ ...newForm, dosage_or_details: e.target.value })}
-                          placeholder="Es. Con acqua dopo pranzo"
-                        />
-                      </label>
-                    </div>
+                    <details className="care-disclosure">
+                      <summary>Altri dettagli</summary>
+                      <div className="care-disclosure-content">
+                        <div className="choice-block">
+                          <span className="choice-label">Urgenza</span>
+                          <div className="emoji-chip-grid" role="group" aria-label="Urgenza">
+                            {PRIORITY_LEVELS.map((p) => (
+                              <button
+                                key={p.id}
+                                type="button"
+                                className={`emoji-choice-btn priority-opt-${p.id} ${newForm.priority === p.id ? 'active' : ''}`}
+                                aria-pressed={newForm.priority === p.id}
+                                onClick={() => setNewForm({ ...newForm, priority: p.id })}
+                              >
+                                <IosEmoji symbol={p.emoji} /> {p.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="three-col-fields">
+                          <label>
+                            Chi se ne occupa
+                            <input
+                              list="circle-people-list"
+                              maxLength={80}
+                              value={newForm.assigned_to_name}
+                              onChange={(e) => setNewForm({ ...newForm, assigned_to_name: e.target.value })}
+                              placeholder="Es. Marco"
+                            />
+                          </label>
+                          <label>
+                            Responsabile
+                            <input
+                              list="circle-people-list"
+                              maxLength={80}
+                              value={newForm.responsible_name}
+                              onChange={(e) => setNewForm({ ...newForm, responsible_name: e.target.value })}
+                              placeholder="Es. Maria"
+                            />
+                          </label>
+                          <label>
+                            Note / Dose <small>(facoltativo)</small>
+                            <input
+                              maxLength={240}
+                              value={newForm.dosage_or_details}
+                              onChange={(e) => setNewForm({ ...newForm, dosage_or_details: e.target.value })}
+                              placeholder="Es. Con acqua dopo pranzo"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    </details>
 
                     <div className="modal-actions">
                       <button type="button" className="btn btn-outline" onClick={() => setComposerOpen(false)}>
@@ -618,44 +606,35 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
 
                   <p className="register-summary-text" role="status">
                     <span>
-                      <strong>{dayStats.done}</strong> svolte
+                      <strong>{counts.done}</strong> svolte
                     </span>
                     <span>
-                      <strong>{dayStats.pending}</strong> da fare
+                      <strong>{counts.pending}</strong> da fare
                     </span>
-                    {dayStats.missed > 0 && (
+                    {counts.missed > 0 && (
                       <span>
-                        <strong>{dayStats.missed}</strong> non svolte
+                        <strong>{counts.missed}</strong> non svolte
                       </span>
                     )}
                   </p>
                 </div>
 
-                <div className="category-filter-row" role="group" aria-label="Filtra per categoria">
-                  <button
-                    type="button"
-                    className={`filter-chip ${categoryFilter === 'all' ? 'active' : ''}`}
-                    onClick={() => setCategoryFilter('all')}
-                  >
-                    Tutti
-                  </button>
-                  {REGISTER_CATEGORIES.map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      className={`filter-chip ${categoryFilter === cat.id ? 'active' : ''}`}
-                      onClick={() => setCategoryFilter(cat.id)}
-                    >
-                      <IosEmoji symbol={cat.emoji} /> {cat.shortLabel}
-                    </button>
-                  ))}
-                </div>
+                <details className="care-disclosure">
+                  <summary>{categoryFilter === 'all' ? 'Filtra per tipo di attività' : `Filtro: ${REGISTER_CATEGORIES.find((category) => category.id === categoryFilter)?.label}`}</summary>
+                  <label className="care-picker care-disclosure-content">
+                    <span>Tipo di attività</span>
+                    <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
+                      <option value="all">Tutte le attività</option>
+                      {REGISTER_CATEGORIES.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+                    </select>
+                  </label>
+                </details>
 
                 {visibleEntries.length ? (
                   <div className="register-list-simple">
                     {visibleEntries.map((entry) => {
                       const subtitle = buildCalmSubtitle(entry);
-                      const isEditingRow = activeCheckKey === entry.key;
+                      const isEditingRow = activeCheckKey === `${entry.key}-${entry.log_date}`;
 
                       return (
                         <article
@@ -719,7 +698,14 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                             )}
                           </div>
 
-                          {puoRegistrare && <div className="register-simple-actions">
+                          {entry.entryType === 'task' ? puoRegistrare && (
+                            <div className="register-simple-actions">
+                              <button type="button" className={`btn ${entry.task.done ? 'btn-outline' : 'btn-primary'}`}
+                                disabled={busy} onClick={() => updateOneOffTask(entry.task)}>
+                                {entry.task.done ? 'Segna da fare' : 'Segna come fatta'}
+                              </button>
+                            </div>
+                          ) : puoRegistrare && <div className="register-simple-actions">
                             {entry.status === 'pending' ? (
                               <>
                                 <button
@@ -727,7 +713,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                                   className="btn btn-primary btn-sm"
                                   onClick={() => startInlineCheck(entry, 'done')}
                                 >
-                                  <Check size={15} /> Fatta
+                                  <Check size={17} /> Segna come fatta
                                 </button>
                                 <button
                                   type="button"
@@ -768,13 +754,8 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                 ) : (
                   <EmptyState
                     icon={CalendarDays}
-                    title="Nessuna attività per questa vista"
-                    description="Prova a cambiare filtro o premi «Aggiungi attività»."
-                    action={
-                      <button type="button" className="btn btn-primary" disabled={!puoRegistrare} onClick={toggleComposer}>
-                        <Plus size={16} /> Aggiungi attività
-                      </button>
-                    }
+                    title={categoryFilter === 'all' ? 'Nessuna attività per questo giorno' : 'Nessuna attività per questo filtro'}
+                    description={categoryFilter === 'all' ? undefined : 'Puoi scegliere un altro tipo di attività.'}
                   />
                 )}
               </section>
@@ -786,8 +767,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                   className="btn btn-outline btn-sm"
                   onClick={() => setShowRoutinesManager((v) => !v)}
                 >
-                  <Repeat size={15} /> Abitudini di tutti i giorni (
-                  {recipientRoutines.filter((r) => r.is_active !== false).length})
+                  <Repeat size={17} /> Attività che si ripetono
                   {showRoutinesManager ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
                 {recipientOneOffTasks.length > 0 && (
@@ -796,7 +776,7 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                     className="btn btn-outline btn-sm"
                     onClick={() => setShowReminders((v) => !v)}
                   >
-                    <Clock3 size={15} /> Altre commissioni ({recipientOneOffTasks.length})
+                    <Clock3 size={15} /> Tutte le commissioni
                     {showReminders ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                   </button>
                 )}
@@ -855,39 +835,25 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
                   <div className="task-panel-top">
                     <div>
                       <span className="eyebrow">PROMEMORIA</span>
-                      <h2>Altre commissioni per {activeRecipient?.nickname}</h2>
+                      <h2>Tutte le commissioni</h2>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowReminders(false)}>
                       Chiudi
                     </button>
                   </div>
-                  <div className="full-task-list">
+                  <div className="register-list-simple">
                     {recipientOneOffTasks.map((task) => (
-                      <div className={`full-task-row ${task.done ? 'is-done' : ''}`} key={task.id}>
-                        <button
-                          className={`task-toggle ${task.done ? 'completed' : ''}`}
-                          onClick={async () => {
-                            setError('');
-                            try {
-                              await toggleTask(task);
-                            } catch (e) {
-                              setError(e.message);
-                            }
-                          }}
-                          aria-label={`${task.done ? 'Segna come da fare' : 'Completa'} ${task.title}`}
-                          type="button"
-                        >
-                          {task.done && <Check size={15} />}
-                        </button>
-                        <div className="full-task-info">
+                      <article className={`register-row-simple ${task.done ? 'status-done' : ''}`} key={task.id}>
+                        <time className="register-simple-time" dateTime={task.due_at}>{formatTaskDate(task.due_at)}</time>
+                        <div className="register-title-line">
                           <strong>{task.title}</strong>
-                          <span>{activeRecipient?.nickname}</span>
+                          <span className={`status-chip status-${task.done ? 'done' : 'pending'}`}>{task.done ? 'Svolta' : 'Da fare'}</span>
                         </div>
-                        <time>
-                          <Clock3 size={15} />
-                          {formatTaskDate(task.due_at)}
-                        </time>
-                      </div>
+                        {puoRegistrare && <button type="button" className={`btn ${task.done ? 'btn-outline' : 'btn-primary'}`}
+                          disabled={busy} onClick={() => updateOneOffTask(task)}>
+                          {task.done ? 'Segna da fare' : 'Segna come fatta'}
+                        </button>}
+                      </article>
                     ))}
                   </div>
                 </section>

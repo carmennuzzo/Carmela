@@ -27,5 +27,5 @@ export default function Modal({ title, subtitle, onClose, children }) {
     document.addEventListener('keydown',keydown);
     return ()=>{document.removeEventListener('keydown',keydown);previous?.focus?.();};
   },[]);
-  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><section className="modal-panel" role="dialog" aria-modal="true" aria-label={title} ref={panelRef}><div className="modal-top"><div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div><button className="icon-btn" type="button" onClick={onClose} aria-label="Chiudi"><X size={20}/></button></div><div className="modal-content">{children}</div></section></div>;
+  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><section className="modal-panel" role="dialog" aria-modal="true" aria-label={title} ref={panelRef}><div className="modal-top"><div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div><button className="btn btn-outline" type="button" onClick={onClose}><X size={18} aria-hidden="true"/> Chiudi</button></div><div className="modal-content">{children}</div></section></div>;
 }
