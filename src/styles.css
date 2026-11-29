@@ -67,11 +67,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; border-radius: 10px; color: var(--ink); }
 .icon-btn:hover { background: #eef3ef; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink-deep); white-space: nowrap; }
-.brand-symbol { display: inline-flex; justify-content: center; align-items: center; width: 32px; height: 32px; border-radius: 11px; background: #e6f0e9; color: var(--primary); }
-.brand-word { font-size: 24px; font-weight: 775; letter-spacing: -.075em; line-height: 1.1; }
+.brand-symbol { display: block; width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; }
+.brand-word { font-size: 24px; font-weight: 800; letter-spacing: -.045em; line-height: 1.1; color: #3d5c61; }
 .brand-dot { color: #88a992; }
-.brand-compact .brand-symbol { width: 25px; height: 25px; border-radius: 8px; }
-.brand-compact .brand-symbol svg { width: 14px; }
+.brand-compact .brand-symbol { width: 26px; height: 26px; border-radius: 7px; }
 .brand-compact .brand-word { font-size: 19px; }
 .brand-button { background: none; border: 0; padding: 0; display: inline-flex; align-items: center; }
 .form-error, .form-success { font-size: 13px; line-height: 1.55; padding: 12px 15px; border-radius: 11px; margin: 12px 0; }
