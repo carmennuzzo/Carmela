@@ -1,39 +1,41 @@
-/* Carmelina in basso a destra (RF-09). */
-.carmelina-fab { position: fixed; right: 24px; bottom: 24px; z-index: 70; display: inline-flex; align-items: center; gap: 10px; min-height: 56px; min-width: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 28px; background: var(--ink-deep); color: white; font-size: 14px; font-weight: 700; box-shadow: 0 10px 30px rgba(27,43,53,.28); transition: transform .16s ease, background .16s ease; }
-.carmelina-fab:hover { transform: translateY(-2px); background: #2c3f48; }
-.carmelina-fab.is-open { padding: 0; justify-content: center; width: 56px; }
-.carmelina-panel { position: fixed; right: 24px; bottom: 92px; z-index: 70; width: min(420px, calc(100vw - 48px)); height: min(640px, calc(100dvh - 120px)); display: flex; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 80px rgba(20,40,30,.25); background: white; animation: carmelinaIn .2s ease both; }
-.carmelina-panel[hidden] { display: none; }
-@keyframes carmelinaIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.ai-panel-content { flex: 1; display: flex; min-width: 0; }
-.ai-panel-content .assistant-shell { flex: 1; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
-.ai-panel-content .assistant-topline { min-height: 64px; padding: 12px 14px 12px 18px; }
-.ai-panel-content .assistant-history { min-height: 0; max-height: none; padding: 18px 16px 10px; }
-.ai-panel-content .assistant-compose-area { padding: 12px 14px; }
-.ai-panel-content .assistant-message { max-width: 100%; }
-/* Formato grande: a tutto schermo, con la conversazione centrata e leggibile. */
-.carmelina-panel.is-full { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; z-index: 90; background: var(--bg); }
-/* Su desktop la sidebar è una colonna fissa: a tutto schermo Carmelina occupa solo
-   l'area dei contenuti, così il menu resta visibile e usabile. Sotto i 920px la
-   sidebar è un pannello a scomparsa e Carmelina torna a coprire tutto. */
-@media (min-width: 921px) {
-  .carmelina-panel.is-full { left: var(--sidebar-w, 246px); width: auto; border-left: 1px solid #ebefeb; }
+.carmelina-panel {
+  width: min(760px, calc(100% - 40px));
+  height: min(760px, calc(100dvh - 40px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  color: var(--ink);
+  background: white;
 }
-.carmelina-panel.is-full .ai-panel-content { max-width: 960px; margin: 0 auto; padding: 24px; }
-.carmelina-panel.is-full .assistant-shell { border: 1px solid #e6ece8; border-radius: 20px; box-shadow: var(--shadow); }
-.carmelina-panel.is-full .assistant-history { padding: 26px 28px 13px; }
-.carmelina-panel.is-full .assistant-message { max-width: 85%; }
-.assistant-panel-actions { display: flex; align-items: center; gap: 2px; }
-/* Lascia spazio al pulsante in fondo alle pagine. */
-.workspace-main { padding-bottom: 96px; }
+
+.carmelina-panel::backdrop { background: rgb(16 36 29 / 62%); }
+.carmelina-panel .assistant-shell { height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.carmelina-panel .assistant-topline h2 { margin: 0; font-size: 1.4rem; }
+.carmelina-panel .assistant-topline p { margin: 0; color: var(--text); }
+.carmelina-panel .assistant-history { min-height: 0; max-height: none; }
+.carmelina-panel .assistant-intro { max-width: 480px; margin: 0 auto 24px; text-align: left; }
+.carmelina-panel .assistant-intro h3 { font-size: 1.45rem; margin-bottom: 8px; }
+.carmelina-panel .assistant-intro p,
+.carmelina-panel .message-text { font-size: 1.0625rem; color: var(--ink); }
+.carmelina-panel .message-user .message-text { color: white; background: var(--primary); }
+.carmelina-panel .assistant-message { max-width: 100%; }
+.carmelina-panel .message-stack { min-width: 0; }
+.carmelina-panel .suggestion-row { display: grid; margin-bottom: 0; }
+.carmelina-panel .suggestion-row button { white-space: normal; justify-content: start; text-align: left; }
+.carmelina-panel .assistant-compose-area { display: grid; gap: 12px; }
+.carmelina-panel .assistant-compose input { font-size: 1.0625rem; }
+.carmelina-panel .assistant-compose input::placeholder { color: var(--text); }
+.carmelina-panel .assistant-compose button { width: auto; height: auto; padding-inline: 16px; }
+.carmelina-panel .assistant-warning { margin: 0; color: var(--text); font-size: .875rem; justify-content: start; text-align: left; }
+.carmelina-panel .message-for,
+.carmelina-panel .fonti-risposta,
+.carmelina-panel .simulated-label { font-size: .9375rem; color: var(--text); }
 
 @media (max-width: 700px) {
-  .carmelina-fab { right: 16px; bottom: 16px; }
-  .carmelina-fab-label { display: none; }
-  .carmelina-fab:not(.is-open) { padding: 0; width: 56px; justify-content: center; }
-  .carmelina-panel { right: 0; bottom: 0; width: 100vw; height: 100dvh; border-radius: 0; }
-  .carmelina-panel.is-full .ai-panel-content { padding: 0; }
-  .carmelina-panel.is-full .assistant-shell { border: 0; border-radius: 0; }
-  .carmelina-panel:not([hidden]) ~ .carmelina-fab { display: none; }
+  .carmelina-panel { width: 100%; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .carmelina-panel .assistant-topline { min-height: 0; padding: 12px 16px; }
+  .carmelina-panel .assistant-compose-area { padding-bottom: max(15px, env(safe-area-inset-bottom)); }
 }
-@media (prefers-reduced-motion: reduce) { .carmelina-panel { animation: none; } }

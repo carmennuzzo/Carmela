@@ -23,7 +23,7 @@ export default function ConnectionsPage() {
   const { user } = useAuth();
   const patient = user.role === 'patient';
   return <div className="screen-enter">
-    <PageHeader title={patient ? 'I tuoi caregiver' : 'Collegamenti con i pazienti'}
+    <PageHeader title={patient ? 'Chi mi aiuta' : 'Collegamenti con i pazienti'}
       description={patient
         ? 'Qui arrivano le richieste dei caregiver che vogliono aiutarti a gestire il tuo profilo. Approvando, lo vedono e lo aggiornano con te; puoi revocare quando vuoi.'
         : 'Collegati al profilo di chi assisti, se ha un suo account Carmela: il collegamento si attiva quando approva la richiesta.'} />

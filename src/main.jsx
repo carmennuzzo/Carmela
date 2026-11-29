@@ -6,6 +6,7 @@ import { CareDataProvider } from './context/CareDataContext.jsx';
 import { ProfileDataProvider } from './context/ProfileDataContext.jsx';
 import { PercorsoProvider } from './context/PercorsoContext.jsx';
 import './styles.css';
+import './care.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

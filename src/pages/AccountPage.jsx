@@ -11,9 +11,6 @@ import './account.css';
 
 const RUOLI = { patient: 'Paziente', professional: 'Dottore / Professionista', caregiver: 'Caregiver familiare' };
 
-// Schermata "Il tuo profilo": si apre dall'avatar in alto a destra e dal riquadro
-// account in basso a sinistra. Dati personali, account, assistiti, uscita e
-// cancellazione dell'account (RF-06).
 export default function AccountPage({ navigate }) {
   const { user, signOut } = useAuth();
   const { recipients } = useCareData();
@@ -98,7 +95,7 @@ export default function AccountPage({ navigate }) {
       {recipients.length ? <ul className="account-people">
         {recipients.map((r, i) => <li key={r.id}><UserAvatar className={`letter-avatar avatar-shade-${i % 4}`} src={avatarAssistito(r)} nome={r.nickname} /><span><strong>{r.nickname}</strong><small>{r.relationship || 'Assistito'}</small></span></li>)}
       </ul> : <p className="quiet">Non hai ancora aggiunto nessuno.</p>}
-      <button type="button" className="text-link" onClick={() => navigate('dashboard')}>Gestisci gli assistiti dalla Home <ArrowRight size={15}/></button>
+      <button type="button" className="text-link" onClick={() => navigate('recipients')}>Gestisci le persone che segui <ArrowRight size={15}/></button>
     </section>}
 
     <section className="panel account-section" aria-labelledby="account-esci">

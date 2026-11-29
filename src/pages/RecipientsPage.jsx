@@ -6,6 +6,7 @@ import { useCareData } from '../context/CareDataContext.jsx';
 import { useProfileData } from '../context/ProfileDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
+import RecipientPicker from '../components/ui/RecipientPicker.jsx';
 import Modal from '../components/Modal.jsx';
 import UserAvatar from '../components/ui/UserAvatar.jsx';
 import { avatarAssistito, SESSI_ASSISTITO } from '../lib/avatar.js';
@@ -24,7 +25,7 @@ import './profilo/profilo.css';
 const FORM_VUOTO = { nickname: '', relationship: '', regione: '', anno_nascita: '', sesso: '' };
 
 // Scheda "Registro": la settimana dell'assistito (chi ha fatto cosa e quando), come
-// nello schizzo di Mario. Le azioni portano al Registro del giorno o allo storico.
+// nello schizzo di Mario. Le azioni portano alle Attività del giorno o allo storico.
 function RegistroTab({ recipient, navigate, onScheda }) {
   const { puoSu } = useCareData();
   return <RegistroSettimanale recipient={recipient} puoRegistrare={puoSu(recipient.id, 'terapie')}
@@ -32,13 +33,13 @@ function RegistroTab({ recipient, navigate, onScheda }) {
     onVediStorico={() => navigate('history', recipient.id)} onInvita={() => onScheda('cerchio')} navigate={navigate} />;
 }
 
-const SCHEDE = [
-  { id: 'anagrafica', label: 'Anagrafica', icon: IdCard, Component: AnagraficaTab },
+export const SCHEDE = [
+  { id: 'anagrafica', label: 'Dati personali', icon: IdCard, Component: AnagraficaTab },
   { id: 'registro', label: 'Registro', icon: CalendarRange, Component: RegistroTab },
-  { id: 'terapie', label: 'Terapie', icon: Pill, Component: TerapieTab },
-  { id: 'patologie', label: 'Patologie', icon: Stethoscope, Component: PatologieTab },
+  { id: 'patologie', label: 'Condizioni di salute', icon: Stethoscope, Component: PatologieTab },
+  { id: 'terapie', label: 'Farmaci', icon: Pill, Component: TerapieTab },
   { id: 'documenti', label: 'Documenti', icon: FileText, Component: DocumentiTab },
-  { id: 'cerchio', label: 'Cerchia', icon: UsersRound, Component: CerchioTab },
+  { id: 'cerchio', label: 'Familiari e aiuti', icon: UsersRound, Component: CerchioTab },
 ];
 
 /** RNF-32: un solo "prossimo passo", nell'ordine del percorso guidato (RF-08). */
@@ -67,7 +68,7 @@ export default function RecipientsPage({
 }) {
   const { user } = useAuth();
   const paziente = user.role === 'patient';
-  const { recipients, tasks, addRecipient, accessoDi, proprietarioDi } = useCareData();
+  const { recipients, addRecipient, accessoDi, proprietarioDi } = useCareData();
   const profileData = useProfileData();
   const [selectedId, setSelectedId] = useState(() => {
     if (selectedIdOverride) return selectedIdOverride;
@@ -125,21 +126,20 @@ export default function RecipientsPage({
   const accesso = selected ? accessoDi(selected.id) : null;
   const proprietario = accesso === 'proprietario';
   const schede = SCHEDE.filter((s) => proprietario || s.id !== 'cerchio');
-  const haPropri = recipients.some((r) => accessoDi(r.id) === 'proprietario');
   const passo = proprietario && datiSelezionato && prossimoPasso(datiSelezionato);
-  const aperti = selected ? tasks.filter((t) => t.recipient_id === selected.id && !t.done).length : 0;
   const conteggi = datiSelezionato && { patologie: datiSelezionato.patologie.length, terapie: datiSelezionato.terapie.length, documenti: datiSelezionato.documenti.length, cerchio: datiSelezionato.cerchio.length };
   const Scheda = schede.find((s) => s.id === scheda)?.Component || AnagraficaTab;
 
   return <div className={embedded ? 'embedded-recipients' : 'screen-enter'}>
     {!embedded && (
-      <PageHeader eyebrow={paziente ? 'LA TUA CURA' : 'LE PERSONE AL CENTRO'} title={paziente ? 'Il tuo profilo di cura' : 'I tuoi assistiti'}
-        description={paziente ? 'Terapie, patologie, documenti e le persone che ti aiutano, in un posto solo.' : 'Tutto quello che serve sapere su chi accompagni, in un posto solo. Scegli la persona dal menu a sinistra.'}
-        action={paziente ? null : <button className="btn btn-primary" type="button" onClick={() => setOpen(true)}><Plus size={17}/> Aggiungi assistito</button>}/>
+      <PageHeader title={paziente ? 'La mia salute' : 'Persone che seguo'}
+        action={paziente ? null : <button className="btn btn-primary" type="button" onClick={() => setOpen(true)}><Plus size={20} aria-hidden="true" /> Aggiungi una persona</button>}/>
     )}
     {profileData.error && <div className="form-error" role="alert">{profileData.error}</div>}
-    {showWorkspace && (recipients.length === 0 ? (!embedded && <div className="panel"><EmptyState icon={Heart} title="Da chi iniziamo?" description="Aggiungi un soprannome e la relazione con la persona assistita." action={<button className="btn btn-primary" onClick={() => setOpen(true)}>Aggiungi assistito <Plus size={16}/></button>}/></div>) : <div className={`recipient-layout ${embedded ? '' : 'recipient-layout-solo'}`}>
-      {/* Nella pagina Assistiti la persona si sceglie dalla sidebar ("Le persone che segui"). */}
+    {showWorkspace && (recipients.length === 0 ? (!embedded && <div className="panel">
+      <EmptyState icon={Heart} title={paziente ? 'Il tuo profilo di cura non è disponibile' : 'Non hai ancora aggiunto nessuno'}
+        description={paziente ? 'Riprova tra poco.' : 'Per iniziare basta il nome della persona che aiuti.'} />
+    </div>) : <div className={`recipient-layout ${embedded ? '' : 'recipient-layout-solo'}`}>
       {embedded && <aside className="panel recipient-selector">
         <div className="panel-heading"><h2>Le tue persone</h2><span className="count-pill">{recipients.length}</span></div>
         <div className="recipient-selector-list">{recipients.map((p, i) => <button type="button" key={p.id} onClick={() => selectPerson(p.id)} className={`recipient-choice ${selected?.id === p.id ? 'chosen' : ''}`} aria-current={selected?.id === p.id ? 'true' : undefined}><UserAvatar className={`letter-avatar avatar-shade-${i % 4}`} src={avatarAssistito(p)} nome={p.nickname} /><span><strong>{p.nickname}</strong><small>{p.relationship || 'Assistito'}</small></span><ArrowRight size={16}/></button>)}</div>
@@ -148,16 +148,20 @@ export default function RecipientsPage({
       </aside>}
 
       <div className="recipient-content">
+        {!embedded && <RecipientPicker recipients={recipients} selectedId={selected.id} label="Persona" onSelect={(id) => {
+          selectPerson(id);
+          setScheda('anagrafica');
+        }} />}
         <div className="panel recipient-profile">
           <div className="recipient-profile-top">
             <UserAvatar className="profile-heart-avatar" src={avatarAssistito(selected)} nome={selected.nickname} fallback={<Heart size={32} strokeWidth={1.45}/>} />
-            <div className="profile-heading"><span className="eyebrow">PROFILO DELL’ASSISTITO</span><h2>{selected.nickname}</h2><p>{[
+            <div className="profile-heading"><h2>{selected.nickname}</h2><p>{[
               selected.relationship || 'Assistito',
               selected.anno_nascita && `${new Date().getFullYear() - selected.anno_nascita} anni`,
               selected.regione || datiSelezionato.profilo.comune,
               datiSelezionato.profilo.medico_base && `Medico di base: ${datiSelezionato.profilo.medico_base}`,
             ].filter(Boolean).join(' · ')}</p>{!proprietario && accesso && <span className="account-role-pill">Condiviso da {proprietarioDi(selected.id) || 'un caregiver'} · {ETICHETTE_ACCESSO[accesso]}</span>}</div>
-            {/* Come nello schizzo di Mario: contatti del medico ed export a portata di mano. */}
+            {/* Contatti del medico ed export a portata di mano. */}
             <div className="profile-actions">
               {datiSelezionato.profilo.medico_telefono && <a className="icon-btn profile-action" href={`tel:${datiSelezionato.profilo.medico_telefono.replace(/\s/g, '')}`} aria-label={`Chiama il medico di ${selected.nickname}`} title="Chiama il medico"><Phone size={17}/></a>}
               {datiSelezionato.profilo.medico_email && <a className="icon-btn profile-action" href={`mailto:${datiSelezionato.profilo.medico_email}`} aria-label={`Scrivi al medico di ${selected.nickname}`} title="Scrivi al medico"><Mail size={17}/></a>}
@@ -167,10 +171,11 @@ export default function RecipientsPage({
               }}><FileDown size={15}/> Esporta per il medico</button>
             </div>
           </div>
-          <button className="text-link profile-open-tasks" type="button" onClick={() => navigate('tasks', selected.id)}>{aperti} {aperti === 1 ? 'attività aperta' : 'attività aperte'} <ArrowRight size={15}/></button>
-          {!proprietario ? null : passo ? <button type="button" className="next-step" onClick={() => setScheda(passo.scheda)}>
+          <button className="text-link profile-open-tasks" type="button" onClick={() => navigate('tasks', selected.id)}>Apri le attività <ArrowRight size={15}/></button>
+          {/* Il prossimo passo è sempre in vista: un solo pulsante grande, niente da aprire. */}
+          {!paziente && passo && <button type="button" className="next-step" onClick={() => setScheda(passo.scheda)}>
             <span className="eyebrow">PROSSIMO PASSO</span><strong>{passo.testo}</strong><small>{passo.dettaglio}</small><ArrowRight size={18}/>
-          </button> : <div className="next-step is-done"><span className="eyebrow">PROFILO COMPLETO</span><strong>Ottimo lavoro.</strong><small>Ora chiedi a Carmelina quali aiuti spettano a {selected.nickname}.</small></div>}
+          </button>}
         </div>
 
         <nav className="profile-tabs" aria-label="Sezioni del profilo">
@@ -187,16 +192,14 @@ export default function RecipientsPage({
         <div className="privacy-line"><LockKeyhole size={17}/><span>Prototipo: inserisci solo dati inventati. Nessun dato viene condiviso con i professionisti.</span></div>
       </div>
     </div>)}
-    {showWorkspace && (haPropri || paziente) && (
-      <section className="recipient-connections" aria-labelledby="collegamenti-titolo">
-        <div className="recipient-connections-intro">
-          <span className="eyebrow">ACCOUNT COLLEGATI</span>
+    {showWorkspace && (
+      <section className="recipient-connections care-section" aria-labelledby="collegamenti-titolo">
+        <h2 className="care-section-title" id="collegamenti-titolo"><Link2 size={19} aria-hidden="true"/> {paziente ? 'Chi mi aiuta' : 'Collegati alla persona che aiuti'}</h2>
+        <div className="recipient-connections-intro care-disclosure-content">
           {paziente ? <>
-            <h2 id="collegamenti-titolo"><Link2 size={19}/> I caregiver che ti aiutano</h2>
-            <p>Il profilo è tuo. I caregiver che approvi lo vedono e lo aggiornano con te; puoi revocare il collegamento quando vuoi.</p>
+            <p>Le persone che autorizzi possono vedere e aggiornare il tuo profilo. Puoi togliere l’accesso quando vuoi.</p>
           </> : <>
-            <h2 id="collegamenti-titolo"><Link2 size={19}/> Collegati a un paziente</h2>
-            <p>Se la persona che assisti ha un suo account Carmela come paziente, mandale una richiesta con l’email del suo account. Il profilo è suo: approvando, lo segui con permesso completo. Se gliel’avevi già creato tu, puoi affidarglielo con tutti i dati.</p>
+            <p>Se la persona che aiuti usa Carmela, puoi inviarle una richiesta usando la sua email.</p>
           </>}
         </div>
         {user.isDemo
@@ -204,6 +207,53 @@ export default function RecipientsPage({
           : <CollegamentiSezione />}
       </section>
     )}
-    {open && <Modal title="Aggiungi un assistito" subtitle="Bastano soprannome e relazione; il resto lo completi nel profilo." onClose={() => setOpen(false)}><form className="simple-form" onSubmit={submit}><label>Soprannome<input autoFocus required maxLength={70} value={form.nickname} onChange={(e) => setForm({ ...form, nickname: e.target.value })} placeholder="Per esempio: Papà" /></label><label>Relazione<input maxLength={70} value={form.relationship} onChange={(e) => setForm({ ...form, relationship: e.target.value })} placeholder="Per esempio: Padre" /></label><label>Regione di residenza <small>(facoltativa: Carmelina cerca anche le agevolazioni regionali)</small><select value={form.regione} onChange={(e) => setForm({ ...form, regione: e.target.value })}><option value="">Non indicata</option>{REGIONI.map((r) => <option key={r} value={r}>{r}</option>)}</select></label><label>Anno di nascita <small>(facoltativo)</small><input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={form.anno_nascita} onChange={(e) => setForm({ ...form, anno_nascita: e.target.value })} placeholder="Per esempio: 1948" /></label><label>Sesso <small>(facoltativo: sceglie il ritratto)</small><select value={form.sesso} onChange={(e) => setForm({ ...form, sesso: e.target.value })}><option value="">Non indicato</option>{SESSI_ASSISTITO.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label><div className="privacy-footnote"><ShieldAlert size={16}/> Non inserire dati sanitari reali in questo MVP.</div>{error && <div role="alert" className="form-error">{error}</div>}<div className="modal-actions"><button className="btn btn-outline" type="button" onClick={() => setOpen(false)}>Annulla</button><button className="btn btn-primary" disabled={busy} type="submit">{busy ? 'Salvataggio…' : 'Salva assistito'} <ArrowRight size={16}/></button></div></form></Modal>}
+    {open && (
+      <Modal title="Aggiungi una persona" subtitle="Per iniziare basta il nome con cui la chiami." onClose={() => setOpen(false)}>
+        <form className="simple-form" onSubmit={submit}>
+          <label>
+            Nome o soprannome
+            <input autoFocus required maxLength={70} value={form.nickname}
+              onChange={(event) => setForm({ ...form, nickname: event.target.value })} placeholder="Per esempio: Antonio" />
+          </label>
+          <label>
+            Chi è per te? (facoltativo)
+            <input maxLength={70} value={form.relationship}
+              onChange={(event) => setForm({ ...form, relationship: event.target.value })} placeholder="Per esempio: Papà" />
+          </label>
+          <div className="care-section">
+            <h3 className="care-section-title">Altri dettagli <small>(facoltativi)</small></h3>
+            <div className="care-disclosure-content">
+              <label>
+                Regione di residenza
+                <select value={form.regione} onChange={(event) => setForm({ ...form, regione: event.target.value })}>
+                  <option value="">Non indicata</option>
+                  {REGIONI.map((regione) => <option key={regione} value={regione}>{regione}</option>)}
+                </select>
+              </label>
+              <label>
+                Anno di nascita (facoltativo)
+                <input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={form.anno_nascita}
+                  onChange={(event) => setForm({ ...form, anno_nascita: event.target.value })} placeholder="Per esempio: 1948" />
+              </label>
+              <label>
+                Sesso (facoltativo, sceglie il ritratto)
+                <select value={form.sesso} onChange={(event) => setForm({ ...form, sesso: event.target.value })}>
+                  <option value="">Non indicato</option>
+                  {SESSI_ASSISTITO.map((sesso) => <option key={sesso.id} value={sesso.id}>{sesso.label}</option>)}
+                </select>
+              </label>
+            </div>
+          </div>
+          <p className="privacy-footnote"><ShieldAlert size={16} aria-hidden="true" /> In questa anteprima usa solo dati inventati.</p>
+          {error && <div role="alert" className="form-error">{error}</div>}
+          <div className="modal-actions">
+            <button className="btn btn-outline" type="button" onClick={() => setOpen(false)}>Annulla</button>
+            <button className="btn btn-primary" disabled={busy} type="submit">
+              {busy ? 'Salvataggio…' : 'Salva persona'} <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      </Modal>
+    )}
   </div>;
 }

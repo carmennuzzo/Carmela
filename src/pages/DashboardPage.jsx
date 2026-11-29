@@ -1,53 +1,89 @@
-import { ArrowRight, CalendarCheck2, Check, CheckCircle2, Clock3, MessageCircle, Plus, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, CheckCircle2, ChevronRight, Heart, MessageCircle, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
-import PageHeader from '../components/ui/PageHeader.jsx';
 import ProssimoPasso from '../components/ProssimoPasso.jsx';
 import InvitiCerchio from '../components/InvitiCerchio.jsx';
+import { isoDateFromTimestamp } from '../lib/calendar.js';
+import { buildDayEntries, formatTimeFromIso, todayIsoDate } from '../lib/dailyRegister.js';
 import { RichiesteInAttesa } from './ConnectionsPage.jsx';
 
-// TEAM 1: the only question this screen should answer is "Cosa serve oggi?".
-// TEAM 2: data contracts stay inside useCareData; no direct Supabase queries here.
-const dayLabel = (iso) => new Date(iso).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
-const taskTime = (iso) => new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-const shortDate = (iso) => new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-const sameDay = (a,b) => new Date(a).toDateString() === new Date(b).toDateString();
-const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'; };
+const dateFormatter = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default function DashboardPage({ navigate }) {
   const { user } = useAuth();
-  const { recipients, tasks, toggleTask, loading, error } = useCareData();
-  // Il paziente vede le richieste dei caregiver; gli assistiti stanno nella sidebar
-  // ("Le persone che segui") e nella pagina Assistiti.
+  const { recipients, tasks, routines, dailyLogs, loading, error } = useCareData();
   const patient = user.role === 'patient';
-  const [toggleError, setToggleError] = useState('');
-  const today = new Date();
-  const pending = tasks.filter(task => !task.done).sort((a,b) => new Date(a.due_at) - new Date(b.due_at));
-  const todays = pending.filter(task => sameDay(task.due_at, today));
-  const featuredTasks = (todays.length ? todays : pending).slice(0, 3);
-  const firstName = user.name?.trim().split(' ')[0] || 'amica';
+  const name = user.name?.trim().split(/\s+/)[0];
+  const now = new Date();
+  const today = todayIsoDate(now);
+  const pending = recipients.flatMap((person) => [
+    ...buildDayEntries({ routines, logs: dailyLogs, recipientId: person.id, date: today })
+      .filter((entry) => entry.status === 'pending')
+      .map((entry) => ({ key: entry.key, title: entry.title, time: entry.scheduled_time?.slice(0, 5), person })),
+    ...tasks.filter((task) => task.recipient_id === person.id && !task.done && isoDateFromTimestamp(task.due_at) === today)
+      .map((task) => ({ key: `task-${task.id}`, title: task.title, time: formatTimeFromIso(task.due_at), person })),
+  ]).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
 
-  return <div className="screen-enter dashboard-screen">
-    <PageHeader eyebrow={dayLabel(today).toUpperCase()} title={<>{greeting()}, {firstName}<span className="hello-dot">.</span></>} description="Le cose importanti di oggi, tutte in un posto." />
-    {user.isDemo && <div className="demo-banner"><span><Sparkles size={16}/></span><p><strong>Stai esplorando una demo.</strong> Le informazioni sono inventate e non vengono salvate online.</p></div>}
-    <ProssimoPasso navigate={navigate} />
-    {!user.isDemo && (patient ? <RichiesteInAttesa /> : <InvitiCerchio />)}
-    {(error || toggleError) && <div className="form-error" role="alert">{error || toggleError}</div>}
-    <section className="today-grid today-grid-solo" aria-label="La tua giornata">
-      <div className="today-main panel">
-        <div className="section-title-row"><div><span className="eyebrow">PRIMA LE COSE IMPORTANTI</span><h2>La tua giornata</h2></div><span className="today-icon"><CalendarCheck2 size={21}/></span></div>
-        <div className="today-summary"><span className="today-count">{todays.length}</span><div><strong>{todays.length === 1 ? 'attività per oggi' : 'attività per oggi'}</strong><p>{todays.length ? 'Procedi con calma, una alla volta.' : 'Nessuna scadenza per oggi.'}</p></div></div>
-        <div className="today-task-list">
-          {!todays.length && pending.length > 0 && <p className="upcoming-label">Nessun impegno oggi. Ecco i prossimi:</p>}
-          {loading ? <p className="quiet">Caricamento delle attività…</p> : featuredTasks.length ? featuredTasks.map(task => <div key={task.id} className="today-task"><button type="button" className="task-toggle" aria-label={`Completa ${task.title}`} onClick={async()=>{setToggleError('');try{await toggleTask(task);}catch(e){setToggleError(e.message);}}}><Check size={14}/></button><div className="today-task-text"><strong>{task.title}</strong><span>{recipients.find(r => r.id === task.recipient_id)?.nickname || 'Assistito'}</span></div><time>{sameDay(task.due_at,today) ? taskTime(task.due_at) : shortDate(task.due_at)}</time></div>) : <div className="today-empty"><CheckCircle2 size={23}/><span>Non hai attività in sospeso. Goditi questo momento.</span></div>}
-        </div>
-        <div className="panel-footer"><button className="text-link" type="button" onClick={() => navigate('tasks')}>Tutte le attività <ArrowRight size={17}/></button><button type="button" className="btn btn-subtle btn-sm" onClick={() => navigate('tasks')}><Plus size={16}/> Aggiungi attività</button></div>
-      </div>
-    </section>
+  return (
+    <div className="home-screen">
+      <header className="home-heading">
+        <p><time dateTime={today}>{dateFormatter.format(now)}</time></p>
+        <h1>{name ? `Ciao, ${name}` : 'Ciao'}</h1>
+      </header>
 
+      {!user.isDemo && (patient ? <RichiesteInAttesa /> : <InvitiCerchio />)}
+      {error && <p className="form-error" role="alert">{error}</p>}
 
-    <section className="assistant-callout"><div className="assistant-callout-copy"><span className="assistant-small-mark"><Sparkles size={18}/></span><span className="eyebrow">CARMELINA È QUI PER TE</span><h2>Non sai da dove iniziare?</h2><p>Chiedi informazioni su diritti, procedure e servizi. Una risposta chiara può fare la differenza.</p><button className="btn btn-dark" type="button" onClick={() => navigate('ai')}>Fai una domanda <ArrowRight size={17}/></button></div><div className="callout-art" aria-hidden="true"><div className="callout-orb"><MessageCircle size={90} strokeWidth={1.1}/></div><span className="callout-spark one">✦</span><span className="callout-spark two">✧</span></div></section>
-    <div className="dashboard-bottom"><span><Clock3 size={16}/> Un passo alla volta, ogni giorno.</span><button className="text-link" type="button" onClick={() => navigate('professionals')}>Scopri dove trovare supporto <ArrowRight size={16}/></button></div>
-  </div>;
+      <section className="panel home-activities" aria-labelledby="home-activities-title">
+        <h2 id="home-activities-title">Da fare oggi</h2>
+        {loading ? <p role="status">Caricamento delle attività…</p> : pending.length > 0 ? (
+          <>
+            <ul className="home-activity-list">
+              {pending.slice(0, 3).map(({ key, title, time, person }) => (
+                <li key={key}>
+                  <button type="button" onClick={() => navigate('tasks', person.id)}>
+                    {time && <time dateTime={time}>{time}</time>}
+                    <span className="home-activity-name">
+                      <strong>{title}</strong>
+                      {!patient && <small>Per {person.nickname}</small>}
+                    </span>
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {pending.length > 3 && <p className="home-activity-extra">{pending.length - 3 === 1 ? 'C’è un’altra attività per oggi.' : `Ci sono altre ${pending.length - 3} attività per oggi.`}</p>}
+          </>
+        ) : !error && (
+          <p className="home-empty"><CheckCircle2 size={24} aria-hidden="true" /> Non hai attività da fare oggi.</p>
+        )}
+        {recipients.length > 0 ? (
+          <button type="button" className="btn btn-primary" onClick={() => navigate('tasks', pending[0]?.person.id)}>
+            Apri le attività <ArrowRight size={20} aria-hidden="true" />
+          </button>
+        ) : !patient && !loading && !error && (
+          <button type="button" className="btn btn-primary" onClick={() => navigate('recipients')}>
+            <Plus size={20} aria-hidden="true" /> Aggiungi una persona
+          </button>
+        )}
+      </section>
+
+      <section className="home-shortcuts" aria-label="Accessi rapidi">
+        {(patient || recipients.length > 0) && (
+          <button type="button" className="panel home-shortcut" onClick={() => navigate('recipients')}>
+            <Heart size={24} aria-hidden="true" />
+            <span><strong>{patient ? 'La mia salute' : 'Persone che seguo'}</strong><small>Dati, farmaci e documenti</small></span>
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        )}
+        <button type="button" className="panel home-shortcut" onClick={() => navigate('ai')}>
+          <MessageCircle size={24} aria-hidden="true" />
+          <span><strong>Chiedi a Carmelina</strong><small>Informazioni su servizi e agevolazioni</small></span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </section>
+
+      <ProssimoPasso navigate={navigate} />
+    </div>
+  );
 }
