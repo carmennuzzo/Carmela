@@ -70,7 +70,7 @@ function printHtmlReport(html) {
   frame.srcdoc = html;
 }
 
-export default function HistoryPage({ navigate }) {
+export default function HistoryPage({ navigate, embedded = false, selectedRecipientIdOverride = '' }) {
   const { recipients, routines, dailyLogs } = useCareData();
   const today = todayIsoDate();
 
@@ -81,9 +81,10 @@ export default function HistoryPage({ navigate }) {
   const [toDate, setToDate] = useState(today);
   const [feedback, setFeedback] = useState('');
 
+  const effectiveRecipientId = embedded && selectedRecipientIdOverride ? selectedRecipientIdOverride : selectedRecipientId;
   const activeRecipient = useMemo(
-    () => recipients.find((r) => r.id === selectedRecipientId) || recipients[0] || null,
-    [recipients, selectedRecipientId]
+    () => recipients.find((r) => r.id === effectiveRecipientId) || recipients[0] || null,
+    [recipients, effectiveRecipientId]
   );
 
   const historyLogs = useMemo(
@@ -139,12 +140,14 @@ export default function HistoryPage({ navigate }) {
   }
 
   return (
-    <div className="screen-enter">
-      <PageHeader
-        eyebrow="STORICO & REPORT · RF-17"
-        title={<><IosEmoji symbol="📊" /> Storico completo. Pronto per il medico.</>}
-        description="Tutto ciò che è stato registrato: farmaci assunti o saltati, alimentazione, visite e attività. Puoi solo esportarlo tu per il medico."
-      />
+    <div className={embedded ? 'history-embedded' : 'screen-enter'}>
+      {!embedded && (
+        <PageHeader
+          eyebrow="STORICO & REPORT · RF-17"
+          title={<><IosEmoji symbol="📊" /> Storico completo. Pronto per il medico.</>}
+          description="Tutto ciò che è stato registrato: farmaci assunti o saltati, alimentazione, visite e attività. Puoi solo esportarlo tu per il medico."
+        />
+      )}
 
       {!recipients.length ? (
         <div className="panel">
@@ -161,7 +164,7 @@ export default function HistoryPage({ navigate }) {
         </div>
       ) : (
         <>
-          {recipients.length > 1 && (
+          {!embedded && recipients.length > 1 && (
             <section className="panel register-toolbar" aria-label="Seleziona assistito">
               <div className="register-recipient-pills" role="group" aria-label="Seleziona assistito">
                 {recipients.map((person) => (
@@ -184,40 +187,7 @@ export default function HistoryPage({ navigate }) {
 
           {feedback && <div className="form-success" role="status">{feedback}</div>}
 
-          <section className="panel export-doctor-card" aria-label="Esportazione dati per il medico">
-            <div className="export-doctor-copy">
-              <span className="eyebrow">SOLO ESPORTAZIONE · PRIVACY GARANTITA</span>
-              <h2><IosEmoji symbol="📄" /> Esporta i dati per il medico</h2>
-              <p>
-                Carmela non condivide mai direttamente questi dati con medici o esterni: genera il riepilogo completo
-                e consegnalo tu in visita, al patronato o al CAF.
-              </p>
-              <div className="export-summary-pills">
-                <span>
-                  <IosEmoji symbol="💊" /> Farmaci svolti: <strong>{medicalSummary.adherence.done}/{medicalSummary.adherence.total}</strong>
-                </span>
-                <span>
-                  <IosEmoji symbol="❌" /> Non svolti: <strong>{medicalSummary.adherence.missed}</strong>
-                </span>
-                <span>
-                  <IosEmoji symbol="🍽️" /> Pasti registrati: <strong>{medicalSummary.nutritionLogs.length}</strong>
-                </span>
-              </div>
-            </div>
-            <div className="export-doctor-actions">
-              <button type="button" className="btn btn-primary" onClick={handleExportPdf}>
-                <Printer size={17} /> Esporta PDF
-              </button>
-              <button type="button" className="btn btn-outline" onClick={handleExportCsv}>
-                <FileSpreadsheet size={17} /> Esporta Excel (CSV)
-              </button>
-              <button type="button" className="btn btn-subtle" onClick={handleExportJson}>
-                <Download size={17} /> Esporta JSON
-              </button>
-            </div>
-          </section>
-
-          <section className="panel task-panel register-panel">
+          <section className="panel task-panel register-panel history-compact-panel">
             <div className="history-v5-toolbar">
               <div className="category-filter-row" role="group" aria-label="Filtra storico per tipo">
                 <button
@@ -304,6 +274,39 @@ export default function HistoryPage({ navigate }) {
                 description="Prova a cambiare filtro o periodo, oppure registra le attività nella sezione Registro."
               />
             )}
+          </section>
+
+          <section className="panel export-doctor-card is-compact-bottom" aria-label="Esportazione dati per il medico">
+            <div className="export-doctor-copy">
+              <span className="eyebrow">REPORT PER IL MEDICO · SOLO ESPORTAZIONE</span>
+              <h2><IosEmoji symbol="📄" /> Esporta storico e report</h2>
+              <p>
+                Carmela non condivide mai questi dati automaticamente: scarica il riepilogo e consegnalo in visita, al
+                patronato o al CAF.
+              </p>
+              <div className="export-summary-pills">
+                <span>
+                  <IosEmoji symbol="💊" /> Farmaci svolti: <strong>{medicalSummary.adherence.done}/{medicalSummary.adherence.total}</strong>
+                </span>
+                <span>
+                  <IosEmoji symbol="❌" /> Non svolti: <strong>{medicalSummary.adherence.missed}</strong>
+                </span>
+                <span>
+                  <IosEmoji symbol="🍽️" /> Pasti registrati: <strong>{medicalSummary.nutritionLogs.length}</strong>
+                </span>
+              </div>
+            </div>
+            <div className="export-doctor-actions">
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleExportPdf}>
+                <Printer size={15} /> Esporta PDF
+              </button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={handleExportCsv}>
+                <FileSpreadsheet size={15} /> Excel (CSV)
+              </button>
+              <button type="button" className="btn btn-subtle btn-sm" onClick={handleExportJson}>
+                <Download size={15} /> JSON
+              </button>
+            </div>
           </section>
 
           <div className="privacy-line">

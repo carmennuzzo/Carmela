@@ -6,7 +6,6 @@ import {
   ChevronRight,
   ChevronUp,
   ClipboardCheck,
-  Clock3,
   House,
   Link2,
   LockKeyhole,
@@ -36,9 +35,8 @@ import { loadProPreviewProfile } from '../lib/professionalProfile.js';
 const carmelina = { id: 'ai', title: 'Carmelina', icon: MessageCircle };
 const primary = [
   { id: 'dashboard', title: 'Home', icon: House },
-  { id: 'tasks', title: 'Registro', icon: ClipboardCheck },
+  { id: 'tasks', title: 'Registro e Storico', icon: ClipboardCheck },
   { id: 'calendar', title: 'Calendario', icon: CalendarDays },
-  { id: 'history', title: 'Storico & Report', icon: Clock3 },
   carmelina,
 ];
 const secondary = [{ id: 'professionals', title: 'Trova supporto', icon: UsersRound }];

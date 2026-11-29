@@ -19,8 +19,12 @@ export default function CalendarPage({ navigate }) {
     <div className="screen-enter">
       <PageHeader
         eyebrow="APPUNTAMENTI E SCADENZE"
-        title={<><IosEmoji symbol="📅" /> Calendario</>}
-        description="Visite mediche, scadenze importanti e impegni del mese in un colpo d’occhio, senza confusione."
+        title={
+          <>
+            <IosEmoji symbol="📅" /> Calendario
+          </>
+        }
+        description="Visite mediche, scadenze importanti e impegni del mese, chiari a colpo d’occhio."
       />
 
       {!recipients.length ? (
@@ -28,7 +32,7 @@ export default function CalendarPage({ navigate }) {
           <EmptyState
             icon={CalendarDays}
             title="Aggiungi prima un assistito"
-            description="Per vedere e salvare visite mediche e scadenze aggiungi prima il profilo della persona che assisti."
+            description="Per vedere e salvare visite mediche e scadenze aggiungi prima la persona che assisti dalla Home."
             action={
               <button type="button" className="btn btn-primary" onClick={() => navigate('dashboard')}>
                 Vai alla Home <ArrowRight size={16} />
@@ -37,28 +41,11 @@ export default function CalendarPage({ navigate }) {
           />
         </div>
       ) : (
-        <>
-          <section className="panel register-toolbar" aria-label="Seleziona assistito">
-            <div className="register-recipient-pills" role="group" aria-label="Seleziona assistito">
-              {recipients.map((person) => (
-                <button
-                  key={person.id}
-                  type="button"
-                  className={`recipient-pill ${activeRecipient?.id === person.id ? 'active' : ''}`}
-                  onClick={() => setSelectedRecipientId(person.id)}
-                >
-                  <strong>{person.nickname}</strong>
-                  {person.relationship && <span>{person.relationship}</span>}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('tasks')}>
-              <IosEmoji symbol="📋" /> Vai al Registro e Attività <ArrowRight size={15} />
-            </button>
-          </section>
-
-          <CalendarSection activeRecipient={activeRecipient} />
-        </>
+        <CalendarSection
+          activeRecipient={activeRecipient}
+          recipients={recipients}
+          onSelectRecipient={setSelectedRecipientId}
+        />
       )}
     </div>
   );
