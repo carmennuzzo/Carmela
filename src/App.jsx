@@ -63,6 +63,7 @@ export default function App() {
   const patient = user.role === 'patient';
   const pagina = professional ? (['pro-area', 'billing', 'professionals', 'account'].includes(page) ? page : 'pro-area')
     : page === 'connections' && !patient ? 'dashboard'
+    : page === 'recipients' && patient ? 'tasks'
     : ['benvenuto', 'percorso'].includes(page) && !percorsoAttivo ? 'dashboard' : page;
   const currentPage = !professional && percorsoAttivo && !percorso.benvenutoVisto && pagina === 'dashboard' ? 'benvenuto' : pagina;
   const Screen = screens[currentPage] || DashboardPage;
@@ -79,7 +80,8 @@ export default function App() {
 
   return <AppLayout key={user.id} currentPage={['history', 'daily'].includes(currentPage) ? 'tasks' : currentPage}
     navigate={navigate} chatOpen={chatOpen} onCloseChat={() => setChatOpen(false)}>
-    <Screen key={currentPage} navigate={navigate} initialTab={currentPage === 'history' ? 'history' : 'today'}
+    <Screen key={currentPage} navigate={navigate}
+      initialTab={currentPage === 'history' ? 'history' : patient && page === 'recipients' ? 'anagrafica' : 'today'}
       recipientFocus={recipientFocus} onRecipientFocus={setRecipientFocus} />
   </AppLayout>;
 }

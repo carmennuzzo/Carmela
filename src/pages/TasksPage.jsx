@@ -5,10 +5,8 @@ import {
   CalendarDays,
   CalendarRange,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   ClipboardCheck,
   Clock3,
   LockKeyhole,
@@ -27,6 +25,9 @@ import RecipientPicker from '../components/ui/RecipientPicker.jsx';
 import IosEmoji from '../components/ui/IosEmoji.jsx';
 import HistoryPage from './HistoryPage.jsx';
 import RegistroSettimanale from '../components/RegistroSettimanale.jsx';
+import { SCHEDE } from './RecipientsPage.jsx';
+import { useProfileData } from '../context/ProfileDataContext.jsx';
+import { esportaPerMedico } from '../lib/esporta.js';
 import {
   LOG_STATUSES,
   PRIORITY_LEVELS,
@@ -98,13 +99,12 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
     puoSu,
   } = useCareData();
 
+  const profileData = useProfileData();
   const today = todayIsoDate();
-  const [activeTab, setActiveTab] = useState(initialTab === 'history' ? 'history' : 'today');
+  const [activeTab, setActiveTab] = useState(initialTab === 'history' ? 'history' : (patient && SCHEDE.some((scheda) => scheda.id === initialTab)) ? initialTab : 'today');
   const [selectedRecipientId, setSelectedRecipientId] = useState(recipientFocus || '');
   const [selectedDate, setSelectedDate] = useState(today);
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [showRoutinesManager, setShowRoutinesManager] = useState(false);
-  const [showReminders, setShowReminders] = useState(false);
 
   // Inline bright composer (no dark modal backdrop)
   const [composerOpen, setComposerOpen] = useState(false);
@@ -324,12 +324,98 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
     }
   }
 
+  // Le schede del profilo (dati, salute, farmaci, documenti, familiari): il paziente le
+  // ha qui, accanto alle sue attività, con le stesse funzioni che ha il caregiver.
+  const schedaProfilo = patient ? SCHEDE.find((scheda) => scheda.id === activeTab) : null;
+  const registroAttivo = ['today', 'week'].includes(activeTab);
+  const esportaProfilo = () => {
+    setError('');
+    const di = (items) => items.filter((item) => item.recipient_id === activeRecipient.id);
+    try {
+      esportaPerMedico({ recipient: activeRecipient, profilo: profileData.profiloDi(activeRecipient.id),
+        patologie: di(profileData.patologie), terapie: di(profileData.terapie) });
+    } catch (err) { setError(err.message); }
+  };
+
+  const pannelloRipetute = activeRecipient && (
+
+      <section className="panel task-panel register-panel routines-drawer" aria-label="Abitudini quotidiane">
+        <div className="task-panel-top">
+          <div>
+            <span className="eyebrow">PIANO QUOTIDIANO</span>
+            <h2>Attività di tutti i giorni per {activeRecipient?.nickname}</h2>
+          </div>
+        </div>
+        {recipientRoutines.length ? (
+          <div className="register-list-simple">
+            {recipientRoutines.map((routine) => (
+              <div key={routine.id} className={`register-row-simple ${routine.is_active === false ? 'routine-paused' : ''}`}>
+                <div className="register-simple-time">
+                  <span className="register-simple-icon">
+                    <IosEmoji symbol={categoryEmoji(routine.category)} />
+                  </span>
+                  <strong>{routine.scheduled_time}</strong>
+                </div>
+                <div className="register-simple-body">
+                  <div className="register-title-line">
+                    <strong>{routine.title}</strong>
+                    <PriorityBadge priority={routine.priority} />
+                  </div>
+                  <p className="register-simple-sub">
+                    Assegnata a {routine.assigned_to_name} · Resp. {routine.responsible_name}
+                  </p>
+                </div>
+                <div className="register-simple-actions">
+                  {puoPianificare && <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => toggleRoutineActive(routine)}
+                  >
+                    {routine.is_active === false ? 'Riattiva' : 'Metti in pausa'}
+                  </button>}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="quiet">Nessuna attività ricorrente impostata.</p>
+        )}
+      </section>
+  );
+
+  const pannelloCommissioni = activeRecipient && (
+
+      <section className="panel task-panel" aria-label="Commissioni in programma">
+        <div className="task-panel-top">
+          <div>
+            <span className="eyebrow">PROMEMORIA</span>
+            <h2>Tutte le commissioni</h2>
+          </div>
+        </div>
+        {recipientOneOffTasks.length ? <div className="register-list-simple">
+          {recipientOneOffTasks.map((task) => (
+            <article className={`register-row-simple ${task.done ? 'status-done' : ''}`} key={task.id}>
+              <time className="register-simple-time" dateTime={task.due_at}>{formatTaskDate(task.due_at)}</time>
+              <div className="register-title-line">
+                <strong>{task.title}</strong>
+                <span className={`status-chip status-${task.done ? 'done' : 'pending'}`}>{task.done ? 'Svolta' : 'Da fare'}</span>
+              </div>
+              {puoRegistrare && <button type="button" className={`btn ${task.done ? 'btn-outline' : 'btn-primary'}`}
+                disabled={busy} onClick={() => updateOneOffTask(task)}>
+                {task.done ? 'Segna da fare' : 'Segna come fatta'}
+              </button>}
+            </article>
+          ))}
+        </div> : <p className="quiet">Nessuna commissione in programma.</p>}
+      </section>
+  );
+
   return (
     <div className="screen-enter activities-screen">
       <PageHeader
         title="Attività"
         action={
-          puoRegistrare && activeTab !== 'history' && !composerOpen ? (
+          puoRegistrare && registroAttivo && !composerOpen ? (
             <button type="button" className="btn btn-primary" disabled={!puoRegistrare} onClick={activeTab === 'week' ? apriComposer : toggleComposer}>
               <Plus size={20} aria-hidden="true" /> Aggiungi attività
             </button>
@@ -355,7 +441,9 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
           <section className="register-toolbar" aria-label="Persona e periodo">
             <RecipientPicker recipients={recipients} selectedId={activeRecipient.id}
               onSelect={(id) => { setSelectedRecipientId(id); setActiveCheckKey(''); setComposerOpen(false); }} />
-            <div className="register-view-tabs" role="group" aria-label="Periodo">
+            <div className="tab-group">
+            {patient && <span className="tab-group-label" id="gruppo-attivita">Le mie attività</span>}
+            <div className="register-view-tabs" role="group" aria-label="Periodo" aria-labelledby={patient ? 'gruppo-attivita' : undefined}>
               <button
                 type="button"
                 aria-pressed={activeTab === 'today'}
@@ -386,10 +474,36 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
               >
                 <BarChart3 size={16} /> Storico e PDF
               </button>
+              {/* Erano due pulsanti che aprivano e chiudevano pannelli: ora sono schede fisse. */}
+              {[['routines', Repeat, 'Ogni giorno'], ['commissioni', Clock3, 'Commissioni']].map(([id, Icon, label]) => (
+                <button key={id} type="button" aria-pressed={activeTab === id} className={activeTab === id ? 'active' : ''}
+                  onClick={() => { setComposerOpen(false); setActiveTab(id); }}>
+                  <Icon size={16} /> {label}
+                </button>
+              ))}
             </div>
+            </div>
+            {patient && <div className="tab-group">
+            <span className="tab-group-label" id="gruppo-scheda">La mia scheda</span>
+            <div className="register-view-tabs profile-section-tabs" role="group" aria-labelledby="gruppo-scheda">
+              {SCHEDE.map(({ id, label, icon: Icon }) => (
+                <button key={id} type="button" aria-pressed={activeTab === id} className={activeTab === id ? 'active' : ''}
+                  onClick={() => { setComposerOpen(false); setActiveTab(id); }}>
+                  <Icon size={16} /> {label}
+                </button>
+              ))}
+            </div>
+            </div>}
           </section>
 
-          {activeTab === 'history' ? (
+          {schedaProfilo ? (
+            <>
+              {error && <div className="form-error" role="alert">{error}</div>}
+              <schedaProfilo.Component key={`${activeRecipient.id}-${activeTab}`} recipient={activeRecipient} navigate={navigate} onExport={esportaProfilo} />
+            </>
+          ) : activeTab === 'routines' ? pannelloRipetute
+            : activeTab === 'commissioni' ? pannelloCommissioni
+            : activeTab === 'history' ? (
             <HistoryPage embedded selectedRecipientIdOverride={activeRecipient?.id} navigate={navigate} />
           ) : activeTab === 'week' && activeRecipient ? (
             <RegistroSettimanale
@@ -503,8 +617,8 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
                         </button>
                       </div>
                     </div>
-                    <details className="care-disclosure">
-                      <summary>Altri dettagli</summary>
+                    <div className="care-section">
+                      <h3 className="care-section-title">Altri dettagli <small>(facoltativi)</small></h3>
                       <div className="care-disclosure-content">
                         <div className="choice-block">
                           <span className="choice-label">Urgenza</span>
@@ -554,7 +668,7 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
                           </label>
                         </div>
                       </div>
-                    </details>
+                    </div>
 
                     <div className="modal-actions">
                       <button type="button" className="btn btn-outline" onClick={() => setComposerOpen(false)}>
@@ -619,16 +733,15 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
                   </p>
                 </div>
 
-                <details className="care-disclosure">
-                  <summary>{categoryFilter === 'all' ? 'Filtra per tipo di attività' : `Filtro: ${REGISTER_CATEGORIES.find((category) => category.id === categoryFilter)?.label}`}</summary>
-                  <label className="care-picker care-disclosure-content">
-                    <span>Tipo di attività</span>
+                <div className="care-section register-filter">
+                  <label className="care-picker">
+                    <span>Mostra</span>
                     <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
                       <option value="all">Tutte le attività</option>
                       {REGISTER_CATEGORIES.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
                     </select>
                   </label>
-                </details>
+                </div>
 
                 {visibleEntries.length ? (
                   <div className="register-list-simple">
@@ -760,104 +873,6 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
                 )}
               </section>
 
-              {/* Calm secondary toggles kept out of the main flow until clicked */}
-              <div className="register-secondary-bar">
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm"
-                  onClick={() => setShowRoutinesManager((v) => !v)}
-                >
-                  <Repeat size={17} /> Attività che si ripetono
-                  {showRoutinesManager ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                </button>
-                {recipientOneOffTasks.length > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() => setShowReminders((v) => !v)}
-                  >
-                    <Clock3 size={15} /> Tutte le commissioni
-                    {showReminders ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                  </button>
-                )}
-              </div>
-
-              {showRoutinesManager && (
-                <section className="panel task-panel register-panel routines-drawer" aria-label="Abitudini quotidiane">
-                  <div className="task-panel-top">
-                    <div>
-                      <span className="eyebrow">PIANO QUOTIDIANO</span>
-                      <h2>Attività di tutti i giorni per {activeRecipient?.nickname}</h2>
-                    </div>
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowRoutinesManager(false)}>
-                      Chiudi
-                    </button>
-                  </div>
-                  {recipientRoutines.length ? (
-                    <div className="register-list-simple">
-                      {recipientRoutines.map((routine) => (
-                        <div key={routine.id} className={`register-row-simple ${routine.is_active === false ? 'routine-paused' : ''}`}>
-                          <div className="register-simple-time">
-                            <span className="register-simple-icon">
-                              <IosEmoji symbol={categoryEmoji(routine.category)} />
-                            </span>
-                            <strong>{routine.scheduled_time}</strong>
-                          </div>
-                          <div className="register-simple-body">
-                            <div className="register-title-line">
-                              <strong>{routine.title}</strong>
-                              <PriorityBadge priority={routine.priority} />
-                            </div>
-                            <p className="register-simple-sub">
-                              Assegnata a {routine.assigned_to_name} · Resp. {routine.responsible_name}
-                            </p>
-                          </div>
-                          <div className="register-simple-actions">
-                            {puoPianificare && <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              onClick={() => toggleRoutineActive(routine)}
-                            >
-                              {routine.is_active === false ? 'Riattiva' : 'Metti in pausa'}
-                            </button>}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="quiet">Nessuna attività ricorrente impostata.</p>
-                  )}
-                </section>
-              )}
-
-              {showReminders && recipientOneOffTasks.length > 0 && (
-                <section className="panel task-panel" aria-label="Commissioni in programma">
-                  <div className="task-panel-top">
-                    <div>
-                      <span className="eyebrow">PROMEMORIA</span>
-                      <h2>Tutte le commissioni</h2>
-                    </div>
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowReminders(false)}>
-                      Chiudi
-                    </button>
-                  </div>
-                  <div className="register-list-simple">
-                    {recipientOneOffTasks.map((task) => (
-                      <article className={`register-row-simple ${task.done ? 'status-done' : ''}`} key={task.id}>
-                        <time className="register-simple-time" dateTime={task.due_at}>{formatTaskDate(task.due_at)}</time>
-                        <div className="register-title-line">
-                          <strong>{task.title}</strong>
-                          <span className={`status-chip status-${task.done ? 'done' : 'pending'}`}>{task.done ? 'Svolta' : 'Da fare'}</span>
-                        </div>
-                        {puoRegistrare && <button type="button" className={`btn ${task.done ? 'btn-outline' : 'btn-primary'}`}
-                          disabled={busy} onClick={() => updateOneOffTask(task)}>
-                          {task.done ? 'Segna da fare' : 'Segna come fatta'}
-                        </button>}
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              )}
             </>
           )}
 

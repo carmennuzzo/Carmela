@@ -44,7 +44,8 @@ export default function AppLayout({ currentPage, navigate, children, chatOpen, o
   const secondary = professional
     ? [{ id: 'billing', title: 'Abbonamento Carmela Pro', icon: ClipboardCheck }, { id: 'ai', title: 'Chiedi a Carmelina', icon: MessageCircle }]
     : [
-      { id: 'recipients', title: patient ? 'La mia salute' : 'Persone che seguo', icon: Heart },
+      // Il paziente ritrova la sua scheda (dati, salute, farmaci, documenti, familiari) in Attività.
+      ...(patient ? [] : [{ id: 'recipients', title: 'Persone che seguo', icon: Heart }]),
       ...(patient ? [{ id: 'connections', title: 'Chi mi aiuta', icon: UsersRound }] : []),
       { id: 'ai', title: 'Chiedi a Carmelina', icon: MessageCircle },
       { id: 'guide', title: 'Guide e video', icon: BookOpen },
