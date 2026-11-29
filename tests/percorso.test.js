@@ -60,3 +60,17 @@ describe('percorso guidato (RF-08, UC-02)', () => {
     assert.equal(indiceValido(-1), 0);
   });
 });
+
+describe('indicatore "per andare avanti"', async () => {
+  const { cosaManca } = await import('../src/lib/percorso.js');
+  it('dice quante informazioni mancano nel profilo e sparisce quando bastano', () => {
+    assert.match(cosaManca('profilo', {}), /nome/);
+    assert.match(cosaManca('profilo', { recipient: { id: 'r', regione: 'Lazio' }, profilo: {} }), /ancora 2 informazioni/);
+    assert.equal(cosaManca('profilo', { recipient: { id: 'r', regione: 'Lazio', anno_nascita: 1950 }, profilo: { comune: 'Roma' } }), null);
+  });
+  it('spiega il requisito degli altri passi', () => {
+    assert.match(cosaManca('salute'), /almeno una patologia/);
+    assert.match(cosaManca('famiglia'), /Invita un familiare/);
+    assert.equal(cosaManca('bonus'), null);
+  });
+});
