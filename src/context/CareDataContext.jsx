@@ -3,11 +3,12 @@ import { useAuth } from './AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
 import { demoCalendarEvents, demoDailyLogs, demoDailyRoutines, demoFamilyCircle, demoRecipients, demoTasks } from '../lib/demoData.js';
 import { REGIONI } from '../../shared/regioni.js';
+import { erroreDb, puo } from '../lib/accesso.js';
 
 // Colonne lette per gli assistiti (schema: supabase/schema.sql).
 const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,created_at';
 const COLONNE_ROUTINE = 'id,recipient_id,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,priority,is_active,created_at';
-const COLONNE_LOG = 'id,recipient_id,routine_id,log_date,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,priority,status,completed_by_name,completed_at,notes,created_at';
+const COLONNE_LOG = 'id,recipient_id,routine_id,log_date,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,priority,status,completed_by_name,performed_by_name,completed_at,notes,created_at';
 const COLONNE_CALENDARIO = 'id,recipient_id,event_type,title,event_date,event_time,location,responsible_name,priority,notes,done,created_at';
 
 /** Regione e anno di nascita sono facoltativi: vuoto → null; valori impossibili → errore chiaro. */
@@ -24,6 +25,9 @@ const CareContext = createContext(null);
 
 // TEAM 2 — repository for care recipients, tasks, and daily register.
 // DEMO: ephemeral React state. LIVE: Supabase with RLS; no localStorage for patient data.
+// Gli assistiti caricati sono quelli che l'utente vede: i propri, quelli del cerchio
+// di cui fa parte e, per un paziente, il suo. accessi dice con quale livello
+// (src/lib/accesso.js). Sulle tabelle figlie caregiver_id lo imposta il database.
 export function CareDataProvider({ children }) {
   const { user, isLiveMode } = useAuth();
   const [recipients, setRecipients] = useState([]);
@@ -31,6 +35,7 @@ export function CareDataProvider({ children }) {
   const [routines, setRoutines] = useState([]);
   const [dailyLogs, setDailyLogs] = useState([]);
   const [calendarEvents, setCalendarEvents] = useState([]);
+  const [accessi, setAccessi] = useState({}); // recipient_id → { access, owner_name }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [registerNotice, setRegisterNotice] = useState('');
@@ -42,10 +47,12 @@ export function CareDataProvider({ children }) {
       setRoutines([]);
       setDailyLogs([]);
       setCalendarEvents([]);
+      setAccessi({});
       setRegisterNotice('');
       return;
     }
     if (!isLiveMode) {
+      setAccessi(Object.fromEntries(demoRecipients.map((r) => [r.id, { access: 'proprietario', owner_name: user.name }])));
       setRecipients(demoRecipients);
       setTasks(demoTasks);
       setRoutines(demoDailyRoutines);
@@ -57,13 +64,15 @@ export function CareDataProvider({ children }) {
     setLoading(true);
     setError('');
     setRegisterNotice('');
-    const [recipientResult, taskResult, routineResult, logResult, calendarResult] = await Promise.all([
+    const [recipientResult, taskResult, routineResult, logResult, calendarResult, accessResult] = await Promise.all([
       supabase.from('care_recipients').select(COLONNE_ASSISTITO).order('created_at', { ascending: false }),
       supabase.from('care_tasks').select('id,recipient_id,title,due_at,done').order('due_at', { ascending: true }),
       supabase.from('daily_routines').select(COLONNE_ROUTINE).order('scheduled_time', { ascending: true }),
       supabase.from('daily_activity_logs').select(COLONNE_LOG).order('log_date', { ascending: false }),
       supabase.from('care_calendar_events').select(COLONNE_CALENDARIO).order('event_date', { ascending: true }),
+      supabase.rpc('my_recipient_access'),
     ]);
+    setAccessi(Object.fromEntries((accessResult.data || []).map((a) => [a.recipient_id, { access: a.access, owner_name: a.owner_name }])));
     if (recipientResult.error || taskResult.error) {
       setError(recipientResult.error?.message || taskResult.error?.message || 'Impossibile caricare i dati.');
     } else {
@@ -92,13 +101,15 @@ export function CareDataProvider({ children }) {
     if (!isLiveMode) {
       const record = { id: crypto.randomUUID(), nickname: nickname.trim(), relationship: relationship.trim(), ...facoltativi, created_at: new Date().toISOString() };
       setRecipients((items) => [record, ...items]);
+      setAccessi((m) => ({ ...m, [record.id]: { access: 'proprietario', owner_name: user.name } }));
       return record;
     }
     const { data, error: dbError } = await supabase.from('care_recipients')
       .insert({ caregiver_id: user.id, nickname: nickname.trim(), relationship: relationship.trim(), ...facoltativi })
       .select(COLONNE_ASSISTITO).single();
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setRecipients((items) => [data, ...items]);
+    setAccessi((m) => ({ ...m, [data.id]: { access: 'proprietario', owner_name: user.name } }));
     return data;
   }
 
@@ -108,7 +119,7 @@ export function CareDataProvider({ children }) {
     const dati = { nickname: nickname.trim(), relationship: (relationship || '').trim(), ...datiFacoltativi({ regione, anno_nascita }) };
     if (isLiveMode) {
       const { data, error: dbError } = await supabase.from('care_recipients').update(dati).eq('id', id).select(COLONNE_ASSISTITO).single();
-      if (dbError) throw dbError;
+      if (dbError) throw erroreDb(dbError);
       setRecipients((items) => items.map((item) => item.id === id ? data : item));
       return data;
     }
@@ -125,9 +136,9 @@ export function CareDataProvider({ children }) {
       return record;
     }
     const { data, error: dbError } = await supabase.from('care_tasks')
-      .insert({ caregiver_id: user.id, recipient_id, title: title.trim(), due_at: new Date(due_at).toISOString(), done: false })
+      .insert({ recipient_id, title: title.trim(), due_at: new Date(due_at).toISOString(), done: false })
       .select('id,title,recipient_id,due_at,done').single();
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setTasks((items) => [...items, data]);
     return data;
   }
@@ -138,7 +149,7 @@ export function CareDataProvider({ children }) {
       return;
     }
     const { error: dbError } = await supabase.from('care_tasks').update({ done: !task.done }).eq('id', task.id);
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setTasks((items) => items.map((item) => item.id === task.id ? { ...item, done: !item.done } : item));
   }
 
@@ -164,9 +175,9 @@ export function CareDataProvider({ children }) {
       return record;
     }
     const { data, error: dbError } = await supabase.from('daily_routines')
-      .insert({ caregiver_id: user.id, ...payload })
+      .insert(payload)
       .select(COLONNE_ROUTINE).single();
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setRoutines((items) => [...items, data]);
     return data;
   }
@@ -178,17 +189,18 @@ export function CareDataProvider({ children }) {
       return;
     }
     const { error: dbError } = await supabase.from('daily_routines').update({ is_active: nextActive }).eq('id', routine.id);
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setRoutines((items) => items.map((r) => r.id === routine.id ? { ...r, is_active: nextActive } : r));
   }
 
-  async function recordDailyEntry({ entry, status, completed_by_name, notes }) {
+  // Chi registra firma con il proprio account (in live lo scrive il database:
+  // completed_by_name e completed_at). performed_by_name è facoltativo: chi ha
+  // svolto l'attività, se è un'altra persona.
+  async function recordDailyEntry({ entry, status, performed_by_name, notes }) {
     if (!user) throw new Error('Accesso richiesto');
     const finalStatus = status || 'done';
-    const actor = (completed_by_name || '').trim();
-    if (finalStatus !== 'pending' && !actor) {
-      throw new Error('Indica chi ha gestito o svolto l’attività.');
-    }
+    const svoltaDa = finalStatus === 'pending' ? '' : (performed_by_name || '').trim().slice(0, 80);
+    const firma = finalStatus === 'pending' ? '' : user.name;
     const nowIso = finalStatus === 'pending' ? null : new Date().toISOString();
     const cleanNotes = (notes ?? entry.notes ?? '').trim();
 
@@ -197,7 +209,8 @@ export function CareDataProvider({ children }) {
         setDailyLogs((items) => items.map((item) => item.id === entry.id ? {
           ...item,
           status: finalStatus,
-          completed_by_name: finalStatus === 'pending' ? '' : actor,
+          completed_by_name: firma,
+          performed_by_name: svoltaDa,
           completed_at: nowIso,
           notes: cleanNotes,
         } : item));
@@ -216,7 +229,8 @@ export function CareDataProvider({ children }) {
         assigned_to_name: entry.assigned_to_name || '',
         priority: entry.priority || 'normal',
         status: finalStatus,
-        completed_by_name: finalStatus === 'pending' ? '' : actor,
+        completed_by_name: firma,
+        performed_by_name: svoltaDa,
         completed_at: nowIso,
         notes: cleanNotes,
         created_at: new Date().toISOString(),
@@ -227,22 +241,16 @@ export function CareDataProvider({ children }) {
 
     if (entry.id) {
       const { data, error: dbError } = await supabase.from('daily_activity_logs')
-        .update({
-          status: finalStatus,
-          completed_by_name: finalStatus === 'pending' ? '' : actor,
-          completed_at: nowIso,
-          notes: cleanNotes,
-        })
+        .update({ status: finalStatus, performed_by_name: svoltaDa, notes: cleanNotes })
         .eq('id', entry.id)
         .select(COLONNE_LOG).single();
-      if (dbError) throw dbError;
+      if (dbError) throw erroreDb(dbError);
       setDailyLogs((items) => items.map((item) => item.id === entry.id ? data : item));
       return data;
     }
 
     const { data, error: dbError } = await supabase.from('daily_activity_logs')
       .insert({
-        caregiver_id: user.id,
         recipient_id: entry.recipient_id,
         routine_id: entry.routine_id || null,
         log_date: entry.log_date,
@@ -254,22 +262,20 @@ export function CareDataProvider({ children }) {
         assigned_to_name: entry.assigned_to_name || '',
         priority: entry.priority || 'normal',
         status: finalStatus,
-        completed_by_name: finalStatus === 'pending' ? '' : actor,
-        completed_at: nowIso,
+        performed_by_name: svoltaDa,
         notes: cleanNotes,
       })
       .select(COLONNE_LOG).single();
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setDailyLogs((items) => [data, ...items]);
     return data;
   }
 
-  async function addAdHocLog({ recipient_id, log_date, category, title, scheduled_time, responsible_name, assigned_to_name, priority, status, completed_by_name, notes }) {
+  async function addAdHocLog({ recipient_id, log_date, category, title, scheduled_time, responsible_name, assigned_to_name, priority, status, performed_by_name, notes }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!recipient_id || !log_date || !title?.trim()) throw new Error('Compila assistito, data e descrizione.');
     const finalStatus = status || 'done';
-    const actor = (completed_by_name || assigned_to_name || user.name || '').trim();
-    if (finalStatus !== 'pending' && !actor) throw new Error('Indica chi ha registrato o svolto l’attività.');
+    const svoltaDa = finalStatus === 'pending' ? '' : (performed_by_name || '').trim().slice(0, 80);
     const payload = {
       recipient_id,
       routine_id: null,
@@ -279,23 +285,26 @@ export function CareDataProvider({ children }) {
       dosage_or_details: '',
       scheduled_time: scheduled_time || '',
       responsible_name: (responsible_name || user.name || '').trim(),
-      assigned_to_name: (assigned_to_name || actor).trim(),
+      assigned_to_name: (assigned_to_name || svoltaDa || user.name || '').trim(),
       priority: priority || 'normal',
       status: finalStatus,
-      completed_by_name: finalStatus === 'pending' ? '' : actor,
-      completed_at: finalStatus === 'pending' ? null : new Date().toISOString(),
+      performed_by_name: svoltaDa,
       notes: (notes || '').trim(),
     };
 
     if (!isLiveMode) {
-      const created = { id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString() };
+      const created = {
+        id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString(),
+        completed_by_name: finalStatus === 'pending' ? '' : user.name,
+        completed_at: finalStatus === 'pending' ? null : new Date().toISOString(),
+      };
       setDailyLogs((items) => [created, ...items]);
       return created;
     }
     const { data, error: dbError } = await supabase.from('daily_activity_logs')
-      .insert({ caregiver_id: user.id, ...payload })
+      .insert(payload)
       .select(COLONNE_LOG).single();
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setDailyLogs((items) => [data, ...items]);
     return data;
   }
@@ -321,9 +330,9 @@ export function CareDataProvider({ children }) {
       return created;
     }
     const { data, error: dbError } = await supabase.from('care_calendar_events')
-      .insert({ caregiver_id: user.id, ...payload })
+      .insert(payload)
       .select(COLONNE_CALENDARIO).single();
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setCalendarEvents((items) => [...items, data]);
     return data;
   }
@@ -335,7 +344,7 @@ export function CareDataProvider({ children }) {
       return;
     }
     const { error: dbError } = await supabase.from('care_calendar_events').update({ done: nextDone }).eq('id', eventItem.id);
-    if (dbError) throw dbError;
+    if (dbError) throw erroreDb(dbError);
     setCalendarEvents((items) => items.map((item) => item.id === eventItem.id ? { ...item, done: nextDone } : item));
   }
 
@@ -349,6 +358,7 @@ export function CareDataProvider({ children }) {
     });
     dailyLogs.forEach((l) => {
       if (l.completed_by_name) names.add(l.completed_by_name);
+      if (l.performed_by_name) names.add(l.performed_by_name);
     });
     calendarEvents.forEach((ev) => {
       if (ev.responsible_name) names.add(ev.responsible_name);
@@ -356,8 +366,18 @@ export function CareDataProvider({ children }) {
     return Array.from(names);
   }, [user?.name, isLiveMode, routines, dailyLogs, calendarEvents]);
 
+  /** Livello di accesso all'assistito (src/lib/accesso.js), o null. */
+  const accessoDi = useCallback((recipientId) => accessi[recipientId]?.access || null, [accessi]);
+  /** true se sull'assistito si può fare un'azione che richiede quel livello. */
+  const puoSu = useCallback((recipientId, livello) => puo(accessi[recipientId]?.access, livello), [accessi]);
+  /** Nome del caregiver principale, per gli assistiti condivisi. */
+  const proprietarioDi = useCallback((recipientId) => accessi[recipientId]?.owner_name || '', [accessi]);
+
   const value = useMemo(() => ({
     recipients,
+    accessoDi,
+    puoSu,
+    proprietarioDi,
     tasks,
     routines,
     dailyLogs,
@@ -377,7 +397,7 @@ export function CareDataProvider({ children }) {
     addAdHocLog,
     addCalendarEvent,
     toggleCalendarEventDone,
-  }), [recipients, tasks, routines, dailyLogs, calendarEvents, circlePeople, loading, error, registerNotice, reload]);
+  }), [recipients, tasks, routines, dailyLogs, calendarEvents, circlePeople, loading, error, registerNotice, reload, accessoDi, puoSu, proprietarioDi]);
 
   return <CareContext.Provider value={value}>{children}</CareContext.Provider>;
 }

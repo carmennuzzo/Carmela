@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Clock3, FileDown, Pencil, Pill, Plus, ScanBarcode, Search, ShieldAlert, Trash2 } from 'lucide-react';
 import Modal from '../../components/Modal.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
+import { useCareData } from '../../context/CareDataContext.jsx';
 import { useProfileData } from '../../context/ProfileDataContext.jsx';
 import { cercaFarmaci, estraiAic, trovaPerAic } from '../../lib/farmaci.js';
 import BarcodeScanner from './BarcodeScanner.jsx';
@@ -12,6 +13,7 @@ const VUOTO = { farmaco: '', principio_attivo: '', aic: '', dose: '', orari: '',
 // RF-19: scansione del codice a barre. RF-17: esportazione per il medico.
 export default function TerapieTab({ recipient, onExport }) {
   const { terapie, aggiungiTerapia, modificaTerapia, rimuoviTerapia } = useProfileData();
+  const modificabile = useCareData().puoSu(recipient.id, 'terapie');
   const elenco = terapie.filter((t) => t.recipient_id === recipient.id);
   const [modal, setModal] = useState(null); // null | { terapia?: object }
   const [error, setError] = useState('');
@@ -21,7 +23,7 @@ export default function TerapieTab({ recipient, onExport }) {
       <div><span className="eyebrow">TERAPIE E FARMACI</span><h2>Cosa prende {recipient.nickname}</h2></div>
       <div className="heading-actions">
         <button className="btn btn-outline btn-sm" type="button" onClick={onExport} disabled={!elenco.length}><FileDown size={15}/> Esporta per il medico</button>
-        <button className="btn btn-primary btn-sm" type="button" onClick={() => setModal({})}><Plus size={15}/> Aggiungi farmaco</button>
+        {modificabile && <button className="btn btn-primary btn-sm" type="button" onClick={() => setModal({})}><Plus size={15}/> Aggiungi farmaco</button>}
       </div>
     </div>
     {elenco.length ? <ul className="item-list">
@@ -33,10 +35,10 @@ export default function TerapieTab({ recipient, onExport }) {
           <span className="time-chips">{t.orari.map((o) => <span key={o} className="time-chip"><Clock3 size={12}/>{o}</span>)}</span>
           {t.note && <small>{t.note}</small>}
         </span>
-        <span className="row-actions">
+        {modificabile && <span className="row-actions">
           <button className="icon-btn" type="button" aria-label={`Modifica ${t.farmaco}`} onClick={() => setModal({ terapia: t })}><Pencil size={16}/></button>
           <button className="icon-btn" type="button" aria-label={`Elimina ${t.farmaco}`} onClick={() => rimuoviTerapia(t.id).catch((e) => setError(e.message))}><Trash2 size={16}/></button>
-        </span>
+        </span>}
       </li>)}
     </ul> : <EmptyState icon={Pill} title="Nessun farmaco" description="Aggiungi i farmaci: li ritrovi ogni giorno nei promemoria e puoi stampare l’elenco per il medico." />}
     {error && <div role="alert" className="form-error">{error}</div>}

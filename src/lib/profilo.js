@@ -204,13 +204,13 @@ export function etichettaPermesso(id) {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const TELEFONO = /^\+?[\d\s]{8,15}$/;
 
+// L'invito arriva nell'area Carmela del familiare: serve l'email del suo account.
 export function normalizzaInvito(input) {
   const nome = String(input.nome ?? '').trim();
   if (!nome) throw new Error('Indica il nome del familiare.');
-  const contatto = String(input.contatto ?? '').trim();
-  if (!EMAIL.test(contatto) && !TELEFONO.test(contatto)) throw new Error('Inserisci una email o un numero di telefono validi.');
+  const contatto = String(input.contatto ?? '').trim().toLowerCase();
+  if (!EMAIL.test(contatto)) throw new Error('Inserisci l’email con cui il familiare usa Carmela.');
   if (!PERMESSI.some((p) => p.id === input.permesso)) throw new Error('Scegli un permesso.');
   return { nome: nome.slice(0, 70), contatto: contatto.slice(0, 120), rapporto: String(input.rapporto ?? '').trim().slice(0, 40), permesso: input.permesso };
 }

@@ -18,6 +18,7 @@ import {
   buildPrintableReportHtml,
   categoryEmoji,
   categoryLabel,
+  descriviFirma,
   exportMedicalCsv,
   exportMedicalJson,
   filterHistoryLogs,
@@ -287,7 +288,7 @@ export default function HistoryPage({ navigate }) {
                           <span><IosEmoji symbol="🏷️" /> {categoryLabel(log.category)}</span>
                           <span>
                             <IosEmoji symbol="👤" /> {log.status === 'missed' ? 'Segnalata da' : 'Svolta da'}{' '}
-                            <strong>{log.completed_by_name || '—'}</strong>
+                            <strong>{descriviFirma(log) || '—'}</strong>
                             {log.completed_at ? ` (${formatTimeFromIso(log.completed_at)})` : ''}
                           </span>
                           {log.responsible_name && <span>Resp: {log.responsible_name}</span>}

@@ -125,10 +125,11 @@ describe('documenti (RF-14, RF-21, RF-38)', () => {
 });
 
 describe('cerchio familiare (RF-04)', () => {
-  it('accetta email o telefono e un permesso valido', () => {
+  it('accetta un’email (l’invito arriva all’account) e un permesso valido', () => {
     assert.equal(normalizzaInvito({ nome: 'Luca', contatto: 'luca@esempio.it', permesso: 'lettura' }).permesso, 'lettura');
-    assert.ok(normalizzaInvito({ nome: 'Anna', contatto: '+39 333 1234567', permesso: 'terapie' }));
-    assert.throws(() => normalizzaInvito({ nome: 'Luca', contatto: 'luca', permesso: 'lettura' }), /email o un numero/);
+    assert.equal(normalizzaInvito({ nome: 'Luca', contatto: ' Luca@Esempio.IT ', permesso: 'lettura' }).contatto, 'luca@esempio.it');
+    assert.throws(() => normalizzaInvito({ nome: 'Anna', contatto: '+39 333 1234567', permesso: 'terapie' }), /email/);
+    assert.throws(() => normalizzaInvito({ nome: 'Luca', contatto: 'luca', permesso: 'lettura' }), /email/);
     assert.throws(() => normalizzaInvito({ nome: 'Luca', contatto: 'luca@esempio.it', permesso: 'admin' }), /permesso/);
     assert.throws(() => normalizzaInvito({ nome: ' ', contatto: 'luca@esempio.it', permesso: 'lettura' }), /nome/);
     assert.ok(RAPPORTI.includes('Infermiere/a') && RAPPORTI.some((r) => r.startsWith('OSS')));

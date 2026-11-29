@@ -12,8 +12,9 @@ const euro = (v) => v == null ? null : Number(v).toLocaleString('it-IT', { style
 // RF-03: anagrafica con codice fiscale, età, regione e città, rapporto, medico di base,
 // ISEE e riconoscimenti già ottenuti. RF-05/RF-38: capacità di dare il consenso.
 export default function AnagraficaTab({ recipient, navigate }) {
-  const { updateRecipient } = useCareData();
+  const { updateRecipient, puoSu } = useCareData();
   const { profiloDi, salvaProfilo } = useProfileData();
+  const modificabile = puoSu(recipient.id, 'completo');
   const profilo = profiloDi(recipient.id);
   const [open, setOpen] = useState(false);
 
@@ -39,7 +40,7 @@ export default function AnagraficaTab({ recipient, navigate }) {
   return <div className="panel profile-tab">
     <div className="panel-heading">
       <div><span className="eyebrow">ANAGRAFICA</span><h2>Chi è {recipient.nickname}</h2></div>
-      <button className="btn btn-outline btn-sm" type="button" onClick={() => setOpen(true)}><Pencil size={15}/> Modifica</button>
+      {modificabile && <button className="btn btn-outline btn-sm" type="button" onClick={() => setOpen(true)}><Pencil size={15}/> Modifica</button>}
     </div>
     <dl className="facts-grid">
       {fatti.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v ? '' : 'is-empty'}>{v || 'Da compilare'}</dd></div>)}

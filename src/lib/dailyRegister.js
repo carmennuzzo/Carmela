@@ -18,6 +18,20 @@ export const LOG_STATUSES = {
   missed: 'Non svolta',
 };
 
+/**
+ * Chi ha svolto una voce del registro, come testo da mostrare.
+ * completed_by_name è l'account che l'ha registrata (lo scrive il database);
+ * performed_by_name è chi l'ha svolta davvero, se l'ha indicato chi registra.
+ * Quando sono persone diverse si mostrano entrambi.
+ */
+export function descriviFirma(log) {
+  if (!log || log.status === 'pending') return '';
+  const svolta = (log.performed_by_name || '').trim();
+  const account = (log.completed_by_name || '').trim();
+  if (svolta && account && svolta !== account) return `${svolta} (registrata da ${account})`;
+  return svolta || account || '—';
+}
+
 export function categoryMeta(categoryId) {
   return REGISTER_CATEGORIES.find((item) => item.id === categoryId) || REGISTER_CATEGORIES[4];
 }
@@ -109,6 +123,7 @@ export function buildDayEntries({ routines = [], logs = [], recipientId, date })
         priority: routine.priority || 'normal',
         status: 'pending',
         completed_by_name: '',
+        performed_by_name: '',
         completed_at: null,
         notes: '',
         entryType: 'routine',
@@ -200,6 +215,7 @@ export function exportMedicalCsv(summary) {
     'Responsabile',
     'Assegnato a',
     'Svolta da',
+    'Registrata da (account)',
     'Ora registrazione',
     'Dettagli e note',
   ];
@@ -212,6 +228,7 @@ export function exportMedicalCsv(summary) {
     LOG_STATUSES[log.status] || log.status,
     log.responsible_name || '',
     log.assigned_to_name || '',
+    log.performed_by_name || log.completed_by_name || '',
     log.completed_by_name || '',
     formatTimeFromIso(log.completed_at),
     log.notes || '',
@@ -254,7 +271,7 @@ function renderLogRows(logs) {
         <td>${escapeHtml(log.scheduled_time || '—')}</td>
         <td><strong>${escapeHtml(log.title)}</strong>${log.notes ? `<div class="note">${escapeHtml(log.notes)}</div>` : ''}</td>
         <td><span class="badge status-${escapeHtml(log.status)}">${escapeHtml(LOG_STATUSES[log.status] || log.status)}</span></td>
-        <td>${escapeHtml(log.completed_by_name || '—')}${log.completed_at ? ` (${escapeHtml(formatTimeFromIso(log.completed_at))})` : ''}</td>
+        <td>${escapeHtml(descriviFirma(log) || '—')}${log.completed_at ? ` (${escapeHtml(formatTimeFromIso(log.completed_at))})` : ''}</td>
         <td>${escapeHtml(log.responsible_name || '—')}</td>
       </tr>`
     )
