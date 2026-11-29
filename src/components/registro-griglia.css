@@ -83,3 +83,9 @@
   .griglia-riquadri, .griglia-sotto { grid-template-columns: 1fr; }
   .griglia-nuova { margin-left: 0; }
 }
+
+/* Intestazione della scheda assistito (RecipientsPage): contatti del medico ed export */
+.profile-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.profile-action { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid #e3e9e5; border-radius: 12px; color: #36515a; background: #fff; }
+.profile-action:hover { background: #f4f8f6; }
+.profile-open-tasks { margin-top: 10px; }

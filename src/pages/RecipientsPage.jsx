@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { CollegamentiSezione } from './ConnectionsPage.jsx';
-import { ArrowRight, FileText, Heart, IdCard, Link2, LockKeyhole, Pill, Plus, ShieldAlert, Stethoscope, UsersRound } from 'lucide-react';
+import { ArrowRight, CalendarRange, FileDown, FileText, Heart, IdCard, Link2, LockKeyhole, Mail, Phone, Pill, Plus, ShieldAlert, Stethoscope, UsersRound } from 'lucide-react';
 import { useCareData } from '../context/CareDataContext.jsx';
 import { useProfileData } from '../context/ProfileDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
@@ -16,16 +16,27 @@ import PatologieTab from './profilo/PatologieTab.jsx';
 import TerapieTab from './profilo/TerapieTab.jsx';
 import DocumentiTab from './profilo/DocumentiTab.jsx';
 import CerchioTab from './profilo/CerchioTab.jsx';
+import RegistroSettimanale from '../components/RegistroSettimanale.jsx';
 import './profilo/profilo.css';
 
 const FORM_VUOTO = { nickname: '', relationship: '', regione: '', anno_nascita: '' };
 
+// Scheda "Registro": la settimana dell'assistito (chi ha fatto cosa e quando), come
+// nello schizzo di Mario. Le azioni portano al Registro del giorno o allo storico.
+function RegistroTab({ recipient, navigate, onScheda }) {
+  const { puoSu } = useCareData();
+  return <RegistroSettimanale recipient={recipient} puoRegistrare={puoSu(recipient.id, 'terapie')}
+    onNuovaVoce={() => navigate('tasks', recipient.id)} onApriGiorno={() => navigate('tasks', recipient.id)}
+    onVediStorico={() => navigate('history', recipient.id)} onInvita={() => onScheda('cerchio')} navigate={navigate} />;
+}
+
 const SCHEDE = [
   { id: 'anagrafica', label: 'Anagrafica', icon: IdCard, Component: AnagraficaTab },
-  { id: 'patologie', label: 'Patologie', icon: Stethoscope, Component: PatologieTab },
+  { id: 'registro', label: 'Registro', icon: CalendarRange, Component: RegistroTab },
   { id: 'terapie', label: 'Terapie', icon: Pill, Component: TerapieTab },
+  { id: 'patologie', label: 'Patologie', icon: Stethoscope, Component: PatologieTab },
   { id: 'documenti', label: 'Documenti', icon: FileText, Component: DocumentiTab },
-  { id: 'cerchio', label: 'Cerchia familiare', icon: UsersRound, Component: CerchioTab },
+  { id: 'cerchio', label: 'Cerchia', icon: UsersRound, Component: CerchioTab },
 ];
 
 /** RNF-32: un solo "prossimo passo", nell'ordine del percorso guidato (RF-08). */
@@ -61,7 +72,8 @@ export default function RecipientsPage({
     if (typeof window === 'undefined' || !window.sessionStorage) return null;
     return window.sessionStorage.getItem('carmela.selectedRecipientId') || null;
   });
-  const [scheda, setScheda] = useState('anagrafica');
+  // Come nello schizzo di Mario, la scheda si apre sul registro della settimana.
+  const [scheda, setScheda] = useState('registro');
   const [internalOpen, setInternalOpen] = useState(false);
   const [form, setForm] = useState(FORM_VUOTO);
   const [busy, setBusy] = useState(false);
@@ -137,9 +149,23 @@ export default function RecipientsPage({
         <div className="panel recipient-profile">
           <div className="recipient-profile-top">
             <span className="profile-heart-avatar"><Heart size={32} strokeWidth={1.45}/></span>
-            <div className="profile-heading"><span className="eyebrow">PROFILO DELL’ASSISTITO</span><h2>{selected.nickname}</h2><p>{[selected.relationship || 'Assistito', datiSelezionato.profilo.comune || selected.regione].filter(Boolean).join(' · ')}</p>{!proprietario && accesso && <span className="account-role-pill">Condiviso da {proprietarioDi(selected.id) || 'un caregiver'} · {ETICHETTE_ACCESSO[accesso]}</span>}</div>
-            <button className="text-link" type="button" onClick={() => navigate('tasks')}>{aperti} {aperti === 1 ? 'attività aperta' : 'attività aperte'} <ArrowRight size={15}/></button>
+            <div className="profile-heading"><span className="eyebrow">PROFILO DELL’ASSISTITO</span><h2>{selected.nickname}</h2><p>{[
+              selected.relationship || 'Assistito',
+              selected.anno_nascita && `${new Date().getFullYear() - selected.anno_nascita} anni`,
+              selected.regione || datiSelezionato.profilo.comune,
+              datiSelezionato.profilo.medico_base && `Medico di base: ${datiSelezionato.profilo.medico_base}`,
+            ].filter(Boolean).join(' · ')}</p>{!proprietario && accesso && <span className="account-role-pill">Condiviso da {proprietarioDi(selected.id) || 'un caregiver'} · {ETICHETTE_ACCESSO[accesso]}</span>}</div>
+            {/* Come nello schizzo di Mario: contatti del medico ed export a portata di mano. */}
+            <div className="profile-actions">
+              {datiSelezionato.profilo.medico_telefono && <a className="icon-btn profile-action" href={`tel:${datiSelezionato.profilo.medico_telefono.replace(/\s/g, '')}`} aria-label={`Chiama il medico di ${selected.nickname}`} title="Chiama il medico"><Phone size={17}/></a>}
+              {datiSelezionato.profilo.medico_email && <a className="icon-btn profile-action" href={`mailto:${datiSelezionato.profilo.medico_email}`} aria-label={`Scrivi al medico di ${selected.nickname}`} title="Scrivi al medico"><Mail size={17}/></a>}
+              <button className="btn btn-outline btn-sm" type="button" onClick={() => {
+                setExportError('');
+                try { esportaPerMedico(datiSelezionato); } catch (err) { setExportError(err.message); }
+              }}><FileDown size={15}/> Esporta per il medico</button>
+            </div>
           </div>
+          <button className="text-link profile-open-tasks" type="button" onClick={() => navigate('tasks', selected.id)}>{aperti} {aperti === 1 ? 'attività aperta' : 'attività aperte'} <ArrowRight size={15}/></button>
           {!proprietario ? null : passo ? <button type="button" className="next-step" onClick={() => setScheda(passo.scheda)}>
             <span className="eyebrow">PROSSIMO PASSO</span><strong>{passo.testo}</strong><small>{passo.dettaglio}</small><ArrowRight size={18}/>
           </button> : <div className="next-step is-done"><span className="eyebrow">PROFILO COMPLETO</span><strong>Ottimo lavoro.</strong><small>Ora chiedi a Carmelina quali aiuti spettano a {selected.nickname}.</small></div>}
@@ -151,7 +177,7 @@ export default function RecipientsPage({
           </button>)}
         </nav>
 
-        <Scheda key={`${selected.id}-${scheda}`} recipient={selected} navigate={navigate} onExport={() => {
+        <Scheda key={`${selected.id}-${scheda}`} recipient={selected} navigate={navigate} onScheda={setScheda} onExport={() => {
           setExportError('');
           try { esportaPerMedico(datiSelezionato); } catch (err) { setExportError(err.message); }
         }} />

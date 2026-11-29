@@ -54,10 +54,10 @@ begin
   delete from public.care_connections where caregiver_id = maria or patient_id = paziente;
   delete from public.care_recipients where caregiver_id = maria or caregiver_id = paziente;
 
-  insert into public.care_recipients (caregiver_id, nickname, relationship, regione, anno_nascita)
-    values (maria, 'Antonio', 'Papà', 'Campania', 1948) returning id into antonio;
-  insert into public.care_recipients (caregiver_id, nickname, relationship, regione, anno_nascita)
-    values (maria, 'Lucia', 'Zia', 'Lazio', null) returning id into lucia;
+  insert into public.care_recipients (caregiver_id, nickname, relationship, regione, anno_nascita, sesso)
+    values (maria, 'Antonio', 'Papà', 'Campania', 1948, 'm') returning id into antonio;
+  insert into public.care_recipients (caregiver_id, nickname, relationship, regione, anno_nascita, sesso)
+    values (maria, 'Lucia', 'Zia', 'Lazio', null, 'f') returning id into lucia;
 
   -- Profilo esteso, patologie, terapie e cerchio di Antonio.
   insert into public.recipient_profiles (recipient_id, caregiver_id, comune, medico_base, medico_telefono,

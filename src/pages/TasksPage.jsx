@@ -77,7 +77,7 @@ function buildCalmSubtitle(entry) {
 /**
  * Registro attività semplificato e diretto con Storico & Report integrato.
  */
-export default function TasksPage({ navigate, initialTab = 'today' }) {
+export default function TasksPage({ navigate, initialTab = 'today', recipientFocus = null }) {
   const { user, isLiveMode } = useAuth();
   const {
     recipients,
@@ -97,7 +97,8 @@ export default function TasksPage({ navigate, initialTab = 'today' }) {
 
   const today = todayIsoDate();
   const [activeTab, setActiveTab] = useState(initialTab === 'history' ? 'history' : 'today');
-  const [selectedRecipientId, setSelectedRecipientId] = useState('');
+  // Aperto dalla scheda di un assistito, parte da quell'assistito.
+  const [selectedRecipientId, setSelectedRecipientId] = useState(recipientFocus || '');
   const [selectedDate, setSelectedDate] = useState(today);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [showRoutinesManager, setShowRoutinesManager] = useState(false);

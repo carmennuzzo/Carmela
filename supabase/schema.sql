@@ -76,6 +76,11 @@ create table if not exists public.care_recipients (
 create index if not exists idx_care_recipients_owner on public.care_recipients(caregiver_id);
 comment on column public.care_recipients.regione is 'Regione di residenza (facoltativa): filtra le fonti regionali di Carmelina.';
 comment on column public.care_recipients.anno_nascita is 'Anno di nascita (facoltativo): all''LLM arriva solo l''età approssimativa.';
+-- Sesso (facoltativo): serve solo a scegliere il ritratto dell'assistito nella UI.
+-- Non arriva a Carmelina (recipient_context non lo restituisce).
+alter table public.care_recipients
+  add column if not exists sesso text check (sesso is null or sesso in ('f', 'm'));
+comment on column public.care_recipients.sesso is 'Sesso (facoltativo, f/m): sceglie il ritratto nella UI; non arriva all''LLM.';
 
 -- Le FK composte (recipient_id, caregiver_id) impediscono di collegare un dato
 -- all'assistito di un altro utente, anche se un giorno le policy cambiassero.
@@ -494,7 +499,7 @@ grant update (full_name) on public.profiles to authenticated;
 grant select on public.professionals to anon, authenticated;
 -- Assistito: si modificano solo i dati descrittivi, mai il proprietario.
 grant select, insert, delete on public.care_recipients to authenticated;
-grant update (nickname, relationship, regione, anno_nascita) on public.care_recipients to authenticated;
+grant update (nickname, relationship, regione, anno_nascita, sesso) on public.care_recipients to authenticated;
 grant select, insert, update, delete on public.care_tasks, public.recipient_profiles,
   public.recipient_conditions, public.recipient_therapies, public.daily_routines,
   public.care_calendar_events to authenticated;
