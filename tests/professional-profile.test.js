@@ -67,3 +67,12 @@ describe('profilo e verifica professionista (stile MioDottore PRO)', () => {
     );
   });
 });
+
+describe('categorie professionali senza avvocati e OSS', () => {
+  it('Avvocato, OSS e Ordine degli Avvocati non sono selezionabili', async () => {
+    const { PRO_CATEGORIES: cat, ORDINI_PROFESSIONALI: ord } = await import('../src/lib/professionalProfile.js');
+    assert.ok(!cat.some((c) => /avvocat|\bOSS\b/i.test(c)));
+    assert.ok(!ord.some((o) => /avvocat/i.test(o)));
+    assert.ok(cat.includes('Esperto welfare'));
+  });
+});

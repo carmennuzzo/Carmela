@@ -6,7 +6,6 @@ export const ORDINI_PROFESSIONALI = [
   'Ordine degli Psicologi (CNOP)',
   'Ordine TSRM e PSTRP (Fisioterapisti e Riabilitazione)',
   'Ordine degli Assistenti Sociali (CNOAS)',
-  'Ordine degli Avvocati (CNF)',
   'Altro albo o elenco professionale',
 ];
 
@@ -17,8 +16,7 @@ export const PRO_CATEGORIES = [
   'Infermiere',
   'Fisioterapista',
   'Assistente sociale',
-  'OSS / Esperto welfare',
-  'Avvocato',
+  'Esperto welfare',
   'Altro professionista',
 ];
 
@@ -140,6 +138,10 @@ export function validateProRegistration(fields = {}) {
 const VECCHIE_ETICHETTE = {
   'Medico Chirurgo': 'Medico chirurgo',
   'Altro Albo o Elenco professionale': 'Altro albo o elenco professionale',
+  // Avvocati e OSS non fanno più parte della piattaforma.
+  'OSS / Esperto welfare': 'Esperto welfare',
+  Avvocato: 'Altro professionista',
+  'Ordine degli Avvocati (CNF)': 'Altro albo o elenco professionale',
 };
 
 export function loadProPreviewProfile(fallbackName) {
