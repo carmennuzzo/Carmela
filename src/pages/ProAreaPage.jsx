@@ -110,10 +110,10 @@ export default function ProAreaPage({ navigate }) {
       <PageHeader
         eyebrow="AREA PROFESSIONISTA"
         title="Il tuo spazio dottore / dottoressa"
-        description="Gestisci foto profilo, iscrizione all’Ordine, LinkedIn, sito web, social professionale e consulta Carmela Pro."
+        description="Gestisci foto profilo, iscrizione all’Ordine, LinkedIn, sito web, social professionale e il tuo abbonamento."
         action={
           <button type="button" className="btn btn-primary" onClick={() => navigate('billing')}>
-            Vai a Carmela Pro <ArrowRight size={17} />
+            Il tuo abbonamento <ArrowRight size={17} />
           </button>
         }
       />
@@ -122,7 +122,7 @@ export default function ProAreaPage({ navigate }) {
         <div className="inline-banner">
           <ShieldAlert size={18} />
           <span>
-            Stai esplorando l’anteprima dell’<strong>Area Professionista</strong> con dati dimostrativi modificabili
+            Stai esplorando l’anteprima dell’<strong>Area professionista</strong> con dati dimostrativi modificabili
             localmente.
           </span>
         </div>

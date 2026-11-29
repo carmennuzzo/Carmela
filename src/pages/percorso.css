@@ -34,8 +34,16 @@
 .step-label small { font-size: 10px; font-weight: 700; color: #b0894a; text-transform: uppercase; letter-spacing: .06em; }
 
 .guided-body { display: grid; gap: 17px; }
-.guided-footer { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; padding: 14px 0; background: linear-gradient(to top, var(--bg) 75%, transparent); }
-.guided-footer-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.guided-footer { position: sticky; bottom: 0; z-index: 5; display: grid; gap: 10px; margin-top: 22px; padding: 14px 0; background: linear-gradient(to top, var(--bg) 80%, transparent); }
+.guided-status { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 11px 14px; border-radius: 12px; background: #fbf4e6; border: 1px solid #efe0bf; color: #6d5a2f; font-size: 13.5px; line-height: 1.5; }
+.guided-status svg { flex-shrink: 0; margin-top: 1px; color: #b08a3c; }
+.guided-status.is-done { background: #eaf4ed; border-color: #cfe5d6; color: #2f5d45; font-weight: 650; }
+.guided-status.is-done svg { color: #4e8a68; }
+.guided-footer-actions { display: flex; align-items: center; gap: 10px; }
+.guided-footer-actions .guided-skip { margin-left: auto; }
+.guided-footer-actions .guided-next { min-width: 150px; justify-content: center; }
+.guided-footer-actions .guided-skip + .guided-next { margin-left: 0; }
+.guided-footer-actions > span + .guided-next, .guided-back + .guided-next { margin-left: auto; }
 
 .bonus-step { text-align: center; padding: 44px 34px; }
 .bonus-step h2 { font-size: 26px; letter-spacing: -.045em; margin: 18px 0 12px; }
@@ -60,7 +68,10 @@
 @media (max-width: 700px) {
   .guided-header { flex-direction: column; gap: 8px; }
   .home-next-step { grid-template-columns: 1fr; }
-  .guided-footer { position: static; flex-wrap: wrap; background: none; }
-  .guided-footer-main { width: 100%; }
-  .guided-footer-main .btn-primary { flex: 1; }
+  .guided-footer { position: static; background: none; }
+  /* Su telefono: "Avanti" largo in alto, sotto "Indietro" e "Salta per ora" sulla stessa riga. */
+  .guided-footer-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+  .guided-footer-actions .guided-next { grid-column: 1 / -1; grid-row: 1; width: 100%; }
+  .guided-footer-actions .guided-skip { grid-column: 2; justify-self: end; margin: 0; }
+  .guided-footer-actions > span:empty { display: none; }
 }

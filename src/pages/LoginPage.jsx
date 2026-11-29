@@ -485,7 +485,7 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
                     style={{ marginTop: 10 }}
                     onClick={() => demoSignIn('professional')}
                   >
-                    <Stethoscope size={15} /> Apri anteprima Area Professionista <ArrowRight size={15} />
+                    <Stethoscope size={15} /> Apri anteprima Area professionista <ArrowRight size={15} />
                   </button>
                 )}
               </div>

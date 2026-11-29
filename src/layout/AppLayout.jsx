@@ -42,7 +42,7 @@ export default function AppLayout({ currentPage, navigate, children, chatOpen, o
   const homePage = professional ? 'pro-area' : 'dashboard';
   const primary = professional ? proLinks : dailyLinks;
   const secondary = professional
-    ? [{ id: 'billing', title: 'Abbonamento Carmela Pro', icon: ClipboardCheck }, { id: 'ai', title: 'Chiedi a Carmelina', icon: MessageCircle }]
+    ? [{ id: 'billing', title: 'Abbonamento', icon: ClipboardCheck }, { id: 'ai', title: 'Chiedi a Carmelina', icon: MessageCircle }]
     : [
       // Il paziente ritrova la sua scheda (dati, salute, farmaci, documenti, familiari) in Attività.
       ...(patient ? [] : [{ id: 'recipients', title: 'Persone che seguo', icon: Heart }]),

@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { CollegamentiSezione } from './ConnectionsPage.jsx';
-import { ArrowRight, FileText, Heart, IdCard, Link2, LockKeyhole, Pill, Plus, ShieldAlert, Stethoscope, UsersRound } from 'lucide-react';
+import { ArrowRight, FileDown, FileText, Heart, IdCard, Link2, LockKeyhole, Mail, Phone, Pill, Plus, ShieldAlert, Stethoscope, UsersRound } from 'lucide-react';
 import { useCareData } from '../context/CareDataContext.jsx';
 import { useProfileData } from '../context/ProfileDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import RecipientPicker from '../components/ui/RecipientPicker.jsx';
 import Modal from '../components/Modal.jsx';
+import UserAvatar from '../components/ui/UserAvatar.jsx';
+import { avatarAssistito, SESSI_ASSISTITO } from '../lib/avatar.js';
 import { REGIONI } from '../../shared/regioni.js';
 import { checklistDocumenti, completezzaAnagrafica } from '../lib/profilo.js';
 import { ETICHETTE_ACCESSO } from '../lib/accesso.js';
@@ -19,7 +21,7 @@ import DocumentiTab from './profilo/DocumentiTab.jsx';
 import CerchioTab from './profilo/CerchioTab.jsx';
 import './profilo/profilo.css';
 
-const FORM_VUOTO = { nickname: '', relationship: '', regione: '', anno_nascita: '' };
+const FORM_VUOTO = { nickname: '', relationship: '', regione: '', anno_nascita: '', sesso: '' };
 
 export const SCHEDE = [
   { id: 'anagrafica', label: 'Dati personali', icon: IdCard, Component: AnagraficaTab },
@@ -62,7 +64,8 @@ export default function RecipientsPage({
     if (typeof window === 'undefined' || !window.sessionStorage) return null;
     return window.sessionStorage.getItem('carmela.selectedRecipientId') || null;
   });
-  const [scheda, setScheda] = useState('anagrafica');
+  // Come nello schizzo di Mario, la scheda si apre sul registro della settimana.
+  const [scheda, setScheda] = useState('registro');
   const [internalOpen, setInternalOpen] = useState(false);
   const [form, setForm] = useState(FORM_VUOTO);
   const [busy, setBusy] = useState(false);
@@ -128,7 +131,7 @@ export default function RecipientsPage({
     </div>) : <div className={`recipient-layout ${embedded ? '' : 'recipient-layout-solo'}`}>
       {embedded && <aside className="panel recipient-selector">
         <div className="panel-heading"><h2>Le tue persone</h2><span className="count-pill">{recipients.length}</span></div>
-        <div className="recipient-selector-list">{recipients.map((p, i) => <button type="button" key={p.id} onClick={() => selectPerson(p.id)} className={`recipient-choice ${selected?.id === p.id ? 'chosen' : ''}`} aria-current={selected?.id === p.id ? 'true' : undefined}><span className={`letter-avatar avatar-shade-${i % 4}`}>{p.nickname?.charAt(0).toUpperCase()}</span><span><strong>{p.nickname}</strong><small>{p.relationship || 'Assistito'}</small></span><ArrowRight size={16}/></button>)}</div>
+        <div className="recipient-selector-list">{recipients.map((p, i) => <button type="button" key={p.id} onClick={() => selectPerson(p.id)} className={`recipient-choice ${selected?.id === p.id ? 'chosen' : ''}`} aria-current={selected?.id === p.id ? 'true' : undefined}><UserAvatar className={`letter-avatar avatar-shade-${i % 4}`} src={avatarAssistito(p)} nome={p.nickname} /><span><strong>{p.nickname}</strong><small>{p.relationship || 'Assistito'}</small></span><ArrowRight size={16}/></button>)}</div>
         {!paziente && <button className="text-link" onClick={() => setOpen(true)}><Plus size={15}/> Aggiungi persona</button>}
         <button className="text-link" onClick={() => document.getElementById('collegamenti-titolo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Link2 size={15}/> {paziente ? 'I tuoi caregiver' : 'Collegati a un paziente'}</button>
       </aside>}
@@ -140,9 +143,24 @@ export default function RecipientsPage({
         }} />}
         <div className="panel recipient-profile">
           <div className="recipient-profile-top">
-            <div className="profile-heading"><h2>{selected.nickname}</h2><p>{[selected.relationship || 'Assistito', datiSelezionato.profilo.comune || selected.regione].filter(Boolean).join(' · ')}</p>{!proprietario && accesso && <span className="account-role-pill">Condiviso da {proprietarioDi(selected.id) || 'un caregiver'} · {ETICHETTE_ACCESSO[accesso]}</span>}</div>
-            <button className="text-link" type="button" onClick={() => navigate('tasks', selected.id)}>Apri le attività <ArrowRight size={15}/></button>
+            <UserAvatar className="profile-heart-avatar" src={avatarAssistito(selected)} nome={selected.nickname} fallback={<Heart size={32} strokeWidth={1.45}/>} />
+            <div className="profile-heading"><h2>{selected.nickname}</h2><p>{[
+              selected.relationship || 'Assistito',
+              selected.anno_nascita && `${new Date().getFullYear() - selected.anno_nascita} anni`,
+              selected.regione || datiSelezionato.profilo.comune,
+              datiSelezionato.profilo.medico_base && `Medico di base: ${datiSelezionato.profilo.medico_base}`,
+            ].filter(Boolean).join(' · ')}</p>{!proprietario && accesso && <span className="account-role-pill">Condiviso da {proprietarioDi(selected.id) || 'un caregiver'} · {ETICHETTE_ACCESSO[accesso]}</span>}</div>
+            {/* Contatti del medico ed export a portata di mano. */}
+            <div className="profile-actions">
+              {datiSelezionato.profilo.medico_telefono && <a className="icon-btn profile-action" href={`tel:${datiSelezionato.profilo.medico_telefono.replace(/\s/g, '')}`} aria-label={`Chiama il medico di ${selected.nickname}`} title="Chiama il medico"><Phone size={17}/></a>}
+              {datiSelezionato.profilo.medico_email && <a className="icon-btn profile-action" href={`mailto:${datiSelezionato.profilo.medico_email}`} aria-label={`Scrivi al medico di ${selected.nickname}`} title="Scrivi al medico"><Mail size={17}/></a>}
+              <button className="btn btn-outline btn-sm" type="button" onClick={() => {
+                setExportError('');
+                try { esportaPerMedico(datiSelezionato); } catch (err) { setExportError(err.message); }
+              }}><FileDown size={15}/> Esporta per il medico</button>
+            </div>
           </div>
+          <button className="text-link profile-open-tasks" type="button" onClick={() => navigate('tasks', selected.id)}>Apri le attività <ArrowRight size={15}/></button>
           {/* Il prossimo passo è sempre in vista: un solo pulsante grande, niente da aprire. */}
           {!paziente && passo && <button type="button" className="next-step" onClick={() => setScheda(passo.scheda)}>
             <span className="eyebrow">PROSSIMO PASSO</span><strong>{passo.testo}</strong><small>{passo.dettaglio}</small><ArrowRight size={18}/>
@@ -155,7 +173,7 @@ export default function RecipientsPage({
           </button>)}
         </nav>
 
-        <Scheda key={`${selected.id}-${scheda}`} recipient={selected} navigate={navigate} onExport={() => {
+        <Scheda key={`${selected.id}-${scheda}`} recipient={selected} navigate={navigate} onScheda={setScheda} onExport={() => {
           setExportError('');
           try { esportaPerMedico(datiSelezionato); } catch (err) { setExportError(err.message); }
         }} />
@@ -205,6 +223,13 @@ export default function RecipientsPage({
                 Anno di nascita (facoltativo)
                 <input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={form.anno_nascita}
                   onChange={(event) => setForm({ ...form, anno_nascita: event.target.value })} placeholder="Per esempio: 1948" />
+              </label>
+              <label>
+                Sesso (facoltativo, sceglie il ritratto)
+                <select value={form.sesso} onChange={(event) => setForm({ ...form, sesso: event.target.value })}>
+                  <option value="">Non indicato</option>
+                  {SESSI_ASSISTITO.map((sesso) => <option key={sesso.id} value={sesso.id}>{sesso.label}</option>)}
+                </select>
               </label>
             </div>
           </div>

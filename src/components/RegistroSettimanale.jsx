@@ -6,7 +6,7 @@ import { useProfileData } from '../context/ProfileDataContext.jsx';
 import { ETICHETTE_ACCESSO } from '../lib/accesso.js';
 import { categoryLabel, shiftIsoDate, todayIsoDate } from '../lib/dailyRegister.js';
 import {
-  STATI_CELLA, giorniMese, giorniSettimana, noteDelGiorno, prossimoEvento, riepilogoOggi, righeRegistro,
+  STATI_CELLA, giorniCalendarioMese, giorniSettimana, noteDelGiorno, prossimoEvento, riepilogoGiorni, riepilogoOggi, righeRegistro,
 } from '../lib/registroGriglia.js';
 import './registro-griglia.css';
 
@@ -27,12 +27,38 @@ function Persona({ nome, piccola = false, breve = false }) {
   </span>;
 }
 
+const INTESTAZIONE_SETTIMANA = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+
+/**
+ * Vista mese: un calendario a settimane. Ogni giorno mostra quante voci sono state
+ * registrate e un pallino per routine col suo stato; un clic apre quel giorno.
+ */
+function CalendarioMese({ righe, giorni, mese, oggi, onApriGiorno }) {
+  const perGiorno = riepilogoGiorni(righe);
+  return <div className="griglia-mese" role="grid" aria-label="Registro del mese">
+    {INTESTAZIONE_SETTIMANA.map((g) => <span key={g} className="griglia-mese-testa" role="columnheader">{g}</span>)}
+    {giorni.map((data) => {
+      const giorno = perGiorno.get(data);
+      const fuori = !data.startsWith(mese);
+      const dettaglio = giorno?.celle.map(({ routine, cella }) => `${routine.scheduled_time} ${routine.title}: ${STATI_CELLA[cella.stato]}${cella.chi ? ` (${cella.chi})` : ''}`).join('\n');
+      return <button key={data} type="button" role="gridcell" onClick={() => onApriGiorno(data)} title={dettaglio || dataBreve(data)}
+        className={`griglia-giorno ${fuori ? 'is-fuori' : ''} ${data === oggi ? 'is-oggi' : ''}`}>
+        <b>{daIso(data).getDate()}</b>
+        {giorno ? <>
+          <span className="griglia-giorno-conto">{giorno.celle.every(({ cella }) => cella.stato === 'da_fare') ? `${giorno.totale} da fare` : `${giorno.registrate} di ${giorno.totale}`}</span>
+          <span className="griglia-pallini" aria-hidden="true">{giorno.celle.map(({ routine, cella }) => <i key={routine.id} className={`is-${cella.stato}`} />)}</span>
+        </> : <span className="griglia-giorno-conto is-vuoto">—</span>}
+      </button>;
+    })}
+  </div>;
+}
+
 /**
  * Registro settimanale (o mensile) di un assistito, come nello schizzo di Mario:
  * riquadri Oggi / Prossima visita / Scadenza, griglia routine × giorni con chi ha
  * fatto cosa e quando, note del giorno e cerchio di cura.
  */
-export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaVoce, onApriGiorno, onVediStorico, navigate }) {
+export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaVoce, onApriGiorno, onVediStorico, onInvita, navigate }) {
   const { user } = useAuth();
   const { routines, dailyLogs, calendarEvents, accessoDi, proprietarioDi } = useCareData();
   const { cerchio } = useProfileData();
@@ -40,7 +66,7 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
   const [vista, setVista] = useState('settimana'); // settimana | mese
   const [riferimento, setRiferimento] = useState(oggi);
 
-  const giorni = useMemo(() => (vista === 'mese' ? giorniMese(riferimento) : giorniSettimana(riferimento)), [vista, riferimento]);
+  const giorni = useMemo(() => (vista === 'mese' ? giorniCalendarioMese(riferimento) : giorniSettimana(riferimento)), [vista, riferimento]);
   const righe = useMemo(() => righeRegistro({ routines, logs: dailyLogs, recipientId: recipient.id, giorni }), [routines, dailyLogs, recipient.id, giorni]);
   const righeOggi = useMemo(() => righeRegistro({ routines, logs: dailyLogs, recipientId: recipient.id, giorni: [oggi] }), [routines, dailyLogs, recipient.id, oggi]);
   const oggiStato = riepilogoOggi(righeOggi, oggi);
@@ -52,7 +78,7 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
   const proprietario = accesso === 'proprietario';
   const persone = proprietario
     ? cerchio.filter((m) => m.recipient_id === recipient.id && ['attivo', 'invitato'].includes(m.stato))
-      .map((m) => ({ id: m.id, nome: m.nome, ruolo: m.stato === 'invitato' ? 'invito in attesa' : m.rapporto || 'nel cerchio' }))
+      .map((m) => ({ id: m.id, nome: m.nome, ruolo: m.stato === 'invitato' ? 'invito in attesa' : m.rapporto || 'nella cerchia' }))
     : [{ id: 'proprietario', nome: proprietarioDi(recipient.id) || 'Caregiver principale', ruolo: 'proprietario del profilo' }];
   const ruoloMio = proprietario ? (user.role === 'patient' ? 'il profilo è tuo' : 'caregiver · tu') : `${(ETICHETTE_ACCESSO[accesso] || '').toLowerCase()} · tu`;
 
@@ -60,7 +86,7 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
     ? (() => { const x = daIso(d); x.setDate(1); x.setMonth(x.getMonth() + verso); return todayIsoDate(x); })()
     : shiftIsoDate(d, verso * 7)));
   const etichettaPeriodo = vista === 'mese'
-    ? maiuscola(daIso(giorni[0]).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }))
+    ? maiuscola(daIso(riferimento).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }))
     : `${daIso(giorni[0]).getDate()} – ${daIso(giorni[6]).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')}`;
   const percentuale = oggiStato.totale ? Math.round((oggiStato.registrate / oggiStato.totale) * 100) : 0;
 
@@ -110,7 +136,8 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
         {puoRegistrare && <button type="button" className="btn btn-primary btn-sm griglia-nuova" onClick={onNuovaVoce}><Plus size={15} /> Nuova voce</button>}
       </div>
 
-      {righe.length ? <div className={`griglia-scorri ${vista === 'mese' ? 'is-mese' : ''}`}>
+      {righe.length && vista === 'mese' ? <CalendarioMese righe={righe} giorni={giorni} mese={riferimento.slice(0, 7)} oggi={oggi} onApriGiorno={onApriGiorno} />
+      : righe.length ? <div className="griglia-scorri">
         <table className="griglia-tabella">
           <thead>
             <tr>
@@ -131,8 +158,8 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
               {celle.map(({ data, cella }) => <td key={data}>
                 {cella ? <button type="button" className={`griglia-cella is-${cella.stato}`} onClick={() => onApriGiorno(data)}
                   title={`${routine.title} · ${dataBreve(data)} · ${STATI_CELLA[cella.stato]}${cella.chi ? ` · ${cella.chi}` : ''}${cella.ora ? ` alle ${cella.ora}` : ''}`}>
-                  <Persona nome={cella.chi} piccola={vista === 'mese'} breve />
-                  {vista === 'settimana' && <span className="griglia-stato">{STATI_CELLA[cella.stato]}{cella.ora ? ` · ${cella.ora}` : ''}</span>}
+                  <Persona nome={cella.chi} breve />
+                  <span className="griglia-stato">{STATI_CELLA[cella.stato]}{cella.ora ? ` · ${cella.ora}` : ''}</span>
                 </button> : <span className="griglia-vuota" aria-label="Routine non ancora attiva">—</span>}
               </td>)}
             </tr>)}
@@ -142,20 +169,20 @@ export default function RegistroSettimanale({ recipient, puoRegistrare, onNuovaV
     </section>
 
     <div className="griglia-sotto">
-      <section className="panel griglia-note" aria-label="Note dal cerchio di oggi">
-        <div className="griglia-sotto-testa"><h3>Note dal cerchio · oggi</h3><button type="button" className="text-link" onClick={onVediStorico}>Vedi storico</button></div>
+      <section className="panel griglia-note" aria-label="Note dalla cerchia di oggi">
+        <div className="griglia-sotto-testa"><h3>Note dalla cerchia · oggi</h3><button type="button" className="text-link" onClick={onVediStorico}>Vedi storico</button></div>
         {note.length ? <ul>{note.map((n) => <li key={n.id}>
           <Persona nome={n.chi} piccola />
           <p><strong>{n.chi}{n.ora ? ` · ${n.ora}` : ''}</strong> — {n.titolo}: {n.nota}</p>
         </li>)}</ul> : <p className="quiet">Ancora nessuna nota oggi.</p>}
       </section>
-      <section className="panel griglia-cerchio" aria-label="Cerchio di cura">
-        <h3>Cerchio di cura</h3>
+      <section className="panel griglia-cerchio" aria-label="Cerchia di cura">
+        <h3>Cerchia di cura</h3>
         <ul>
           <li><Persona nome={user.name} piccola /><p><strong>{user.name}</strong> <span>{ruoloMio}</span></p></li>
           {persone.map((p) => <li key={p.id}><Persona nome={p.nome} piccola /><p><strong>{p.nome}</strong> <span>{p.ruolo}</span></p></li>)}
         </ul>
-        {proprietario && <button type="button" className="text-link" onClick={() => navigate('recipients', recipient.id)}>+ Invita un infermiere o un OSS</button>}
+        {proprietario && <button type="button" className="text-link" onClick={() => (onInvita ? onInvita() : navigate('recipients', recipient.id))}>+ Invita un familiare o un infermiere</button>}
       </section>
     </div>
   </div>;

@@ -1,8 +1,17 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, CreditCard, ShieldAlert } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock3, CreditCard, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
+
+// Cosa include l'abbonamento (SRS: le famiglie usano Carmela gratis, i professionisti
+// pagano per essere presenti; solo i profili verificati sono visibili).
+const INCLUSI = [
+  ['Scheda pubblica', 'Foto, specializzazione, contatti, sito e social.'],
+  ['Verifica dell’Ordine', 'Il bollino “verificato” che dà fiducia alle famiglie.'],
+  ['Visibilità sul territorio', 'Compari nella ricerca per regione, provincia e professione.'],
+  ['Richieste di contatto', 'Le famiglie ti scrivono direttamente dalla tua scheda.'],
+];
 
 // TEAM 4: test-only server checkout. Never mark subscription paid from the return URL.
 export default function BillingPage() {
@@ -22,8 +31,32 @@ export default function BillingPage() {
       window.location.assign(data.url);
     } catch(e) {setMessage(e.message);} finally {setBusy(false);}
   }
-  return <div className="screen-enter"><PageHeader eyebrow="PER I PROFESSIONISTI" title="Carmela Pro" description="Uno spazio futuro per creare connessioni utili con le famiglie."/>
-    <div className="inline-banner"><ShieldAlert size={18}/><span>Checkout disponibile <strong>solo in modalità test</strong>. Abbonamenti e webhook sono ancora da completare.</span></div>
-    <div className="billing-layout"><div className="billing-story"><span className="benefit-icon benefit-sage"><CreditCard size={26}/></span><h2>Il supporto è più vicino, quando è semplice trovarlo.</h2><p>Stiamo progettando gli strumenti per valorizzare professionisti e servizi che aiutano chi si prende cura.</p></div><div className="panel plan-card"><span className="eyebrow">ANTEPRIMA PER PROFESSIONISTI</span><h2>Profilo Pro</h2><p className="plan-price">Prezzo <em>da definire</em></p><p>Un modello sostenibile da validare con professionisti e partner.</p><div className="plan-benefits"><span><CheckCircle2 size={18}/> Profilo dedicato</span><span><CheckCircle2 size={18}/> Visibilità sul territorio</span><span><CheckCircle2 size={18}/> Richieste di contatto</span></div><button className="btn btn-primary btn-block" type="button" onClick={checkout} disabled={busy}>{busy?'Apertura…':'Checkout di prova'} <ArrowRight size={17}/></button>{message && <div className="form-error" role="status">{message}</div>}<small>Nessun addebito reale previsto in questa fase.</small></div></div>
+  return <div className="screen-enter"><PageHeader eyebrow="PER I PROFESSIONISTI" title="Abbonamento Carmela Pro" description="Per le famiglie Carmela è gratuita. Il professionista paga un abbonamento per essere presente sulla piattaforma e farsi trovare da chi ha bisogno."/>
+    <div className="inline-banner"><ShieldAlert size={18}/><span>Fase di anteprima: il pagamento è <strong>solo di prova</strong> e non attiva ancora l’abbonamento. Per ora tutte le funzioni sono aperte.</span></div>
+    <div className="billing-layout">
+      <div className="billing-story">
+        <span className="benefit-icon benefit-sage"><CreditCard size={26}/></span>
+        <h2>Cosa ottieni con l’abbonamento</h2>
+        <p>Non è un “livello in più”: l’abbonamento è ciò che rende la tua scheda pubblica e ti mette in contatto con le famiglie della tua zona.</p>
+        <ol className="billing-steps">
+          <li><strong>Scegli il piano</strong> e compila la tua scheda nell’Area professionista.</li>
+          <li><strong>Il team Carmela verifica</strong> la tua iscrizione all’Ordine o all’Albo.</li>
+          <li><strong>La scheda diventa visibile</strong> alle famiglie nella ricerca Professionisti.</li>
+        </ol>
+      </div>
+      <div className="panel plan-card">
+        <span className="eyebrow">PIANO MENSILE</span>
+        <h2>Carmela Pro</h2>
+        <p className="plan-price">Prezzo <em>da definire</em></p>
+        <p>Il prezzo verrà fissato dopo i colloqui con i primi professionisti e partner.</p>
+        <div className="plan-benefits">
+          {INCLUSI.map(([titolo, testo]) => <span key={titolo}><CheckCircle2 size={18}/><span><strong>{titolo}</strong><small>{testo}</small></span></span>)}
+          <span className="is-later"><Clock3 size={18}/><span><strong>In arrivo: community</strong><small>Rispondere alle domande dei caregiver.</small></span></span>
+        </div>
+        <button className="btn btn-primary btn-block" type="button" onClick={checkout} disabled={busy}>{busy?'Apertura…':'Prova il pagamento (test)'} <ArrowRight size={17}/></button>
+        {message && <div className="form-error" role="status">{message}</div>}
+        <small>Nessun addebito reale in questa fase.</small>
+      </div>
+    </div>
   </div>;
 }

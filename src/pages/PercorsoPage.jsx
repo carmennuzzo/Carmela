@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Heart, MessageCircle, Plus, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleAlert, Heart, MessageCircle, Plus, ShieldAlert } from 'lucide-react';
 import { useCareData } from '../context/CareDataContext.jsx';
 import { useProfileData } from '../context/ProfileDataContext.jsx';
 import { usePercorso } from '../context/PercorsoContext.jsx';
-import { PASSI } from '../lib/percorso.js';
+import { cosaManca, PASSI } from '../lib/percorso.js';
 import { esportaPerMedico } from '../lib/esporta.js';
 import { REGIONI } from '../../shared/regioni.js';
+import { SESSI_ASSISTITO } from '../lib/avatar.js';
 import AnagraficaTab from './profilo/AnagraficaTab.jsx';
 import PatologieTab from './profilo/PatologieTab.jsx';
 import TerapieTab from './profilo/TerapieTab.jsx';
@@ -24,6 +25,7 @@ export default function PercorsoPage({ navigate }) {
   const passo = stato.passi[indice];
   const ultimo = indice === PASSI.length - 1;
   const [exportError, setExportError] = useState('');
+  const manca = cosaManca(passo.id, { recipient, profilo: recipient ? profileData.profiloDi(recipient.id) : null });
 
   function avanti() { if (ultimo) navigate('dashboard'); else vaiAlPasso(indice + 1); window.scrollTo({ top: 0 }); }
   function indietro() { vaiAlPasso(indice - 1); window.scrollTo({ top: 0 }); }
@@ -61,20 +63,23 @@ export default function PercorsoPage({ navigate }) {
     </nav>
 
     <section className="guided-body" aria-live="polite">
-      {passo.id === 'profilo' && (recipient ? <AnagraficaTab recipient={recipient} navigate={navigate} /> : <NuovoAssistito />)}
+      {passo.id === 'profilo' && (recipient ? <AnagraficaTab inline recipient={recipient} navigate={navigate} /> : <NuovoAssistito />)}
       {passo.id !== 'profilo' && passo.id !== 'bonus' && !recipient && <div className="inline-banner"><Heart size={18}/><span>Prima di questo passo aggiungi la persona che assisti.</span><button type="button" className="text-link" onClick={() => vaiAlPasso(0)}>Vai al passo 1</button></div>}
-      {passo.id === 'salute' && recipient && <div className="profile-stack"><PatologieTab recipient={recipient} /><TerapieTab recipient={recipient} onExport={esporta} /></div>}
+      {passo.id === 'salute' && recipient && <div className="profile-stack"><PatologieTab recipient={recipient} /><TerapieTab inline recipient={recipient} onExport={esporta} /></div>}
       {passo.id === 'documenti' && recipient && <DocumentiTab recipient={recipient} navigate={navigate} />}
-      {passo.id === 'famiglia' && recipient && <CerchioTab recipient={recipient} />}
+      {passo.id === 'famiglia' && recipient && <CerchioTab inline recipient={recipient} />}
       {passo.id === 'bonus' && <PassoBonus stato={stato} recipient={recipient} onCarmelina={() => { segnaBonus(); navigate('ai'); }} onHome={() => { segnaBonus(); navigate('dashboard'); }} onGuida={() => { segnaBonus(); navigate('guide-104'); }} />}
       {exportError && <div role="alert" className="form-error">{exportError}</div>}
     </section>
 
     {passo.id !== 'bonus' && <footer className="guided-footer">
-      {indice > 0 ? <button type="button" className="btn btn-outline" onClick={indietro}><ArrowLeft size={16}/> Indietro</button> : <span />}
-      <div className="guided-footer-main">
-        {!passo.fatto && <button type="button" className="btn btn-link" onClick={saltaPasso}>Salta per ora</button>}
-        <button type="button" className="btn btn-primary" onClick={avanti} disabled={!passo.fatto}>{passo.fatto ? 'Avanti' : 'Completa per andare avanti'} <ArrowRight size={16}/></button>
+      <p className={`guided-status ${passo.fatto ? 'is-done' : ''}`} role="status">
+        {passo.fatto ? <><Check size={17}/> Passo completato: puoi andare avanti.</> : <><CircleAlert size={17}/> <span><strong>Per andare avanti:</strong> {manca}</span></>}
+      </p>
+      <div className="guided-footer-actions">
+        {indice > 0 ? <button type="button" className="btn btn-outline guided-back" onClick={indietro}><ArrowLeft size={16}/> Indietro</button> : <span />}
+        {!passo.fatto && <button type="button" className="btn btn-link guided-skip" onClick={saltaPasso}>Salta per ora</button>}
+        <button type="button" className="btn btn-primary guided-next" onClick={avanti} disabled={!passo.fatto}>Avanti <ArrowRight size={16}/></button>
       </div>
     </footer>}
   </div>;
@@ -83,7 +88,7 @@ export default function PercorsoPage({ navigate }) {
 // Passo 1 senza assistiti: un modulo breve, il resto si completa con l'anagrafica.
 function NuovoAssistito() {
   const { addRecipient } = useCareData();
-  const [form, setForm] = useState({ nickname: '', relationship: '', regione: '', anno_nascita: '' });
+  const [form, setForm] = useState({ nickname: '', relationship: '', regione: '', anno_nascita: '', sesso: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -100,6 +105,7 @@ function NuovoAssistito() {
     <div className="form-row">
       <label>Regione<select value={form.regione} onChange={set('regione')}><option value="">Non indicata</option>{REGIONI.map((r) => <option key={r}>{r}</option>)}</select></label>
       <label>Anno di nascita<input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={form.anno_nascita} onChange={set('anno_nascita')} placeholder="1948" /></label>
+      <label>Sesso <small>(per il ritratto)</small><select value={form.sesso} onChange={set('sesso')}><option value="">Non indicato</option>{SESSI_ASSISTITO.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
     </div>
     <p className="privacy-footnote"><ShieldAlert size={16}/> Prototipo: usa solo dati inventati.</p>
     {error && <div role="alert" className="form-error">{error}</div>}

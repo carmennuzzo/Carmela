@@ -628,3 +628,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .upcoming-card-footer .text-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
 
 .recipient-layout.recipient-layout-solo { grid-template-columns: 1fr; }
+
+/* Ritratto illustrato (sesso ed età dal profilo) al posto dell'iniziale. */
+.has-portrait { overflow: hidden; padding: 0; background: none; }
+.has-portrait img { width: 100%; height: 100%; display: block; object-fit: cover; }

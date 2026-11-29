@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  giorniMese, giorniSettimana, inizioSettimana, noteDelGiorno, prossimoEvento, riepilogoOggi, righeRegistro, statoCella,
+  giorniCalendarioMese, giorniMese, giorniSettimana, inizioSettimana, riepilogoGiorni, noteDelGiorno, prossimoEvento, riepilogoOggi, righeRegistro, statoCella,
 } from '../src/lib/registroGriglia.js';
 
 // Sabato 28 novembre 2026, ore 13:00 (ora locale).
@@ -29,6 +29,26 @@ describe('giorni della griglia', () => {
     assert.equal(giorniMese('2026-11-15').length, 30);
     assert.equal(giorniMese('2028-02-10').length, 29);
     assert.equal(giorniMese('2027-02-10').at(-1), '2027-02-28');
+  });
+});
+
+describe('calendario del mese', () => {
+  it('copre settimane intere da lunedì a domenica, con i giorni dei mesi accanto', () => {
+    const nov = giorniCalendarioMese('2026-11-15'); // il 1° novembre 2026 è domenica
+    assert.equal(nov[0], '2026-10-26');
+    assert.equal(nov.at(-1), '2026-12-06');
+    assert.equal(nov.length % 7, 0);
+    assert.equal(giorniCalendarioMese('2027-02-10').length, 28, 'febbraio 2027 parte di lunedì e finisce di domenica');
+  });
+  it('riepilogo per giorno: registrate (fatte o non svolte) su totale, celle vuote escluse', () => {
+    const r = { id: 'a', title: 'A', scheduled_time: '08:00' };
+    const per = riepilogoGiorni([
+      { routine: r, celle: [{ data: 'd1', cella: { stato: 'fatto' } }, { data: 'd2', cella: null }] },
+      { routine: { ...r, id: 'b' }, celle: [{ data: 'd1', cella: { stato: 'non_svolta' } }, { data: 'd2', cella: { stato: 'da_fare' } }] },
+      { routine: { ...r, id: 'c' }, celle: [{ data: 'd1', cella: { stato: 'da_confermare' } }, { data: 'd2', cella: null }] },
+    ]);
+    assert.deepEqual([per.get('d1').registrate, per.get('d1').totale], [2, 3]);
+    assert.deepEqual([per.get('d2').registrate, per.get('d2').totale], [0, 1]);
   });
 });
 

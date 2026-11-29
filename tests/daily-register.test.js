@@ -160,7 +160,7 @@ describe('registro quotidiano', () => {
     assert.equal(parsedJson.adherence.total, 2);
 
     const html = buildPrintableReportHtml(summary);
-    assert.ok(html.includes('Riepilogo Quotidiano per il Medico'));
+    assert.ok(html.includes('Riepilogo quotidiano per il medico'));
     assert.ok(html.includes('Yogurt bianco e mela grattugiata'));
     assert.ok(!html.includes('<script>'));
   });

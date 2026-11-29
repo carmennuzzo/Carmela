@@ -80,8 +80,8 @@ function buildCalmSubtitle(entry) {
 /**
  * Registro attività semplificato e diretto con Storico e PDF integrato.
  */
-export default function TasksPage({ navigate, initialTab = 'today', recipientFocus }) {
-  const { user } = useAuth();
+export default function TasksPage({ navigate, initialTab = 'today', recipientFocus = null }) {
+  const { user, isLiveMode } = useAuth();
   const patient = user.role === 'patient';
   const {
     recipients,
@@ -102,6 +102,7 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
   const profileData = useProfileData();
   const today = todayIsoDate();
   const [activeTab, setActiveTab] = useState(initialTab === 'history' ? 'history' : (patient && SCHEDE.some((scheda) => scheda.id === initialTab)) ? initialTab : 'today');
+  // Aperto dalla scheda di un assistito, parte da quell'assistito.
   const [selectedRecipientId, setSelectedRecipientId] = useState(recipientFocus || '');
   const [selectedDate, setSelectedDate] = useState(today);
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -876,10 +877,10 @@ export default function TasksPage({ navigate, initialTab = 'today', recipientFoc
             </>
           )}
 
-          <div className="privacy-line">
+          {!isLiveMode && <div className="privacy-line">
             <LockKeyhole size={17} />
             <span>In modalità demo i dati restano nella sessione corrente; in produzione sono salvati sul tuo profilo privato.</span>
-          </div>
+          </div>}
         </>
       )}
 

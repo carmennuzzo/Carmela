@@ -29,6 +29,35 @@ export function giorniSettimana(iso) {
   return Array.from({ length: 7 }, (_, i) => shiftIsoDate(lunedi, i));
 }
 
+/**
+ * Giorni del calendario del mese, a settimane intere: dal lunedì della prima
+ * settimana alla domenica dell'ultima (con qualche giorno dei mesi accanto).
+ */
+export function giorniCalendarioMese(iso) {
+  const giorni = giorniMese(iso);
+  const inizio = inizioSettimana(giorni[0]);
+  const fine = shiftIsoDate(inizioSettimana(giorni.at(-1)), 6);
+  const tutti = [];
+  for (let d = inizio; d <= fine; d = shiftIsoDate(d, 1)) tutti.push(d);
+  return tutti;
+}
+
+/** Per ogni giorno: le celle delle routine, quante sono registrate (fatte o non svolte) e quante in tutto. */
+export function riepilogoGiorni(righe) {
+  const perGiorno = new Map();
+  for (const { routine, celle } of righe) {
+    for (const { data, cella } of celle) {
+      if (!cella) continue;
+      const giorno = perGiorno.get(data) || { celle: [], registrate: 0, totale: 0 };
+      giorno.celle.push({ routine, cella });
+      giorno.totale += 1;
+      if (cella.stato === 'fatto' || cella.stato === 'non_svolta') giorno.registrate += 1;
+      perGiorno.set(data, giorno);
+    }
+  }
+  return perGiorno;
+}
+
 /** Tutti i giorni del mese che contiene la data. */
 export function giorniMese(iso) {
   const [y, m] = iso.split('-').map(Number);
@@ -99,7 +128,7 @@ export function prossimoEvento(eventi = [], recipientId, tipo, oggi) {
     .sort((a, b) => `${a.event_date} ${a.event_time || '99:99'}`.localeCompare(`${b.event_date} ${b.event_time || '99:99'}`))[0] || null;
 }
 
-/** "Note dal cerchio" di un giorno: le voci registrate con una nota, in ordine di ora. */
+/** "Note dalla cerchia" di un giorno: le voci registrate con una nota, in ordine di ora. */
 export function noteDelGiorno(logs = [], recipientId, data) {
   return logs
     .filter((l) => l.recipient_id === recipientId && l.log_date === data && l.status !== 'pending' && (l.notes || '').trim())

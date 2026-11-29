@@ -6,19 +6,23 @@ import { REGIONI } from '../../shared/regioni.js';
 import { erroreDb, puo } from '../lib/accesso.js';
 
 // Colonne lette per gli assistiti (schema: supabase/schema.sql).
-const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,created_at';
+const COLONNE_ASSISTITO = 'id,nickname,relationship,regione,anno_nascita,sesso,created_at';
 const COLONNE_ROUTINE = 'id,recipient_id,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,priority,is_active,created_at';
 const COLONNE_LOG = 'id,recipient_id,routine_id,log_date,category,title,dosage_or_details,scheduled_time,responsible_name,assigned_to_name,priority,status,completed_by_name,performed_by_name,completed_at,notes,created_at';
 const COLONNE_CALENDARIO = 'id,recipient_id,event_type,title,event_date,event_time,location,responsible_name,priority,notes,done,created_at';
 
-/** Regione e anno di nascita sono facoltativi: vuoto → null; valori impossibili → errore chiaro. */
-function datiFacoltativi({ regione, anno_nascita }) {
+/** Regione, anno di nascita e sesso sono facoltativi: vuoto → null; valori impossibili → errore chiaro.
+ *  Il sesso non passato (undefined) resta com'è: chi aggiorna senza quel campo non lo cancella. */
+function datiFacoltativi({ regione, anno_nascita, sesso }) {
   const r = regione?.trim() || null;
   if (r && !REGIONI.includes(r)) throw new Error('Regione non valida');
   const testoAnno = String(anno_nascita ?? '').trim();
   const a = testoAnno ? Number(testoAnno) : null;
   if (a !== null && (!Number.isInteger(a) || a < 1900 || a > new Date().getFullYear())) throw new Error('Anno di nascita non valido');
-  return { regione: r, anno_nascita: a };
+  if (sesso === undefined) return { regione: r, anno_nascita: a };
+  const s = sesso || null;
+  if (s !== null && s !== 'f' && s !== 'm') throw new Error('Sesso non valido');
+  return { regione: r, anno_nascita: a, sesso: s };
 }
 
 const CareContext = createContext(null);
@@ -110,10 +114,10 @@ export function CareDataProvider({ children }) {
 
   useEffect(() => { reload(); }, [reload]);
 
-  async function addRecipient({ nickname, relationship, regione, anno_nascita }) {
+  async function addRecipient({ nickname, relationship, regione, anno_nascita, sesso }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!nickname?.trim()) throw new Error('Inserisci un nome o soprannome');
-    const facoltativi = datiFacoltativi({ regione, anno_nascita });
+    const facoltativi = datiFacoltativi({ regione, anno_nascita, sesso });
     if (!isLiveMode) {
       const record = { id: crypto.randomUUID(), nickname: nickname.trim(), relationship: relationship.trim(), ...facoltativi, created_at: new Date().toISOString() };
       setRecipients((items) => [record, ...items]);
@@ -131,10 +135,10 @@ export function CareDataProvider({ children }) {
 
   // La relazione ("Papà") è di chi guarda: si salva a parte con set_my_relationship
   // e non si manda per il paziente proprietario, per cui il profilo è "se stesso".
-  async function updateRecipient(id, { nickname, relationship, regione, anno_nascita }) {
+  async function updateRecipient(id, { nickname, relationship, regione, anno_nascita, sesso }) {
     if (!user) throw new Error('Accesso richiesto');
     if (!nickname?.trim()) throw new Error('Inserisci un nome o soprannome');
-    const dati = { nickname: nickname.trim(), ...datiFacoltativi({ regione, anno_nascita }) };
+    const dati = { nickname: nickname.trim(), ...datiFacoltativi({ regione, anno_nascita, sesso }) };
     const relazione = relationship === undefined ? null : relationship.trim().slice(0, 70);
     const cambiaRelazione = relazione !== null && accessi[id]?.relazione !== 'se stesso' && relazione !== (accessi[id]?.relazione || '');
     if (isLiveMode) {

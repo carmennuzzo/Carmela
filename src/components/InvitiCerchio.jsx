@@ -31,6 +31,8 @@ export default function InvitiCerchio() {
   }, [carica]);
 
   async function rispondi(id, action) {
+    // Uscire per sbaglio toglie l'accesso (e, per il caregiver collegato, il collegamento).
+    if (action === 'leave' && !window.confirm('Vuoi davvero lasciare la cerchia? Non vedrai più questo profilo finché non ti invitano di nuovo.')) return;
     setBusy(true);
     setError('');
     try {
@@ -53,7 +55,7 @@ export default function InvitiCerchio() {
   const attivi = inviti.filter((i) => i.stato === 'attivo');
 
   return <section className="panel task-panel connection-panel" aria-label="Cerchi familiari">
-    <div className="panel-heading"><div><span className="eyebrow">CERCHIO FAMILIARE</span><h2><UsersRound size={18}/> {aperti.length ? 'Ti hanno invitato' : 'Assistiti che segui con altri'}</h2></div></div>
+    <div className="panel-heading"><div><span className="eyebrow">CERCHIA FAMILIARE</span><h2><UsersRound size={18}/> {aperti.length ? 'Ti hanno invitato' : 'Assistiti che segui con altri'}</h2></div></div>
     {error && <div className="form-error" role="alert">{error}</div>}
     <div className="clean-list">
       {aperti.map((i) => <article className="connection-row" key={i.id}>
@@ -71,7 +73,7 @@ export default function InvitiCerchio() {
           <strong>{suo(i) ? `${i.recipient_name} · il suo profilo` : `${i.recipient_name} · con ${i.owner_name || 'il caregiver principale'}`}</strong>
           <p>Permesso: {etichettaPermesso(i.permesso)}</p>
         </div>
-        <div><button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => rispondi(i.id, 'leave')}>Lascia il cerchio</button></div>
+        <div><button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => rispondi(i.id, 'leave')}>Lascia la cerchia</button></div>
       </article>)}
     </div>
   </section>;

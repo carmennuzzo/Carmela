@@ -13,6 +13,24 @@ export const PASSI = [
 
 export const PERCORSO_INIZIALE = { benvenutoVisto: false, saltati: [], bonusVisto: false, passoCorrente: 0 };
 
+/**
+ * Cosa manca per completare un passo, in parole semplici (indicatore sotto il passo).
+ * Restituisce null se il passo è fatto o non ha un requisito.
+ */
+export function cosaManca(id, { recipient, profilo } = {}) {
+  if (id === 'profilo') {
+    if (!recipient) return 'Scrivi almeno il nome della persona che assisti.';
+    const { compilati } = completezzaAnagrafica(recipient, profilo);
+    const mancano = Math.max(0, 3 - compilati);
+    return mancano ? `Compila ancora ${mancano} ${mancano === 1 ? 'informazione' : 'informazioni'} tra anno di nascita, regione, comune, medico di base, codice fiscale, ISEE e “decide da sola/o”, poi premi Salva.` : null;
+  }
+  return {
+    salute: 'Aggiungi almeno una patologia con il pulsante “Aggiungi patologia”. I farmaci sono facoltativi.',
+    documenti: 'Carica almeno un documento (per esempio il verbale 104 o l’ISEE).',
+    famiglia: 'Invita almeno un familiare: compila il modulo qui sopra e premi “Invia invito”.',
+  }[id] || null;
+}
+
 /** Quando un passo è completato, a partire dai dati dell'assistito principale. */
 export function passiCompletati({ recipient, profilo, patologie = [], documenti = [], cerchio = [], bonusVisto = false }) {
   const di = (items) => (recipient ? items.filter((i) => i.recipient_id === recipient.id) : []);

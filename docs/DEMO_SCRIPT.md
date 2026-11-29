@@ -29,7 +29,7 @@ Nella pagina di login c'è il riquadro **"Account demo pronti all'uso"**: si cli
 **0:15–0:30 — Entrare.** Login → **Entra** su *Caregiver*. "Niente registrazione per la demo, ma l'account è vero, su database."
 In **Home** compaiono Antonio e Lucia, con il prossimo passo da fare.
 
-**0:30–0:50 — La giornata.** **Registro e Storico**: il Ramipril delle 8 l'ha dato Marco alle 8:07. Ieri sera la Metformina è stata **saltata**, con la nota "da segnalare al medico".
+**0:30–0:50 — La giornata.** **Registro e storico**: il Ramipril delle 8 l'ha dato Marco alle 8:07. Ieri sera la Metformina è stata **saltata**, con la nota "da segnalare al medico".
 "Chi fa cosa e quando, senza messaggi su WhatsApp." Il registro si esporta per il medico.
 
 **0:50–1:00 — Le scadenze.** **Calendario**: visita geriatrica tra 2 giorni e scadenza della pratica 104 tra 5.

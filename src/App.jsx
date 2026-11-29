@@ -38,7 +38,7 @@ const screens = {
 
 export default function App() {
   const { user, loading } = useAuth();
-  const { attivo: percorsoAttivo, percorso } = usePercorso();
+  const { attivo: percorsoAttivo, percorso, segnaBenvenuto } = usePercorso();
   const { pronto: careReady } = useCareData();
   const [publicPage, setPublicPage] = useState('landing');
   const [loginAudience, setLoginAudience] = useState('family');
@@ -74,6 +74,9 @@ export default function App() {
       return;
     }
     if (recipientId) setRecipientFocus(recipientId);
+    // Dal benvenuto, scegliere una voce del menu vale come "Lo faccio più tardi":
+    // altrimenti la pagina resterebbe il benvenuto e il menu sembrerebbe non andare.
+    if (percorsoAttivo && !percorso.benvenutoVisto && destinazione !== 'percorso') segnaBenvenuto();
     setPage(destinazione);
     setChatOpen(false);
   }
