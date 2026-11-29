@@ -7,6 +7,8 @@ import { useProfileData } from '../context/ProfileDataContext.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import Modal from '../components/Modal.jsx';
+import UserAvatar from '../components/ui/UserAvatar.jsx';
+import { avatarAssistito, SESSI_ASSISTITO } from '../lib/avatar.js';
 import { REGIONI } from '../../shared/regioni.js';
 import { checklistDocumenti, completezzaAnagrafica } from '../lib/profilo.js';
 import { ETICHETTE_ACCESSO } from '../lib/accesso.js';
@@ -19,7 +21,7 @@ import CerchioTab from './profilo/CerchioTab.jsx';
 import RegistroSettimanale from '../components/RegistroSettimanale.jsx';
 import './profilo/profilo.css';
 
-const FORM_VUOTO = { nickname: '', relationship: '', regione: '', anno_nascita: '' };
+const FORM_VUOTO = { nickname: '', relationship: '', regione: '', anno_nascita: '', sesso: '' };
 
 // Scheda "Registro": la settimana dell'assistito (chi ha fatto cosa e quando), come
 // nello schizzo di Mario. Le azioni portano al Registro del giorno o allo storico.
@@ -140,7 +142,7 @@ export default function RecipientsPage({
       {/* Nella pagina Assistiti la persona si sceglie dalla sidebar ("Le persone che segui"). */}
       {embedded && <aside className="panel recipient-selector">
         <div className="panel-heading"><h2>Le tue persone</h2><span className="count-pill">{recipients.length}</span></div>
-        <div className="recipient-selector-list">{recipients.map((p, i) => <button type="button" key={p.id} onClick={() => selectPerson(p.id)} className={`recipient-choice ${selected?.id === p.id ? 'chosen' : ''}`} aria-current={selected?.id === p.id ? 'true' : undefined}><span className={`letter-avatar avatar-shade-${i % 4}`}>{p.nickname?.charAt(0).toUpperCase()}</span><span><strong>{p.nickname}</strong><small>{p.relationship || 'Assistito'}</small></span><ArrowRight size={16}/></button>)}</div>
+        <div className="recipient-selector-list">{recipients.map((p, i) => <button type="button" key={p.id} onClick={() => selectPerson(p.id)} className={`recipient-choice ${selected?.id === p.id ? 'chosen' : ''}`} aria-current={selected?.id === p.id ? 'true' : undefined}><UserAvatar className={`letter-avatar avatar-shade-${i % 4}`} src={avatarAssistito(p)} nome={p.nickname} /><span><strong>{p.nickname}</strong><small>{p.relationship || 'Assistito'}</small></span><ArrowRight size={16}/></button>)}</div>
         {!paziente && <button className="text-link" onClick={() => setOpen(true)}><Plus size={15}/> Aggiungi persona</button>}
         <button className="text-link" onClick={() => document.getElementById('collegamenti-titolo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Link2 size={15}/> {paziente ? 'I tuoi caregiver' : 'Collegati a un paziente'}</button>
       </aside>}
@@ -148,7 +150,7 @@ export default function RecipientsPage({
       <div className="recipient-content">
         <div className="panel recipient-profile">
           <div className="recipient-profile-top">
-            <span className="profile-heart-avatar"><Heart size={32} strokeWidth={1.45}/></span>
+            <UserAvatar className="profile-heart-avatar" src={avatarAssistito(selected)} nome={selected.nickname} fallback={<Heart size={32} strokeWidth={1.45}/>} />
             <div className="profile-heading"><span className="eyebrow">PROFILO DELL’ASSISTITO</span><h2>{selected.nickname}</h2><p>{[
               selected.relationship || 'Assistito',
               selected.anno_nascita && `${new Date().getFullYear() - selected.anno_nascita} anni`,
@@ -202,6 +204,6 @@ export default function RecipientsPage({
           : <CollegamentiSezione />}
       </section>
     )}
-    {open && <Modal title="Aggiungi un assistito" subtitle="Bastano soprannome e relazione; il resto lo completi nel profilo." onClose={() => setOpen(false)}><form className="simple-form" onSubmit={submit}><label>Soprannome<input autoFocus required maxLength={70} value={form.nickname} onChange={(e) => setForm({ ...form, nickname: e.target.value })} placeholder="Per esempio: Papà" /></label><label>Relazione<input maxLength={70} value={form.relationship} onChange={(e) => setForm({ ...form, relationship: e.target.value })} placeholder="Per esempio: Padre" /></label><label>Regione di residenza <small>(facoltativa: Carmelina cerca anche le agevolazioni regionali)</small><select value={form.regione} onChange={(e) => setForm({ ...form, regione: e.target.value })}><option value="">Non indicata</option>{REGIONI.map((r) => <option key={r} value={r}>{r}</option>)}</select></label><label>Anno di nascita <small>(facoltativo)</small><input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={form.anno_nascita} onChange={(e) => setForm({ ...form, anno_nascita: e.target.value })} placeholder="Per esempio: 1948" /></label><div className="privacy-footnote"><ShieldAlert size={16}/> Non inserire dati sanitari reali in questo MVP.</div>{error && <div role="alert" className="form-error">{error}</div>}<div className="modal-actions"><button className="btn btn-outline" type="button" onClick={() => setOpen(false)}>Annulla</button><button className="btn btn-primary" disabled={busy} type="submit">{busy ? 'Salvataggio…' : 'Salva assistito'} <ArrowRight size={16}/></button></div></form></Modal>}
+    {open && <Modal title="Aggiungi un assistito" subtitle="Bastano soprannome e relazione; il resto lo completi nel profilo." onClose={() => setOpen(false)}><form className="simple-form" onSubmit={submit}><label>Soprannome<input autoFocus required maxLength={70} value={form.nickname} onChange={(e) => setForm({ ...form, nickname: e.target.value })} placeholder="Per esempio: Papà" /></label><label>Relazione<input maxLength={70} value={form.relationship} onChange={(e) => setForm({ ...form, relationship: e.target.value })} placeholder="Per esempio: Padre" /></label><label>Regione di residenza <small>(facoltativa: Carmelina cerca anche le agevolazioni regionali)</small><select value={form.regione} onChange={(e) => setForm({ ...form, regione: e.target.value })}><option value="">Non indicata</option>{REGIONI.map((r) => <option key={r} value={r}>{r}</option>)}</select></label><label>Anno di nascita <small>(facoltativo)</small><input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={form.anno_nascita} onChange={(e) => setForm({ ...form, anno_nascita: e.target.value })} placeholder="Per esempio: 1948" /></label><label>Sesso <small>(facoltativo: sceglie il ritratto)</small><select value={form.sesso} onChange={(e) => setForm({ ...form, sesso: e.target.value })}><option value="">Non indicato</option>{SESSI_ASSISTITO.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label><div className="privacy-footnote"><ShieldAlert size={16}/> Non inserire dati sanitari reali in questo MVP.</div>{error && <div role="alert" className="form-error">{error}</div>}<div className="modal-actions"><button className="btn btn-outline" type="button" onClick={() => setOpen(false)}>Annulla</button><button className="btn btn-primary" disabled={busy} type="submit">{busy ? 'Salvataggio…' : 'Salva assistito'} <ArrowRight size={16}/></button></div></form></Modal>}
   </div>;
 }

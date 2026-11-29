@@ -20,6 +20,7 @@ import { useCareData } from '../context/CareDataContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
 import CarmelinaWidget from '../components/CarmelinaWidget.jsx';
 import UserAvatar from '../components/ui/UserAvatar.jsx';
+import { avatarAssistito } from '../lib/avatar.js';
 import { EVENTO_PROFILO, loadPersonalProfile } from '../lib/profiloPersonale.js';
 
 // TEAM 1 owns only the shell and navigation. TEAM 2 owns AuthContext.
@@ -151,7 +152,7 @@ export default function AppLayout({ currentPage, navigate, children, chatMode = 
                 return (
                   <button key={r.id} type="button" className={`side-person ${aperto ? 'active' : ''}`}
                     onClick={() => go('recipients', r.id)} aria-current={aperto ? 'page' : undefined}>
-                    <span className={`side-person-avatar avatar-shade-${i % 4}`}>{r.nickname?.charAt(0).toUpperCase() || 'A'}</span>
+                    <UserAvatar className={`side-person-avatar avatar-shade-${i % 4}`} src={avatarAssistito(r)} nome={r.nickname || 'A'} />
                     <span className="side-person-name">{r.nickname}</span>
                     {r.relationship && <small>{r.relationship}</small>}
                   </button>

@@ -5,6 +5,7 @@ import { useCareData } from '../../context/CareDataContext.jsx';
 import { useProfileData } from '../../context/ProfileDataContext.jsx';
 import { REGIONI } from '../../../shared/regioni.js';
 import { CAPACITA, CONVIVENZA, LEGGE_104, normalizzaProfilo } from '../../lib/profilo.js';
+import { SESSI_ASSISTITO } from '../../lib/avatar.js';
 
 const label = (elenco, id) => elenco.find((e) => e.id === id)?.label;
 const euro = (v) => v == null ? null : Number(v).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
@@ -29,6 +30,7 @@ export default function AnagraficaTab({ recipient, navigate }) {
   const fatti = [
     ['Nome o soprannome', recipient.nickname],
     !perSe && ['Rapporto con te', recipient.relationship],
+    ['Sesso', SESSI_ASSISTITO.find((s) => s.id === recipient.sesso)?.label || null],
     ['Età', recipient.anno_nascita ? `${new Date().getFullYear() - recipient.anno_nascita} anni circa (nato/a nel ${recipient.anno_nascita})` : null],
     ['Dove vive', [profilo.comune, recipient.regione].filter(Boolean).join(', ') || null],
     ['Con chi vive', profilo.convivenza ? label(CONVIVENZA, profilo.convivenza) : null],
@@ -59,7 +61,7 @@ export default function AnagraficaTab({ recipient, navigate }) {
 function AnagraficaModal({ recipient, profilo, perSe, onClose, onSave }) {
   const [base, setBase] = useState({
     nickname: recipient.nickname || '', relationship: recipient.relationship || '',
-    regione: recipient.regione || '', anno_nascita: recipient.anno_nascita ?? '',
+    regione: recipient.regione || '', anno_nascita: recipient.anno_nascita ?? '', sesso: recipient.sesso || '',
   });
   const [extra, setExtra] = useState({
     ...profilo, isee_valore: profilo.isee_valore ?? '', isee_anno: profilo.isee_anno ?? '',
@@ -80,7 +82,10 @@ function AnagraficaModal({ recipient, profilo, perSe, onClose, onSave }) {
       <fieldset className="form-group"><legend>Chi è</legend>
         <label>Nome o soprannome<input autoFocus required maxLength={70} value={base.nickname} onChange={b('nickname')} /></label>
         {!perSe && <label>Rapporto con te<input maxLength={70} value={base.relationship} onChange={b('relationship')} placeholder="Per esempio: Padre" /></label>}
-        <label>Anno di nascita<input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={base.anno_nascita} onChange={b('anno_nascita')} /></label>
+        <div className="form-row">
+          <label>Anno di nascita<input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={base.anno_nascita} onChange={b('anno_nascita')} /></label>
+          <label>Sesso <small>(per il ritratto)</small><select value={base.sesso} onChange={b('sesso')}><option value="">Non indicato</option>{SESSI_ASSISTITO.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+        </div>
         <label>Codice fiscale <small>(serve per le pratiche; resta nel profilo)</small><input maxLength={16} value={extra.codice_fiscale} onChange={(e) => setExtra({ ...extra, codice_fiscale: e.target.value.toUpperCase() })} autoComplete="off" spellCheck={false} /></label>
       </fieldset>
       <fieldset className="form-group"><legend>Dove vive</legend>

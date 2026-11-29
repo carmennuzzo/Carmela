@@ -6,6 +6,7 @@ import { usePercorso } from '../context/PercorsoContext.jsx';
 import { PASSI } from '../lib/percorso.js';
 import { esportaPerMedico } from '../lib/esporta.js';
 import { REGIONI } from '../../shared/regioni.js';
+import { SESSI_ASSISTITO } from '../lib/avatar.js';
 import AnagraficaTab from './profilo/AnagraficaTab.jsx';
 import PatologieTab from './profilo/PatologieTab.jsx';
 import TerapieTab from './profilo/TerapieTab.jsx';
@@ -83,7 +84,7 @@ export default function PercorsoPage({ navigate }) {
 // Passo 1 senza assistiti: un modulo breve, il resto si completa con l'anagrafica.
 function NuovoAssistito() {
   const { addRecipient } = useCareData();
-  const [form, setForm] = useState({ nickname: '', relationship: '', regione: '', anno_nascita: '' });
+  const [form, setForm] = useState({ nickname: '', relationship: '', regione: '', anno_nascita: '', sesso: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -100,6 +101,7 @@ function NuovoAssistito() {
     <div className="form-row">
       <label>Regione<select value={form.regione} onChange={set('regione')}><option value="">Non indicata</option>{REGIONI.map((r) => <option key={r}>{r}</option>)}</select></label>
       <label>Anno di nascita<input type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} value={form.anno_nascita} onChange={set('anno_nascita')} placeholder="1948" /></label>
+      <label>Sesso <small>(per il ritratto)</small><select value={form.sesso} onChange={set('sesso')}><option value="">Non indicato</option>{SESSI_ASSISTITO.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
     </div>
     <p className="privacy-footnote"><ShieldAlert size={16}/> Prototipo: usa solo dati inventati.</p>
     {error && <div role="alert" className="form-error">{error}</div>}

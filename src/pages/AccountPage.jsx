@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useCareData } from '../context/CareDataContext.jsx';
 import DeleteProfileBanner from '../components/DeleteProfileBanner.jsx';
 import UserAvatar from '../components/ui/UserAvatar.jsx';
-import { SESSI } from '../lib/avatar.js';
+import { avatarAssistito, SESSI } from '../lib/avatar.js';
 import { loadProPreviewProfile } from '../lib/professionalProfile.js';
 import { EVENTO_PROFILO, loadPersonalProfile, pulisciProfilo, savePersonalProfile } from '../lib/profiloPersonale.js';
 import './account.css';
@@ -96,7 +96,7 @@ export default function AccountPage({ navigate }) {
     {caregiver && <section className="panel account-section" aria-labelledby="account-assistiti">
       <h2 id="account-assistiti"><UsersRound size={19}/> Le persone che assisti</h2>
       {recipients.length ? <ul className="account-people">
-        {recipients.map((r, i) => <li key={r.id}><span className={`letter-avatar avatar-shade-${i % 4}`}>{r.nickname?.charAt(0).toUpperCase()}</span><span><strong>{r.nickname}</strong><small>{r.relationship || 'Assistito'}</small></span></li>)}
+        {recipients.map((r, i) => <li key={r.id}><UserAvatar className={`letter-avatar avatar-shade-${i % 4}`} src={avatarAssistito(r)} nome={r.nickname} /><span><strong>{r.nickname}</strong><small>{r.relationship || 'Assistito'}</small></span></li>)}
       </ul> : <p className="quiet">Non hai ancora aggiunto nessuno.</p>}
       <button type="button" className="text-link" onClick={() => navigate('dashboard')}>Gestisci gli assistiti dalla Home <ArrowRight size={15}/></button>
     </section>}
