@@ -29,7 +29,7 @@ export default function ProfessionalsPage() {
   const attivi = filtriAttivi(filtri);
   const set = (k) => (e) => setFiltri((f) => ({ ...f, [k]: e.target.value, ...(k === 'regione' ? { provincia: '' } : {}) }));
 
-  return <div className="screen-enter"><PageHeader eyebrow="QUANDO SERVE UNA MANO IN PIÙ" title="Trova supporto" description="Medici, psicologi, infermieri e volontari vicino a te."/>
+  return <div className="screen-enter"><PageHeader eyebrow="QUANDO SERVE UNA MANO IN PIÙ" title="Professionisti" description="Medici, psicologi, infermieri e volontari vicino a te."/>
     <div className="inline-banner"><ShieldAlert size={18}/><span>Questi sono <strong>profili di esempio</strong>, non professionisti verificati o prenotabili.</span></div>
 
     <section className="panel pro-filters" aria-label="Filtra i professionisti">

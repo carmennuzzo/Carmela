@@ -14,6 +14,7 @@ import ConnectionsPage from './pages/ConnectionsPage.jsx';
 import BillingPage from './pages/BillingPage.jsx';
 import BenvenutoPage from './pages/BenvenutoPage.jsx';
 import PercorsoPage from './pages/PercorsoPage.jsx';
+import GuidePage from './pages/GuidePage.jsx';
 
 const screens = {
   dashboard: DashboardPage,
@@ -27,6 +28,8 @@ const screens = {
   connections: ConnectionsPage,
   benvenuto: BenvenutoPage,
   percorso: PercorsoPage,
+  guide: GuidePage,
+  'guide-104': (props) => <GuidePage {...props} tutorial="legge104" />,
 };
 
 // TEAM 1 — deliberately simple internal routing for hackathon; later migrate to React Router.
@@ -53,8 +56,9 @@ export default function App() {
       : <LoginPage initialAudience={loginAudience} onBack={() => setPublicPage('landing')} />;
   }
   const professional = user.role === 'professional';
-  // Gli assistiti vivono dentro la Home; i collegamenti restano dedicati per il paziente.
-  const pagina = user.role === 'patient' ? 'connections'
+  // Gli assistiti vivono dentro la Home; i collegamenti restano dedicati per il paziente,
+  // che può aprire anche i tutorial.
+  const pagina = user.role === 'patient' ? (['guide', 'guide-104'].includes(page) ? page : 'connections')
     : professional ? (['pro-area', 'billing', 'professionals'].includes(page) ? page : 'pro-area')
     : ['connections', 'recipients'].includes(page) ? 'dashboard'
     : ['benvenuto', 'percorso'].includes(page) && !percorsoAttivo ? 'dashboard' : page;

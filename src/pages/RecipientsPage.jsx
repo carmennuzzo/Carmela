@@ -140,7 +140,7 @@ export default function RecipientsPage({
           </button>)}
         </nav>
 
-        <Scheda key={`${selected.id}-${scheda}`} recipient={selected} onExport={() => {
+        <Scheda key={`${selected.id}-${scheda}`} recipient={selected} navigate={navigate} onExport={() => {
           setExportError('');
           try { esportaPerMedico(datiSelezionato); } catch (err) { setExportError(err.message); }
         }} />

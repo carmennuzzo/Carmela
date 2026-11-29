@@ -5,7 +5,7 @@ import { useProfileData } from '../../context/ProfileDataContext.jsx';
 import { checklistDocumenti, etichettaTipo, formatoBytes, MAX_BYTES, TIPI_DOCUMENTO } from '../../lib/profilo.js';
 
 // RF-14: archivio cifrato diviso per tipo. RF-21: checklist di cosa manca. RF-38: delega.
-export default function DocumentiTab({ recipient }) {
+export default function DocumentiTab({ recipient, navigate }) {
   const { documenti, caricaDocumento, apriDocumento, eliminaDocumento, profiloDi, archivioDisponibile } = useProfileData();
   const elenco = documenti.filter((d) => d.recipient_id === recipient.id);
   const checklist = checklistDocumenti(profiloDi(recipient.id), elenco);
@@ -50,6 +50,7 @@ export default function DocumentiTab({ recipient }) {
         {checklist.map((c) => <li key={c.tipo} className={c.presente ? 'is-present' : ''}>
           {c.presente ? <CheckCircle2 size={19}/> : <Circle size={19}/>}
           <span><strong>{c.label}{c.obbligatoria && !c.presente ? ' · obbligatorio' : ''}</strong><small>{c.motivo}</small></span>
+          {!c.presente && c.tipo === 'verbale_104' && navigate && <button type="button" className="text-link" onClick={() => navigate('guide-104')}>Come ottenerlo</button>}
           {!c.presente && archivioDisponibile && <button type="button" className="text-link" onClick={() => preparaCaricamento(c.tipo)}>Carica</button>}
         </li>)}
       </ul>
