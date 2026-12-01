@@ -19,7 +19,8 @@ export default function PrivacyPolicyContent({ compact = false }) {
       <p className="privacy-doc-intro">
         Questa informativa spiega in modo chiaro e trasparente come <strong>Carmela</strong> raccoglie, utilizza e
         protegge i tuoi dati personali — in particolare <strong>indirizzo email</strong> e{' '}
-        <strong>numero di telefono</strong> — quando ti registri, invii una candidatura o utilizzi l’applicazione.
+        <strong>numero di telefono</strong> — quando ti iscrivi alla lista d’attesa, ti registri, invii una candidatura
+        o utilizzi l’applicazione.
       </p>
 
       <section className="privacy-section">
@@ -42,17 +43,17 @@ export default function PrivacyPolicyContent({ compact = false }) {
             <strong>
               <Mail size={15} aria-hidden="true" /> Indirizzo email e credenziali di accesso:
             </strong>{' '}
-            raccolti al momento della registrazione (Famiglia/Caregiver, Paziente o Dottore/Professionista) o nel modulo
-            di candidatura, per inviare l’email di conferma, consentire il login, gestire il recupero password e
-            collegare gli inviti nella cerchia familiare.
+            raccolti nella <em>lista d’attesa</em>, al momento della registrazione (Famiglia/Caregiver, Paziente o
+            Dottore/Professionista) o nel modulo di candidatura, per avvisarti al lancio del servizio, inviare l’email di
+            conferma, consentire il login, gestire il recupero password e collegare gli inviti nella cerchia familiare.
           </li>
           <li>
             <strong>
               <Phone size={15} aria-hidden="true" /> Numero di telefono:
             </strong>{' '}
-            raccolto se fornito facoltativamente in fase di iscrizione o nella sezione <em>Il tuo profilo</em>, oppure
-            come recapito dello studio professionale per i medici e professionisti che richiedono l’iscrizione al
-            portale.
+            raccolto nella <em>lista d’attesa</em> (in formato internazionale <code>+39</code>) per avvisarti quando
+            Carmela sarà disponibile, se fornito facoltativamente in fase di registrazione o in <em>Il tuo profilo</em>,
+            oppure come recapito dello studio per i medici e professionisti che richiedono l’iscrizione al portale.
           </li>
           <li>
             <strong>Dati dell’account e dell’organizzazione quotidiana:</strong> nome o titolo visualizzato, città/zona,

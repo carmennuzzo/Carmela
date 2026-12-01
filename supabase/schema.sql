@@ -304,6 +304,19 @@ create table if not exists public.email_lookups (
 );
 create index if not exists email_lookups_actor_idx on public.email_lookups(actor_id, created_at);
 
+-- Lista d'attesa della landing (chi assiste un familiare). Dal browser si può solo
+-- iscriversi: nessuno, nemmeno chi è iscritto, può leggere le righe. L'email si salva
+-- in minuscolo e il telefono senza spazi né trattini; un'email già presente fa fallire
+-- l'insert per il vincolo unique, e la landing la tratta comunque come iscrizione riuscita.
+create table if not exists public.waiting_list (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique check (email = lower(email) and char_length(email) between 6 and 120 and email like '%_@_%._%'),
+  telefono text not null check (telefono ~ '^\+?[0-9]{9,13}$'),
+  consenso boolean not null check (consenso),
+  consenso_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
 -- -----------------------------------------------------------------------------
 -- 2. Aggiornamento dei database creati con le versioni precedenti
 -- -----------------------------------------------------------------------------
@@ -486,11 +499,13 @@ alter table public.daily_routines enable row level security;
 alter table public.daily_activity_logs enable row level security;
 alter table public.care_calendar_events enable row level security;
 alter table public.email_lookups enable row level security;
+alter table public.waiting_list enable row level security;
 
 revoke all on public.profiles, public.care_recipients, public.care_tasks, public.professionals,
   public.care_connections, public.recipient_profiles, public.recipient_conditions,
   public.recipient_therapies, public.care_circle_invites, public.daily_routines,
-  public.daily_activity_logs, public.care_calendar_events, public.email_lookups
+  public.daily_activity_logs, public.care_calendar_events, public.email_lookups,
+  public.waiting_list
   from public, anon, authenticated;
 
 -- Sui profili si legge il proprio e si modifica solo il nome: niente escalation di ruolo.
@@ -512,6 +527,11 @@ grant update (status, notes, performed_by_name) on public.daily_activity_logs to
 grant select, delete on public.care_circle_invites to authenticated;
 grant update (permesso) on public.care_circle_invites to authenticated;
 -- care_connections ed email_lookups: nessun accesso diretto, solo tramite le funzioni.
+-- Lista d'attesa: dalla landing solo inserimento, mai lettura.
+grant insert (email, telefono, consenso) on public.waiting_list to anon, authenticated;
+drop policy if exists waiting_list_insert on public.waiting_list;
+create policy waiting_list_insert on public.waiting_list for insert to anon, authenticated
+  with check (consenso);
 
 drop policy if exists profiles_select_own on public.profiles;
 create policy profiles_select_own on public.profiles for select to authenticated
