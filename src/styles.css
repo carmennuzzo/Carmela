@@ -113,6 +113,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .avatar-shade-3 { color: #887a99; background: #eeeaf5; }
 .recipient-selector > .text-link { margin: 0 6px; }
 .recipient-content { display: grid; gap: 17px; }
+.recipient-content > * { min-width: 0; }
 .recipient-profile { padding: 33px 33px 25px; }
 .recipient-profile-top { display: flex; align-items: center; gap: 20px; }
 .profile-heart-avatar { display: grid; place-items: center; height: 81px; width: 81px; border-radius: 22px; background: #eaf3ed; color: #7f9e89; flex-shrink: 0; }

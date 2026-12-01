@@ -34,6 +34,7 @@
 .step-label small { font-size: 10px; font-weight: 700; color: #b0894a; text-transform: uppercase; letter-spacing: .06em; }
 
 .guided-body { display: grid; gap: 17px; }
+.guided-body > * { min-width: 0; }
 .guided-footer { position: sticky; bottom: 0; z-index: 5; display: grid; gap: 10px; margin-top: 22px; padding: 14px 0; background: linear-gradient(to top, var(--bg) 80%, transparent); }
 .guided-status { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 11px 14px; border-radius: 12px; background: #fbf4e6; border: 1px solid #efe0bf; color: #6d5a2f; font-size: 13.5px; line-height: 1.5; }
 .guided-status svg { flex-shrink: 0; margin-top: 1px; color: #b08a3c; }
@@ -61,7 +62,13 @@
 @media (max-width: 920px) {
   .welcome-screen { grid-template-columns: 1fr; gap: 28px; }
   .welcome-art { max-width: 260px; }
-  .guided-progress ol { grid-template-columns: repeat(5, auto); overflow-x: auto; }
+  /* Su telefono: pallini per gli altri passi, nome per esteso solo del passo attuale, che si restringe se manca spazio. */
+  .guided-progress ol { display: flex; gap: 4px; }
+  .guided-progress li { flex: none; }
+  .guided-progress li:has(.current) { flex: 0 1 auto; min-width: 0; }
+  .progress-step { padding: 8px 7px; }
+  .progress-step.current .step-label { overflow: hidden; }
+  .progress-step.current .step-label, .progress-step.current .step-label small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .step-label { display: none; }
   .progress-step.current .step-label { display: grid; }
 }

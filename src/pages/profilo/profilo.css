@@ -14,6 +14,7 @@ button.next-step:hover { background: #e7f2ea; }
 .tab-count { font-size: 10px; background: #e1ebe4; border-radius: 20px; padding: 2px 7px; }
 
 .profile-stack { display: grid; gap: 17px; }
+.profile-stack > * { min-width: 0; }
 .profile-tab { padding: 28px 30px; }
 .profile-tab .panel-heading { flex-wrap: wrap; }
 .heading-actions { display: flex; gap: 9px; flex-wrap: wrap; }
@@ -34,6 +35,8 @@ button.next-step:hover { background: #e7f2ea; }
 .item-main { flex: 1; min-width: 0; display: grid; gap: 5px; }
 .item-main strong { font-size: 14px; }
 .item-main small { font-size: 12px; color: #84948b; line-height: 1.5; }
+/* Email e nomi lunghi vanno a capo: senza questo la riga non si restringe e la pagina scorre di lato su telefono. */
+.item-main strong, .item-main small { overflow-wrap: anywhere; }
 .row-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .row-actions .icon-btn { width: 44px; height: 44px; color: #6f8279; }
 .time-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -102,6 +105,10 @@ button.next-step:hover { background: #e7f2ea; }
   .heading-actions .btn { flex: 1; }
   .item-row { align-items: flex-start; }
   .row-actions { flex-direction: column; align-items: flex-end; }
+  /* Righe con un menu (es. permesso del familiare): azioni sotto il nome, a tutta larghezza. */
+  .item-row:has(.compact-select) { flex-wrap: wrap; }
+  .item-row:has(.compact-select) .row-actions { flex-direction: row; width: 100%; padding-left: 54px; }
+  .row-actions .compact-select { flex: 1; min-width: 0; }
 }
 
 /* Collegamenti caregiver ↔ paziente, in fondo alla pagina Assistiti */

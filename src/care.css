@@ -388,3 +388,10 @@ html:has(.care-drawer[open]) { overflow: hidden; }
   .patient-tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .patient-tabs button { justify-content: flex-start; white-space: normal; }
 }
+
+/* Su telefono i campi devono avere almeno 16px: sotto questa soglia iOS Safari
+   ingrandisce la pagina al tocco e bisogna rimpicciolirla a mano. */
+@media (max-width: 920px) {
+  .directory-search input, .pro-filter-grid select, .compact-select,
+  .history-filters :is(input, select), .period-select-label select, .guide-form select { font-size: 16px; }
+}
