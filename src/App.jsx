@@ -17,6 +17,7 @@ import PercorsoPage from './pages/PercorsoPage.jsx';
 import GuidePage from './pages/GuidePage.jsx';
 import RecipientsPage from './pages/RecipientsPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
+import PrivacyPage from './pages/PrivacyPage.jsx';
 
 const screens = {
   dashboard: DashboardPage,
@@ -34,6 +35,7 @@ const screens = {
   guide: GuidePage,
   'guide-104': (props) => <GuidePage {...props} tutorial="legge104" />,
   account: AccountPage,
+  privacy: PrivacyPage,
 };
 
 export default function App() {
@@ -54,14 +56,26 @@ export default function App() {
 
   if (loading || (user && !careReady)) return <div className="fullscreen-loader" role="status">Caricamento Carmela…</div>;
   if (!user) {
+    if (publicPage === 'privacy') {
+      return (
+        <PrivacyPage
+          isPublic
+          onBack={() => { setPublicPage('landing'); window.scrollTo({ top: 0, behavior: 'auto' }); }}
+          onOpenAuth={(audience = 'family') => { setLoginAudience(audience); setPublicPage('login'); window.scrollTo({ top: 0, behavior: 'auto' }); }}
+        />
+      );
+    }
     return publicPage === 'landing'
-      ? <LandingPage onStart={(audience = 'family') => { setLoginAudience(audience); setPublicPage('login'); }} />
+      ? <LandingPage
+          onStart={(audience = 'family') => { setLoginAudience(audience); setPublicPage('login'); window.scrollTo({ top: 0, behavior: 'auto' }); }}
+          onPrivacy={() => { setPublicPage('privacy'); window.scrollTo({ top: 0, behavior: 'auto' }); }}
+        />
       : <LoginPage initialAudience={loginAudience} onBack={() => setPublicPage('landing')} />;
   }
 
   const professional = user.role === 'professional';
   const patient = user.role === 'patient';
-  const pagina = professional ? (['pro-area', 'billing', 'professionals', 'account'].includes(page) ? page : 'pro-area')
+  const pagina = professional ? (['pro-area', 'billing', 'professionals', 'account', 'privacy'].includes(page) ? page : 'pro-area')
     : page === 'connections' && !patient ? 'dashboard'
     : page === 'recipients' && patient ? 'tasks'
     : ['benvenuto', 'percorso'].includes(page) && !percorsoAttivo ? 'dashboard' : page;
@@ -76,7 +90,7 @@ export default function App() {
     if (recipientId) setRecipientFocus(recipientId);
     // Dal benvenuto, scegliere una voce del menu vale come "Lo faccio più tardi":
     // altrimenti la pagina resterebbe il benvenuto e il menu sembrerebbe non andare.
-    if (percorsoAttivo && !percorso.benvenutoVisto && destinazione !== 'percorso') segnaBenvenuto();
+    if (percorsoAttivo && !percorso.benvenutoVisto && !['percorso', 'privacy'].includes(destinazione)) segnaBenvenuto();
     setPage(destinazione);
     setChatOpen(false);
   }

@@ -88,6 +88,9 @@ export default function AccountPage({ navigate }) {
         <div><dt><LockKeyhole size={14}/> Protezione</dt><dd>{user.isDemo ? 'Sessione demo: i dati restano nel browser e spariscono all’uscita' : 'Account protetto · dati privati'}</dd></div>
         {pro && <div><dt><Stethoscope size={14}/> Iscrizione all’Albo</dt><dd>{pro.numeroIscrizione || 'Da verificare'} · {pro.provinciaOrdine || pro.provincia}</dd></div>}
       </dl>
+      <button type="button" className="text-link account-privacy-link" onClick={() => navigate('privacy')}>
+        Consulta l’Informativa sulla Privacy <ArrowRight size={15}/>
+      </button>
     </section>
 
     {caregiver && <section className="panel account-section" aria-labelledby="account-assistiti">

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen, CalendarDays, ClipboardCheck, Heart, House, Menu, MessageCircle,
-  Stethoscope, UserRound, UsersRound, X,
+  ShieldCheck, Stethoscope, UserRound, UsersRound, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePercorso } from '../context/PercorsoContext.jsx';
@@ -53,6 +53,7 @@ export default function AppLayout({ currentPage, navigate, children, chatOpen, o
       ...(attivo ? [{ id: 'percorso', title: 'Configurazione guidata', icon: ClipboardCheck }] : []),
     ];
   const accountLink = { id: 'account', title: 'Il mio account', icon: UserRound };
+  const privacyLink = { id: 'privacy', title: 'Informativa sulla Privacy', icon: ShieldCheck };
 
   useEffect(() => {
     if (previousPage.current === currentPage) return;
@@ -99,7 +100,7 @@ export default function AppLayout({ currentPage, navigate, children, chatOpen, o
         <NavigationButtons items={secondary} isCurrent={isCurrent} onNavigate={go} />
       </div>
       <div className="care-nav-group">
-        <NavigationButtons items={[accountLink]} isCurrent={isCurrent} onNavigate={go} />
+        <NavigationButtons items={[accountLink, privacyLink]} isCurrent={isCurrent} onNavigate={go} />
       </div>
     </nav>
   );

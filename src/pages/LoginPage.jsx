@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Brand from '../components/ui/Brand.jsx';
+import Modal from '../components/Modal.jsx';
+import PrivacyPolicyContent from '../components/PrivacyPolicyContent.jsx';
 import { REGIONI } from '../../shared/regioni.js';
 import {
   DEFAULT_PRO_PROFILE,
@@ -27,7 +29,10 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
   const { signIn, signUp, demoSignIn, isLiveMode } = useAuth();
   const [audience, setAudience] = useState(initialAudience);
   const [mode, setMode] = useState('login');
-  const [values, setValues] = useState({ name: '', email: '', password: '', accountType: '' });
+  const [values, setValues] = useState({ name: '', phone: '', email: '', password: '', accountType: '' });
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [contactConsent, setContactConsent] = useState(false);
+  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [proValues, setProValues] = useState({
     name: '',
     categoria: PRO_CATEGORIES[0],
@@ -94,6 +99,10 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
         setError(validationError);
         return;
       }
+      if (!privacyAccepted) {
+        setError('Per inviare la richiesta leggi e accetta l’Informativa sulla Privacy.');
+        return;
+      }
 
       const nextPreview = {
         ...loadProPreviewProfile(),
@@ -125,7 +134,10 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
           name: proValues.name.trim(),
           email: proValues.email.trim(),
           password: proValues.password,
+          phone: proValues.studioTelefono.trim(),
           accountType: 'caregiver',
+          privacyAcceptedAt: new Date().toISOString(),
+          contactConsent,
         });
         setProSubmitted(true);
         setMessage(
@@ -141,6 +153,10 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
       return;
     }
 
+    if (mode === 'register' && !privacyAccepted) {
+      setError('Per creare l’account leggi e accetta l’Informativa sulla Privacy.');
+      return;
+    }
     if (!isLiveMode) {
       setError('Per accedere con un account reale configura Supabase. Qui sotto puoi provare subito la demo.');
       return;
@@ -154,7 +170,11 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
       if (mode === 'login') {
         await signIn(values.email, values.password);
       } else {
-        const result = await signUp(values);
+        const result = await signUp({
+          ...values,
+          privacyAcceptedAt: new Date().toISOString(),
+          contactConsent,
+        });
         if (result.confirmationRequired) {
           setMessage('Controlla la tua email per confermare la registrazione.');
         }
@@ -249,6 +269,17 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
                     onChange={(e) => setValues({ ...values, name: e.target.value })}
                     placeholder="Il tuo nome"
                     autoComplete="name"
+                  />
+                </label>
+                <label>
+                  Numero di telefono <small>(facoltativo)</small>
+                  <input
+                    type="tel"
+                    maxLength={40}
+                    value={values.phone}
+                    onChange={(e) => setValues({ ...values, phone: e.target.value })}
+                    placeholder="+39 333 000 0000"
+                    autoComplete="tel"
                   />
                 </label>
               </>
@@ -470,6 +501,40 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
               </>
             )}
 
+            {mode === 'register' && (
+              <div className="auth-privacy-consent">
+                <label className="calendar-toggle-label">
+                  <input
+                    type="checkbox"
+                    checked={privacyAccepted}
+                    onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                  />
+                  <span>
+                    Ho letto e accetto l’{' '}
+                    <button
+                      type="button"
+                      className="inline-privacy-trigger"
+                      onClick={() => setShowPrivacyModal(true)}
+                    >
+                      Informativa sulla Privacy
+                    </button>{' '}
+                    sul trattamento di email, telefono e dati dell’account.
+                  </span>
+                </label>
+                <label className="calendar-toggle-label is-optional">
+                  <input
+                    type="checkbox"
+                    checked={contactConsent}
+                    onChange={(e) => setContactConsent(e.target.checked)}
+                  />
+                  <span>
+                    Acconsento a ricevere aggiornamenti e contatti sul progetto via email o telefono{' '}
+                    <small>(facoltativo)</small>.
+                  </span>
+                </label>
+              </div>
+            )}
+
             {error && (
               <div className="form-error" role="alert">
                 {error}
@@ -552,8 +617,32 @@ export default function LoginPage({ onBack, initialAudience = 'family' }) {
             onClick={() => { setAudience(isProView ? 'family' : 'professional'); setMode('login'); resetFeedback(); }}>
             {isProView ? 'Accesso per te e la tua famiglia' : 'Accesso professionisti'}
           </button>
-          <p className="auth-safe-note"><LockKeyhole size={18} aria-hidden="true" /> In questa anteprima usa solo dati inventati.</p>
+          <p className="auth-safe-note">
+            <LockKeyhole size={18} aria-hidden="true" />{' '}
+            <span>
+              In questa anteprima usa solo dati inventati.{' '}
+              <button type="button" className="inline-privacy-trigger" onClick={() => setShowPrivacyModal(true)}>
+                Informativa sulla Privacy
+              </button>
+            </span>
+          </p>
       </main>
+
+      {showPrivacyModal && (
+        <Modal
+          className="modal-panel-wide"
+          title="Informativa sulla Privacy"
+          subtitle="Art. 13 Regolamento (UE) 2016/679 (GDPR)"
+          onClose={() => setShowPrivacyModal(false)}
+        >
+          <PrivacyPolicyContent compact />
+          <div className="modal-actions">
+            <button type="button" className="btn btn-primary" onClick={() => setShowPrivacyModal(false)}>
+              Chiudi
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

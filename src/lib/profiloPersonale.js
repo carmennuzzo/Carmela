@@ -19,7 +19,7 @@ export function profiloPredefinito(user) {
   const ritratto = RITRATTI_DEMO[String(user?.email || '').toLowerCase()];
   return {
     displayName: user?.name || 'Caregiver',
-    phone: user?.isDemo ? '+39 333 000 0000 (esempio)' : '',
+    phone: user?.phone || (user?.isDemo ? '+39 333 000 0000 (esempio)' : ''),
     city: user?.isDemo ? 'Caserta, Campania' : '',
     sesso: ritratto?.sesso || '',
     annoNascita: ritratto?.annoNascita || '',

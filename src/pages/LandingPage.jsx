@@ -31,7 +31,7 @@ const RUOLI = [
 
 // Sezione 2: "Entra nel progetto" con la candidatura "Collabora con Carmela", come nel
 // ramo main. Dimostrativa (come lì): controlla i campi e ringrazia, non invia nulla.
-function CollaboraSezione() {
+function CollaboraSezione({ onPrivacy }) {
   const [form, setForm] = useState(VUOTO);
   const [errore, setErrore] = useState('');
   const [inviato, setInviato] = useState(false);
@@ -87,6 +87,13 @@ function CollaboraSezione() {
         <input id="collab-org" maxLength={120} placeholder="Organizzazione / Studio (opzionale)" value={form.organizzazione} onChange={set('organizzazione')} />
         <label className="visually-hidden" htmlFor="collab-messaggio">Messaggio</label>
         <textarea id="collab-messaggio" required maxLength={1500} rows={4} placeholder="Raccontaci brevemente cosa vorresti portare a Carmela e ai caregiver. Anche 3 righe bastano." value={form.messaggio} onChange={set('messaggio')} />
+        <p className="landing-privacy-hint">
+          I tuoi dati di contatto (inclusa l’email) sono trattati secondo l’{' '}
+          <button type="button" className="inline-privacy-trigger" onClick={onPrivacy}>
+            Informativa sulla Privacy
+          </button>
+          .
+        </p>
         {errore && <div className="form-error" role="alert">{errore}</div>}
         <button type="submit" className="btn btn-primary btn-lg">Invia candidatura <ArrowRight size={17}/></button>
       </form>}
@@ -125,7 +132,7 @@ function ProfessionistiSezione({ onStart }) {
   </section>;
 }
 
-export default function LandingPage({ onStart }) {
+export default function LandingPage({ onStart, onPrivacy }) {
   return (
     <div className="public-page">
       <header className="public-header">
@@ -149,9 +156,17 @@ export default function LandingPage({ onStart }) {
             </li>
           ))}
         </ul>
-        <CollaboraSezione />
+        <CollaboraSezione onPrivacy={onPrivacy} />
         <ProfessionistiSezione onStart={onStart} />
       </main>
+      <footer className="public-footer">
+        <span>Carmela · Startup Weekend Caserta</span>
+        {onPrivacy && (
+          <button type="button" className="footer-privacy-link" onClick={onPrivacy}>
+            Informativa sulla Privacy
+          </button>
+        )}
+      </footer>
     </div>
   );
 }

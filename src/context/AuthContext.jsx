@@ -19,6 +19,7 @@ export function AuthProvider({ children }) {
       id: authUser.id,
       email: authUser.email,
       name: data?.full_name || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Caregiver',
+      phone: authUser.user_metadata?.phone || '',
       role: data?.role || 'caregiver',
       isDemo: false,
     };
@@ -48,12 +49,21 @@ export function AuthProvider({ children }) {
     setUser(await loadProfile(data.user));
   }
 
-  async function signUp({ name, email, password, accountType }) {
+  async function signUp({ name, email, password, accountType, phone = '', privacyAcceptedAt = null, contactConsent = false }) {
     setError('');
     if (!isLiveMode) throw new Error('Configura Supabase oppure usa la modalità demo.');
+    const cleanPhone = String(phone || '').trim().slice(0, 40);
     const { data, error: signupError } = await supabase.auth.signUp({
       email, password,
-      options: { data: { full_name: name, account_type: accountType } },
+      options: {
+        data: {
+          full_name: name,
+          account_type: accountType,
+          ...(cleanPhone ? { phone: cleanPhone } : {}),
+          ...(privacyAcceptedAt ? { privacy_accepted_at: privacyAcceptedAt } : {}),
+          contact_consent: Boolean(contactConsent),
+        },
+      },
     });
     if (signupError) { setError(signupError.message); throw signupError; }
     if (data.session && data.user) setUser(await loadProfile(data.user));
