@@ -678,8 +678,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 560px) { .public-features.public-progetto-chi, .landing-candidatura-riga { grid-template-columns: 1fr; } }
 
-/* Landing, sezione 3: dottori e professionisti */
-.public-professionisti-testa { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
-.public-professionisti-azione { display: grid; gap: 8px; justify-items: start; }
-.public-professionisti-azione small { color: var(--muted); }
-.public-professionisti .public-features h3 { font-size: 1.125rem; margin: 4px 0 7px; color: var(--ink); }
+/* Landing: lista d'attesa per chi assiste (stesso riquadro scuro della candidatura) */
+.landing-attesa { align-items: center; }
+.landing-attesa-titolo { margin: 10px 0; font-size: clamp(1.7rem, 4vw, 2.2rem); line-height: 1.15; letter-spacing: -.025em; color: #fff; }
+.landing-attesa-form input[type="email"], .landing-attesa-form input[type="tel"] { min-height: 52px; }
+.landing-attesa-consenso { display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; color: #d3e0da; font-size: 1rem; line-height: 1.5; cursor: pointer; }
+.landing-attesa-consenso input[type="checkbox"] { flex-shrink: 0; width: 24px; height: 24px; margin: 1px 0 0; padding: 0; accent-color: #fff; cursor: pointer; }
+.landing-attesa-consenso a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.landing-attesa :is(input, a, button):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.landing-attesa .form-error { margin: 0; }

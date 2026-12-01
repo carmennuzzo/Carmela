@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, FileText, Handshake, Heart, MessageCircle, ShieldCheck, Stethoscope, UsersRound } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, Handshake, Heart, MessageCircle, Stethoscope, UsersRound } from 'lucide-react';
 import Brand from '../components/ui/Brand.jsx';
+import { isLiveMode, supabase } from '../lib/supabase.js';
 
 const features = [
   { title: 'Attività di ogni giorno', text: 'Tieni a portata di mano farmaci e cose da fare.', icon: ClipboardCheck },
@@ -29,7 +30,75 @@ const RUOLI = [
   ['altro', 'Altro professionista'],
 ];
 
-// Sezione 2: "Entra nel progetto" con la candidatura "Collabora con Carmela", come nel
+// Telefono italiano: con o senza +39, spazi e trattini tolti; dopo il prefisso 9–11 cifre.
+// Si salva sempre come +39 seguito dalle cifre.
+function normalizzaTelefono(valore) {
+  const pulito = valore.replace(/[\s-]/g, '');
+  const cifre = pulito.startsWith('+39') ? pulito.slice(3) : pulito;
+  return /^[0-9]{9,11}$/.test(cifre) ? `+39${cifre}` : null;
+}
+
+// Sezione 2: lista d'attesa per chi assiste un familiare (email + telefono + consenso).
+// Con Supabase configurato salva in waiting_list (solo inserimento, vedi schema.sql);
+// in demo non invia nulla. Email e telefono non finiscono mai in localStorage, log o URL.
+function ListaAttesaSezione() {
+  const [form, setForm] = useState({ email: '', telefono: '', consenso: false });
+  const [errore, setErrore] = useState('');
+  const [invio, setInvio] = useState(false);
+  const [iscritto, setIscritto] = useState(false);
+
+  async function invia(e) {
+    e.preventDefault();
+    const email = form.email.trim().toLowerCase();
+    const telefono = normalizzaTelefono(form.telefono);
+    if (!EMAIL.test(email)) return setErrore('Scrivi un’email valida.');
+    if (!telefono) return setErrore('Scrivi un numero di telefono valido.');
+    if (!form.consenso) return setErrore('Serve il tuo consenso per poterti contattare.');
+    setErrore('');
+    if (isLiveMode) {
+      setInvio(true);
+      const { error } = await supabase.from('waiting_list').insert({ email, telefono, consenso: true });
+      setInvio(false);
+      // 23505 = email già in lista: per chi si iscrive è comunque un successo.
+      if (error && error.code !== '23505') return setErrore('Iscrizione non riuscita. Riprova tra poco.');
+    }
+    setIscritto(true);
+  }
+
+  return <section className="public-progetto" id="lista-attesa" aria-labelledby="attesa-titolo">
+    <div className="landing-candidatura landing-attesa">
+      <div className="landing-candidatura-testo">
+        <span className="eyebrow">CANDIDATURA APERTA</span>
+        <h2 id="attesa-titolo" className="landing-attesa-titolo">Entra nella lista d’attesa.</h2>
+        <p>Assisti un familiare? Lasciaci email e numero di telefono: ti avvisiamo per primi quando Carmela sarà disponibile nella tua zona.</p>
+      </div>
+      {iscritto ? <div className="landing-candidatura-grazie" role="status">
+        <CheckCircle2 size={28}/>
+        <strong>Grazie, sei in lista!</strong>
+        <p>Ti scriviamo appena Carmela è pronta. Non devi fare altro.</p>
+        {!isLiveMode && <small>Anteprima: in questa versione l’iscrizione non viene salvata.</small>}
+      </div> : <form className="landing-candidatura-form landing-attesa-form" onSubmit={invia} noValidate>
+        <div className="landing-candidatura-riga">
+          <label className="visually-hidden" htmlFor="attesa-email">Email</label>
+          <input id="attesa-email" type="email" inputMode="email" autoComplete="email" required maxLength={120}
+            placeholder="La tua email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <label className="visually-hidden" htmlFor="attesa-telefono">Numero di telefono</label>
+          <input id="attesa-telefono" type="tel" inputMode="tel" autoComplete="tel" required maxLength={20}
+            placeholder="Es. 333 123 4567" value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} />
+        </div>
+        <label className="landing-attesa-consenso">
+          <input type="checkbox" required checked={form.consenso} onChange={(e) => setForm({ ...form, consenso: e.target.checked })} />
+          {/* TODO: nel progetto non c'è ancora una pagina con l'informativa privacy: sostituire href="#". */}
+          <span>Acconsento a essere contattato/a via email e telefono per il lancio di Carmela. Leggi l’<a href="#">informativa privacy</a>.</span>
+        </label>
+        {errore && <div className="form-error" role="alert">{errore}</div>}
+        <button type="submit" className="btn btn-primary btn-lg" disabled={invio}>{invio ? 'Invio…' : 'Mettimi in lista'} <ArrowRight size={17} aria-hidden="true"/></button>
+      </form>}
+    </div>
+  </section>;
+}
+
+// Sezione 3: "Entra nel progetto" con la candidatura "Collabora con Carmela", come nel
 // ramo main. Dimostrativa (come lì): controlla i campi e ringrazia, non invia nulla.
 function CollaboraSezione() {
   const [form, setForm] = useState(VUOTO);
@@ -94,37 +163,6 @@ function CollaboraSezione() {
   </section>;
 }
 
-// Sezione 3: come funziona Carmela per dottori, dottoresse e professionisti, con
-// l'accesso alla loro area (era nella landing di prima).
-const PER_PROFESSIONISTI = [
-  { icon: UsersRound, titolo: 'Profilo verificato sul territorio', testo: 'Specializzazione, zona e disponibilità: le famiglie ti trovano per bisogno concreto.' },
-  { icon: FileText, titolo: 'Dati clinici solo su esportazione', testo: 'Nessun dato sanitario in piattaforma: in visita il caregiver ti porta il PDF.' },
-  { icon: ShieldCheck, titolo: 'Richieste dirette e piano trasparente', testo: 'Ricevi le richieste di contatto nella tua area. Gratis per le famiglie, con Carmela Pro per te.' },
-];
-
-function ProfessionistiSezione({ onStart }) {
-  return <section className="public-progetto public-professionisti" id="professionisti" aria-labelledby="professionisti-titolo">
-    <div className="public-professionisti-testa">
-      <div className="public-progetto-intro">
-        <span className="eyebrow">PER DOTTORI, DOTTORESSE E PROFESSIONISTI</span>
-        <h2 id="professionisti-titolo">Come funziona Carmela per i professionisti.</h2>
-        <p>Raggiungi le famiglie del tuo territorio in modo chiaro e sicuro.</p>
-      </div>
-      <div className="public-professionisti-azione">
-        <button type="button" onClick={() => onStart('professional')} className="btn btn-primary btn-lg"><Stethoscope size={20} aria-hidden="true"/> Accedi come dottore / dottoressa <ArrowRight size={18} aria-hidden="true"/></button>
-        <small>Accesso riservato a profili verificati o anteprima demo dedicata.</small>
-      </div>
-    </div>
-    <ul className="public-features" aria-label="Carmela per i professionisti">
-      {PER_PROFESSIONISTI.map(({ icon: Icon, titolo, testo }) => <li key={titolo}>
-        <Icon size={28} aria-hidden="true"/>
-        <h3>{titolo}</h3>
-        <p>{testo}</p>
-      </li>)}
-    </ul>
-  </section>;
-}
-
 export default function LandingPage({ onStart }) {
   return (
     <div className="public-page">
@@ -149,8 +187,8 @@ export default function LandingPage({ onStart }) {
             </li>
           ))}
         </ul>
+        <ListaAttesaSezione />
         <CollaboraSezione />
-        <ProfessionistiSezione onStart={onStart} />
       </main>
     </div>
   );
